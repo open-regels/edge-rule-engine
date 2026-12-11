@@ -151,7 +151,7 @@ async function main() {
   }
 }
 
-async function answersFor(
+export async function answersFor(
   { name, fixture }: FixtureFile,
   modelIds: string[],
   config: ReturnType<typeof engineConfig>

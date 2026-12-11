@@ -29,6 +29,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "size": "node scripts/size.mjs",
+    "bench": "node scripts/bench.mjs",
     "demo": "vite demo",
     "demo:build": "vite build demo",
     "demo:preview": "vite preview demo",
@@ -40,6 +41,7 @@
     "test:watch": "vitest",
     "fixtures:record": "node test/oracle/record.ts record",
     "fixtures:check": "node test/oracle/record.ts check",
+    "fixtures:differential": "node test/oracle/differential.ts",
     "deps:check": "node scripts/check-deps.mjs",
     "prepare": "husky"
   },
