@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage'] },
+  { ignores: ['dist', 'demo/dist', 'coverage'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -17,6 +17,11 @@ export default tseslint.config(
       'no-implied-eval': 'error',
       'no-new-func': 'error',
     },
+  },
+  {
+    // The demo page and its worker run in a browser.
+    files: ['demo/**/*.ts'],
+    languageOptions: { globals: { ...globals.browser } },
   },
   {
     files: ['scripts/**/*.mjs', '*.config.{js,ts}', 'src/**/*.test.ts', 'test/**/*.ts'],

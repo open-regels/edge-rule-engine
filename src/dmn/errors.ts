@@ -22,3 +22,15 @@ export class DecisionEvaluationError extends Error {
 export class DecisionNotFoundError extends Error {
   override readonly name = 'DecisionNotFoundError';
 }
+
+/** What Operaton answers with an HTTP error status, and the body it sends. */
+export class RestError extends Error {
+  override readonly name = 'RestError';
+  readonly status: number;
+  readonly type: string;
+  constructor(status: number, type: string, message: string) {
+    super(message);
+    this.status = status;
+    this.type = type;
+  }
+}

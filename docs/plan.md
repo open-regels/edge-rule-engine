@@ -1,7 +1,7 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
-Status: phases 0 to 5 done (milestone M1, the rest of FEEL, decision tables); phase 6
-(browser packaging) next. Drafted 11 December 2026.
+Status: phases 0 to 6 done (milestone M1, the rest of FEEL, decision tables, browser
+packaging); phase 7 (hardening) next. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -133,8 +133,15 @@ before it is merged.
    `test/fixtures/models/dmn-tables.dmn` holds 65 tables recorded on Operaton with four sets of
    inputs; 15 models of the DMN TCK (`scripts/port-dmn-tck.mjs`) give 55 more cases, recorded on
    Operaton too, which showed that feel-scala reads no variable name with spaces.
-6. **Browser packaging.** A size budget (under 100 kB gzipped), a Web Worker helper and a demo
-   page: load a model and input JSON, see the result and the warnings.
+6. **Browser packaging** (done). A size budget (under 100 kB gzipped), a Web Worker helper and a demo
+   page: load a model and input JSON, see the result and the warnings. Done as:
+   - `npm run size` (in CI and the pre-push hook): each entry point bundled with its
+     dependencies, minified and gzipped. The engine is 61 kB of its 100 kB, two fifths of it the
+     lezer parser; the worker's page-side client 0.8 kB of 5 kB.
+   - `edge-rule-engine/worker` (`serveDmn`, in the worker) and `edge-rule-engine/worker-client`
+     (`dmnWorker`, in the page): load, evaluate and evaluateRest by message, with the engine's
+     error classes rebuilt on the page side.
+   - `demo/`: a Vite page, built under a Content Security Policy without `'unsafe-eval'`.
 7. **Hardening.** Differential testing (random PA inputs, recorded on Operaton, replayed here),
    a performance benchmark, documentation and the first release.
 

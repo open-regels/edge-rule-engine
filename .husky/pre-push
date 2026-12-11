@@ -6,4 +6,6 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run size
+npm run demo:build
 npm run check-format

@@ -8,7 +8,9 @@ import type { FeelLocalDateTime } from '../feel/temporal.ts';
 import type { Val } from '../feel/values.ts';
 import { fromRestDate, type JavaType, restDateString } from './java.ts';
 import { fromJsonText } from './json.ts';
-import { DecisionEvaluationError, DecisionNotFoundError } from './errors.ts';
+import { DecisionEvaluationError, DecisionNotFoundError, RestError } from './errors.ts';
+
+export { RestError } from './errors.ts';
 import type { DmnModel } from './model.ts';
 
 /** A variable as the REST API takes it. */
@@ -23,18 +25,6 @@ export interface RestValue {
   readonly type: JavaType | null;
   readonly value: unknown;
   readonly valueInfo: Record<string, never> | null;
-}
-
-/** What Operaton answers with an HTTP error status, and the body it sends. */
-export class RestError extends Error {
-  override readonly name = 'RestError';
-  readonly status: number;
-  readonly type: string;
-  constructor(status: number, type: string, message: string) {
-    super(message);
-    this.status = status;
-    this.type = type;
-  }
 }
 
 /**

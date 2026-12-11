@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>edge-rule-engine demo</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1>edge-rule-engine</h1>
+      <p>
+        An Operaton-compatible DMN engine, evaluating in a Web Worker in this page. The model and
+        the inputs stay in your browser: nothing is sent anywhere.
+      </p>
+    </header>
+
+    <main>
+      <section aria-labelledby="model-heading">
+        <h2 id="model-heading">Model</h2>
+        <div class="row">
+          <label>
+            A DMN file
+            <input id="model-file" type="file" accept=".dmn,.xml" />
+          </label>
+          <button id="model-example" type="button">Use the example</button>
+        </div>
+        <p id="model-info" class="note">Loading the example…</p>
+        <label>
+          Decision
+          <select id="decision"></select>
+        </label>
+      </section>
+
+      <section aria-labelledby="input-heading">
+        <h2 id="input-heading">Input</h2>
+        <fieldset class="row">
+          <legend>Variables as</legend>
+          <label><input type="radio" name="mode" value="plain" checked /> plain JSON</label>
+          <label><input type="radio" name="mode" value="rest" /> an Operaton REST request</label>
+        </fieldset>
+        <p class="note">
+          Plain JSON gives each variable its value. A REST request gives each its type and value, as
+          the body of Operaton's <code>POST /decision-definition/key/{key}/evaluate</code>, and the
+          result is that call's response.
+        </p>
+        <textarea id="variables" spellcheck="false" rows="16" aria-label="Variables"></textarea>
+        <div class="row">
+          <button id="evaluate" type="button">Evaluate</button>
+          <span id="timing" class="note"></span>
+        </div>
+      </section>
+
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Result</h2>
+        <pre id="result"></pre>
+        <h3>Warnings</h3>
+        <p class="note">
+          What FEEL recorded without failing, such as a missing variable or a function called with
+          the wrong arguments: Operaton only logs these.
+        </p>
+        <ul id="warnings"></ul>
+      </section>
+    </main>
+  </body>
+</html>
