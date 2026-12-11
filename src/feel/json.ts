@@ -10,6 +10,8 @@ import {
   isDaysTime,
   isFunction,
   isList,
+  isRange,
+  show,
   isLocalDateTime,
   isLocalTime,
   isTime,
@@ -98,5 +100,6 @@ export function toJson(value: Val): string {
       .join(',')}}`;
   }
   if (isFunction(value)) return jsonString(`function(${value.params.join(', ')})`);
+  if (isRange(value)) return jsonString(value.toString(show));
   return 'null';
 }

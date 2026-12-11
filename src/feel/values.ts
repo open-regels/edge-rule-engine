@@ -1,7 +1,8 @@
 // FEEL values and the rules feel-scala 1.21.1 applies to them: equality, ordering and which
 // values can be compared (impl/interpreter/ValComparator.scala and syntaxtree/Val.scala).
 import { compareDates, FeelDate } from './date.ts';
-import { type Dec, isDec } from './decimal.ts';
+import { type Dec, isDec, JavaException } from './decimal.ts';
+import { FeelRange } from './range.ts';
 import { scalaMapOrder } from './scala-map.ts';
 import {
   DaysTimeDuration,
@@ -13,11 +14,9 @@ import {
   YearsMonthsDuration,
 } from './temporal.ts';
 
-/**
- * A FEEL value. Lists are arrays; a context keeps its entries in order. Ranges arrive with the
- * rest of FEEL (docs/plan.md, phase 4c).
- */
-export type Val = null | Dec | string | boolean | Temporal | Val[] | FeelContext | FeelFunction;
+/** A FEEL value. Lists are arrays; a context keeps its entries in order. */
+export type Val =
+  null | Dec | string | boolean | Temporal | FeelRange | Val[] | FeelContext | FeelFunction;
 
 /**
  * A failed evaluation, feel-scala's `ValError`. Most operations turn it into `null` and record
@@ -29,6 +28,12 @@ export class FeelError {
     this.message = message;
   }
 }
+
+/**
+ * feel-scala's ValFatalError: `?` where no input value is bound. Unlike other errors it is never
+ * turned into null: it fails the evaluation, or tells a unary test to bind `?` and try again.
+ */
+export class FatalError extends FeelError {}
 
 export type Result = Val | FeelError;
 
@@ -91,6 +96,7 @@ export const isList = (value: unknown): value is Val[] => Array.isArray(value);
 export const isContext = (value: unknown): value is FeelContext => value instanceof FeelContext;
 export const isFunction = (value: unknown): value is FeelFunction => value instanceof FeelFunction;
 export const isDate = (value: unknown): value is FeelDate => value instanceof FeelDate;
+export const isRange = (value: unknown): value is FeelRange => value instanceof FeelRange;
 export const isLocalTime = (value: unknown): value is FeelLocalTime =>
   value instanceof FeelLocalTime;
 export const isTime = (value: unknown): value is FeelTime => value instanceof FeelTime;
@@ -126,6 +132,7 @@ export function typeName(value: Result): string {
   if (isLocalDateTime(value) || isDateTime(value)) return 'date time';
   if (isYearsMonths(value)) return 'years and months duration';
   if (isDaysTime(value)) return 'days and time duration';
+  if (isRange(value)) return 'range';
   if (isList(value)) return 'list';
   if (isContext(value)) return 'context';
   if (isFunction(value)) return 'function';
@@ -140,6 +147,7 @@ export function show(value: Result | undefined): string {
   if (typeof value === 'string') return `"${value}"`;
   if (typeof value === 'boolean') return String(value);
   if (isTemporal(value)) return value.toString();
+  if (isRange(value)) return value.toString(show);
   if (isList(value)) return `[${value.map(show).join(', ')}]`;
   if (isContext(value)) {
     return `{${[...value.entries].map(([k, v]) => `${k}:${show(v)}`).join(', ')}}`;
@@ -173,7 +181,8 @@ export function compareValues(x: Val, y: Val): number {
   if (isTemporal(x) && isTemporal(y) && sameType(x, y)) {
     return (x as { compareTo(other: Temporal): number }).compareTo(y);
   }
-  throw new Error(`${show(x)} can not be compared to ${show(y)}`);
+  // Lists are comparable, but Val.compare has no case for them: an IllegalArgumentException.
+  throw new JavaException(`${show(x)} can not be compared to ${show(y)}`);
 }
 
 /**
@@ -207,6 +216,16 @@ export function feelEquals(x: Val, y: Val): boolean | FeelError {
  */
 export function sameValue(x: Val, y: Val): boolean {
   if (isFunction(x) || isFunction(y)) return x === y;
+  if (isRange(x) || isRange(y)) {
+    return (
+      isRange(x) &&
+      isRange(y) &&
+      x.start.closed === y.start.closed &&
+      x.end.closed === y.end.closed &&
+      sameValue(x.start.value, y.start.value) &&
+      sameValue(x.end.value, y.end.value)
+    );
+  }
   return feelEquals(x, y) === true;
 }
 
@@ -225,5 +244,6 @@ export function toFeelString(value: Val): string {
       .join(', ')}}`;
   }
   if (isFunction(value)) return `function(${value.params.join(', ')})`;
+  if (isRange(value)) return value.toString(show);
   return String(value);
 }

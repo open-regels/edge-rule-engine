@@ -1,0 +1,862 @@
+[
+  {
+    "expression": "5 in [1..5]",
+    "note": "a closed end includes it"
+  },
+  {
+    "expression": "5 in [1..5)",
+    "note": "an open end excludes it"
+  },
+  {
+    "expression": "5 in [1..5[",
+    "note": "an open end written ["
+  },
+  {
+    "expression": "1 in (1..5]",
+    "note": "an open start excludes it"
+  },
+  {
+    "expression": "1 in ]1..5]",
+    "note": "an open start written ]"
+  },
+  {
+    "expression": "1 in [1..5]",
+    "note": "a closed start includes it"
+  },
+  {
+    "expression": "0 in [1..5]",
+    "note": "below the range"
+  },
+  {
+    "expression": "6 in [1..5]",
+    "note": "above the range"
+  },
+  {
+    "expression": "3 in [5..1]",
+    "note": "a range whose start is above its end contains nothing"
+  },
+  {
+    "expression": "2.5 in [2.50..2.5]",
+    "note": "bounds compared as numbers, not by scale"
+  },
+  {
+    "expression": "\"b\" in [\"a\"..\"c\"]",
+    "note": "an interval of strings"
+  },
+  {
+    "expression": "\"ab\" in [\"a\"..\"b\"]",
+    "note": "strings compare as Java strings"
+  },
+  {
+    "expression": "date(\"2020-01-15\") in [date(\"2020-01-01\")..date(\"2020-01-31\")]",
+    "note": "an interval of dates"
+  },
+  {
+    "expression": "duration(\"PT2H\") in [duration(\"PT1H\")..duration(\"PT3H\")]",
+    "note": "an interval of durations"
+  },
+  {
+    "expression": "time(\"10:00:00\") in [time(\"09:00:00\")..time(\"17:00:00\")]",
+    "note": "an interval of local times"
+  },
+  {
+    "expression": "1 in [\"a\"..\"c\"]",
+    "note": "a number and string bounds: null"
+  },
+  {
+    "expression": "1 in [1..\"c\"]",
+    "note": "bounds of different types: null"
+  },
+  {
+    "expression": "null in [1..5]",
+    "note": "null is in no interval: null"
+  },
+  {
+    "expression": "1 in [null..5]",
+    "note": "a null bound: null"
+  },
+  {
+    "expression": "3 in [x..x + 2]",
+    "note": "a bound that is an unknown variable: null"
+  },
+  {
+    "expression": "{x: 1, r: 3 in [x..x + 2]}.r",
+    "note": "bounds are expressions"
+  },
+  {
+    "expression": "[1, 2] in [[1]..[3]]",
+    "note": "an interval of lists"
+  },
+  {
+    "expression": "5 in < 10",
+    "note": "a comparison test"
+  },
+  {
+    "expression": "5 in <= 5",
+    "note": "less or equal"
+  },
+  {
+    "expression": "5 in > 5",
+    "note": "greater than"
+  },
+  {
+    "expression": "5 in >= 5",
+    "note": "greater or equal"
+  },
+  {
+    "expression": "5 in > \"a\"",
+    "note": "a comparison of different types: null"
+  },
+  {
+    "expression": "5 in (1, 2, < 6)",
+    "note": "several tests: one is met"
+  },
+  {
+    "expression": "5 in (1, 2, < 3)",
+    "note": "several tests: none is met"
+  },
+  {
+    "expression": "5 in (> 6)",
+    "note": "one test in parentheses"
+  },
+  {
+    "expression": "5 in (null, 5)",
+    "note": "a test that cannot decide, then one that is met"
+  },
+  {
+    "expression": "5 in (\"a\", 6)",
+    "note": "a test that cannot decide, then one that is not met: null"
+  },
+  {
+    "expression": "3 in ([1..2], [3..4])",
+    "note": "intervals in a list of tests"
+  },
+  {
+    "expression": "\"b\" in (\"a\", \"b\")",
+    "note": "strings in a list of tests"
+  },
+  {
+    "expression": "3 in 3",
+    "note": "an expression equal to the value"
+  },
+  {
+    "expression": "3 in 4",
+    "note": "an expression not equal to the value"
+  },
+  {
+    "expression": "3 in \"a\"",
+    "note": "an expression of another type: null"
+  },
+  {
+    "expression": "3 in [1, 2, 3]",
+    "note": "a list that contains the value"
+  },
+  {
+    "expression": "4 in [1, 2, 3]",
+    "note": "a list that does not contain it"
+  },
+  {
+    "expression": "3.0 in [1, 2, 3]",
+    "note": "list membership compares numbers by value"
+  },
+  {
+    "expression": "[1, 2] in [1, 2]",
+    "note": "a list equal to the value"
+  },
+  {
+    "expression": "[1, 2] in [[1, 2], [3]]",
+    "note": "a list in a list of lists"
+  },
+  {
+    "expression": "null in [1, null]",
+    "note": "null in a list that holds null"
+  },
+  {
+    "expression": "null in null",
+    "note": "null in null"
+  },
+  {
+    "expression": "3 in null",
+    "note": "a value in null"
+  },
+  {
+    "expression": "true in true",
+    "note": "a boolean at the end of the text: equality"
+  },
+  {
+    "expression": "false in true",
+    "note": "a boolean at the end of the text: unequal"
+  },
+  {
+    "expression": "false in (true)",
+    "note": "a boolean not at the end: an expression that is true, so met"
+  },
+  {
+    "expression": "false in (true, false)",
+    "note": "the boolean true among tests is always met"
+  },
+  {
+    "expression": "3 in ? > 2",
+    "note": "the value as ?"
+  },
+  {
+    "expression": "3 in (? > 5, ? < 4)",
+    "note": "? in several tests"
+  },
+  {
+    "expression": "[1, 2] in count(?) = 2",
+    "note": "? is the whole value"
+  },
+  {
+    "expression": "3 in (if ? > 2 then \"x\" else \"y\")",
+    "note": "a test with ? that is no boolean: null"
+  },
+  {
+    "expression": "{x: 3}.x in [1..5]",
+    "note": "a path as the value"
+  },
+  {
+    "expression": "x in [1..5]",
+    "note": "an unknown variable as the value"
+  },
+  {
+    "expression": "1 + 1 in [2..3]",
+    "note": "arithmetic binds tighter than in"
+  },
+  {
+    "expression": "5 in [1..10] and true",
+    "note": "in binds tighter than and"
+  },
+  {
+    "expression": "if 3 in [1..5] then \"y\" else \"n\"",
+    "note": "in as a condition"
+  },
+  {
+    "expression": "[1, 2, 3, 4][item in [2..3]]",
+    "note": "in as a filter"
+  },
+  {
+    "expression": "some x in [1, 9] satisfies x in > 5",
+    "note": "in in a quantifier"
+  },
+  {
+    "expression": "not(5 in [1..3])",
+    "note": "negating in"
+  },
+  {
+    "expression": "? > 2",
+    "note": "? without an input value"
+  },
+  {
+    "expression": "[1..5]",
+    "note": "an interval with no input value: null"
+  },
+  {
+    "expression": "< 5",
+    "note": "a comparison test with no input value: null"
+  },
+  {
+    "expression": "[[1..5]]",
+    "note": "an interval as a list item: null"
+  },
+  {
+    "expression": "(1 in [1..5]) = true",
+    "note": "the result of in compared"
+  },
+  {
+    "expression": "before(1, 10)",
+    "note": "before: two points"
+  },
+  {
+    "expression": "before(10, 1)",
+    "note": "before: a high point first"
+  },
+  {
+    "expression": "before(1, 1)",
+    "note": "before: equal points"
+  },
+  {
+    "expression": "before(1, [1..10])",
+    "note": "before: a point at a closed start"
+  },
+  {
+    "expression": "before(1, (1..10])",
+    "note": "before: a point at an open start"
+  },
+  {
+    "expression": "before(1, [5..10])",
+    "note": "before: a point below a range"
+  },
+  {
+    "expression": "before([1..10], 10)",
+    "note": "before: a closed end at the point"
+  },
+  {
+    "expression": "before([1..10), 10)",
+    "note": "before: an open end at the point"
+  },
+  {
+    "expression": "before([1..5], [6..10])",
+    "note": "before: two ranges apart"
+  },
+  {
+    "expression": "before([1..5], [5..10])",
+    "note": "before: closed ends that touch"
+  },
+  {
+    "expression": "before([1..5), [5..10])",
+    "note": "before: an open end that touches"
+  },
+  {
+    "expression": "before([1..5], (5..10])",
+    "note": "before: an open start that touches"
+  },
+  {
+    "expression": "before([1..6], [5..10])",
+    "note": "before: overlapping ranges"
+  },
+  {
+    "expression": "after(10, 1)",
+    "note": "after: two points"
+  },
+  {
+    "expression": "after(1, 10)",
+    "note": "after: a low point first"
+  },
+  {
+    "expression": "after(12, [2..5])",
+    "note": "after: a point above a range"
+  },
+  {
+    "expression": "after(5, [2..5])",
+    "note": "after: a point at a closed end"
+  },
+  {
+    "expression": "after(5, [2..5))",
+    "note": "after: a point at an open end"
+  },
+  {
+    "expression": "after([5..10], 5)",
+    "note": "after: a closed start at the point"
+  },
+  {
+    "expression": "after((5..10], 5)",
+    "note": "after: an open start at the point"
+  },
+  {
+    "expression": "after([6..10], [1..5])",
+    "note": "after: two ranges apart"
+  },
+  {
+    "expression": "after([5..10], [1..5])",
+    "note": "after: closed ends that touch"
+  },
+  {
+    "expression": "after((5..10], [1..5])",
+    "note": "after: an open start that touches"
+  },
+  {
+    "expression": "before(point: 1, range: [2..5])",
+    "note": "named parameters point and range"
+  },
+  {
+    "expression": "before(point1: 1, point2: 2)",
+    "note": "named parameters point1 and point2"
+  },
+  {
+    "expression": "before(range1: [1..2], range2: [3..4])",
+    "note": "named parameters range1 and range2"
+  },
+  {
+    "expression": "before(range: [1..2], point: 3)",
+    "note": "named parameters range and point"
+  },
+  {
+    "expression": "meets([1..5], [5..10])",
+    "note": "meets: closed ends that touch"
+  },
+  {
+    "expression": "meets([1..5), [5..10])",
+    "note": "meets: an open end"
+  },
+  {
+    "expression": "meets([1..5], (5..10])",
+    "note": "meets: an open start"
+  },
+  {
+    "expression": "meets([1..3], [4..6])",
+    "note": "meets: ranges apart"
+  },
+  {
+    "expression": "met by([5..10], [1..5])",
+    "note": "met by: closed ends that touch"
+  },
+  {
+    "expression": "met by([5..10], [1..5))",
+    "note": "met by: an open end"
+  },
+  {
+    "expression": "met by((5..10], [1..5])",
+    "note": "met by: an open start"
+  },
+  {
+    "expression": "overlaps([1..5], [3..8])",
+    "note": "overlaps: an overlap"
+  },
+  {
+    "expression": "overlaps([3..8], [1..5])",
+    "note": "overlaps: the other way"
+  },
+  {
+    "expression": "overlaps([1..5], [5..8])",
+    "note": "overlaps: closed ends that touch"
+  },
+  {
+    "expression": "overlaps([1..5), [5..8])",
+    "note": "overlaps: an open end that touches"
+  },
+  {
+    "expression": "overlaps([1..5], [6..8])",
+    "note": "overlaps: ranges apart"
+  },
+  {
+    "expression": "overlaps([1..8], [3..5])",
+    "note": "overlaps: one inside the other"
+  },
+  {
+    "expression": "overlaps before([1..5], [3..8])",
+    "note": "overlaps before: an overlap"
+  },
+  {
+    "expression": "overlaps before([1..5], [1..8])",
+    "note": "overlaps before: the same closed start"
+  },
+  {
+    "expression": "overlaps before([1..5], (1..8])",
+    "note": "overlaps before: a closed and an open start"
+  },
+  {
+    "expression": "overlaps before([1..5], [5..8])",
+    "note": "overlaps before: closed ends that touch"
+  },
+  {
+    "expression": "overlaps before([1..5), [5..8])",
+    "note": "overlaps before: an open end that touches"
+  },
+  {
+    "expression": "overlaps before([1..8], [3..8])",
+    "note": "overlaps before: the same end"
+  },
+  {
+    "expression": "overlaps before([1..8), [3..8])",
+    "note": "overlaps before: an open end at the same end"
+  },
+  {
+    "expression": "overlaps after([3..8], [1..5])",
+    "note": "overlaps after: an overlap"
+  },
+  {
+    "expression": "overlaps after((1..8], [1..5])",
+    "note": "overlaps after: an open start at a closed start"
+  },
+  {
+    "expression": "overlaps after([5..8], [1..5])",
+    "note": "overlaps after: closed ends that touch"
+  },
+  {
+    "expression": "overlaps after([3..8], [1..8])",
+    "note": "overlaps after: the same end"
+  },
+  {
+    "expression": "finishes(10, [1..10])",
+    "note": "finishes: a point at a closed end"
+  },
+  {
+    "expression": "finishes(10, [1..10))",
+    "note": "finishes: a point at an open end"
+  },
+  {
+    "expression": "finishes([3..10], [1..10])",
+    "note": "finishes: the same end"
+  },
+  {
+    "expression": "finishes([1..10], [3..10])",
+    "note": "finishes: a lower start"
+  },
+  {
+    "expression": "finishes((1..10], [1..10])",
+    "note": "finishes: an open start at a closed start"
+  },
+  {
+    "expression": "finishes([3..10), [1..10])",
+    "note": "finishes: an open end and a closed end"
+  },
+  {
+    "expression": "finished by([1..10], 10)",
+    "note": "finished by: a point at a closed end"
+  },
+  {
+    "expression": "finished by([1..10), 10)",
+    "note": "finished by: a point at an open end"
+  },
+  {
+    "expression": "finished by([1..10], [3..10])",
+    "note": "finished by: the same end"
+  },
+  {
+    "expression": "finished by([1..10], (1..10])",
+    "note": "finished by: a closed start at an open start"
+  },
+  {
+    "expression": "includes([1..10], 5)",
+    "note": "includes: a point inside"
+  },
+  {
+    "expression": "includes([1..10], 10)",
+    "note": "includes: a point at a closed end"
+  },
+  {
+    "expression": "includes([1..10), 10)",
+    "note": "includes: a point at an open end"
+  },
+  {
+    "expression": "includes((1..10], 1)",
+    "note": "includes: a point at an open start"
+  },
+  {
+    "expression": "includes([1..10], [4..6])",
+    "note": "includes: a range inside"
+  },
+  {
+    "expression": "includes([1..10], [1..10])",
+    "note": "includes: the same range"
+  },
+  {
+    "expression": "includes((1..10], [1..10])",
+    "note": "includes: an open start around a closed start"
+  },
+  {
+    "expression": "includes([1..10], (1..10))",
+    "note": "includes: closed ends around open ones"
+  },
+  {
+    "expression": "includes([1..10], [4..12])",
+    "note": "includes: a range that sticks out"
+  },
+  {
+    "expression": "during(5, [1..10])",
+    "note": "during: a point inside"
+  },
+  {
+    "expression": "during(1, (1..10])",
+    "note": "during: a point at an open start"
+  },
+  {
+    "expression": "during([4..6], [1..10])",
+    "note": "during: a range inside"
+  },
+  {
+    "expression": "during([1..10], (1..10])",
+    "note": "during: a closed start in an open one"
+  },
+  {
+    "expression": "starts(1, [1..10])",
+    "note": "starts: a point at a closed start"
+  },
+  {
+    "expression": "starts(1, (1..10])",
+    "note": "starts: a point at an open start"
+  },
+  {
+    "expression": "starts([1..5], [1..10])",
+    "note": "starts: the same start"
+  },
+  {
+    "expression": "starts((1..5], [1..10])",
+    "note": "starts: an open and a closed start"
+  },
+  {
+    "expression": "starts([1..10], [1..10))",
+    "note": "starts: a closed end past an open one"
+  },
+  {
+    "expression": "started by([1..10], 1)",
+    "note": "started by: a point at a closed start"
+  },
+  {
+    "expression": "started by([1..10], [1..5])",
+    "note": "started by: the same start"
+  },
+  {
+    "expression": "started by([1..10), [1..10])",
+    "note": "started by: an open end and a closed one"
+  },
+  {
+    "expression": "coincides(5, 5)",
+    "note": "coincides: equal points"
+  },
+  {
+    "expression": "coincides(5, 6)",
+    "note": "coincides: different points"
+  },
+  {
+    "expression": "coincides([1..5], [1..5])",
+    "note": "coincides: the same range"
+  },
+  {
+    "expression": "coincides([1..5], (1..5])",
+    "note": "coincides: a different start"
+  },
+  {
+    "expression": "before(date(\"2020-01-01\"), [date(\"2020-01-02\")..date(\"2020-02-01\")])",
+    "note": "dates"
+  },
+  {
+    "expression": "includes([time(\"09:00:00\")..time(\"17:00:00\")], time(\"12:00:00\"))",
+    "note": "local times"
+  },
+  {
+    "expression": "during(duration(\"P1Y\"), [duration(\"P6M\")..duration(\"P2Y\")])",
+    "note": "years and months"
+  },
+  {
+    "expression": "overlaps([date and time(\"2020-01-01T00:00:00\")..date and time(\"2020-01-02T00:00:00\")], [date and time(\"2020-01-01T12:00:00\")..date and time(\"2020-01-03T00:00:00\")])",
+    "note": "local date-times"
+  },
+  {
+    "expression": "before(1, date(\"2020-01-01\"))",
+    "note": "points of different types: null"
+  },
+  {
+    "expression": "before(\"a\", \"b\")",
+    "note": "strings are no points: null"
+  },
+  {
+    "expression": "before(1, [date(\"2020-01-01\")..date(\"2020-01-02\")])",
+    "note": "a point and a range of another type: null"
+  },
+  {
+    "expression": "before(1, [\"a\"..\"b\"])",
+    "note": "a range of strings: null"
+  },
+  {
+    "expression": "before(1, [1..\"a\"])",
+    "note": "a range with bounds of different types: null"
+  },
+  {
+    "expression": "before(1, [null..5])",
+    "note": "a range with a null bound: null"
+  },
+  {
+    "expression": "before(null, 1)",
+    "note": "a null point: null"
+  },
+  {
+    "expression": "meets(1, 2)",
+    "note": "meets with points"
+  },
+  {
+    "expression": "finishes(1, 2)",
+    "note": "finishes with points"
+  },
+  {
+    "expression": "includes(1, [1..2])",
+    "note": "includes with a point first"
+  },
+  {
+    "expression": "coincides(1, [1..2])",
+    "note": "coincides with a point and a range"
+  },
+  {
+    "expression": "{f: function(r) r, x: string(f([1..5]))}.x",
+    "note": "a range as a string"
+  },
+  {
+    "expression": "{f: function(r) r, x: string(f((1..5)))}.x",
+    "note": "an open range as a string"
+  },
+  {
+    "expression": "{f: function(r) r, x: f([1..5]) = f([1..5])}.x",
+    "note": "ranges cannot be compared with ="
+  },
+  {
+    "expression": "count([[1..5]])",
+    "note": "an interval in a list is no range"
+  },
+  {
+    "expression": "is defined([1..5])",
+    "note": "a range is defined"
+  },
+  {
+    "expression": "{f: function(r) r, x: f([1..5])}.x",
+    "note": "a range as result"
+  },
+  {
+    "expression": "{f: function(r) r, x: f([date(\"2020-01-01\")..date(\"2020-12-31\")])}.x",
+    "note": "a range of dates as result"
+  },
+  {
+    "expression": "{f: function(r) r, x: {r: f([1..5])}}.x",
+    "note": "a range in a context as result"
+  },
+  {
+    "expression": "{f: function(r) r, x: [f([1..5]), f([2..3])]}.x",
+    "note": "ranges in a list as result"
+  },
+  {
+    "expression": "{f: function(r) r, x: list contains([f([1..5])], f([1..5]))}.x",
+    "note": "list contains compares ranges"
+  },
+  {
+    "expression": "{f: function(r) r, x: f([1..5]) instance of range}.x",
+    "note": "instance of range"
+  },
+  {
+    "expression": "(function(r) r)(1)",
+    "note": "only a name can be invoked"
+  },
+  {
+    "expression": "1 < 2 = true",
+    "note": "a comparison cannot be compared"
+  },
+  {
+    "expression": "true = 1 < 2",
+    "note": "nor be the right operand of a comparison"
+  },
+  {
+    "expression": "1 in [1..5] = true",
+    "note": "in cannot be compared"
+  },
+  {
+    "expression": "(1 in [1..5]) = true",
+    "note": "in parentheses it can"
+  },
+  {
+    "expression": "[1] < [2]",
+    "note": "lists are comparable but have no order: Java fails"
+  },
+  {
+    "expression": "3 between 1 and 5",
+    "note": "between: inside"
+  },
+  {
+    "expression": "5 between 1 and 5",
+    "note": "between: both ends are included"
+  },
+  {
+    "expression": "6 between 1 and 5",
+    "note": "between: outside"
+  },
+  {
+    "expression": "\"b\" between \"a\" and \"c\"",
+    "note": "between strings"
+  },
+  {
+    "expression": "3 between 5 and 1",
+    "note": "between with the ends reversed"
+  },
+  {
+    "expression": "3 between 1 + 1 and 5 and true",
+    "note": "between, then and"
+  },
+  {
+    "expression": "3 between \"a\" and 5",
+    "note": "between: a low end of another type: null"
+  },
+  {
+    "expression": "6 between \"a\" and 5",
+    "note": "between: false once the high end decides"
+  },
+  {
+    "expression": "null between 1 and 5",
+    "note": "between with null"
+  },
+  {
+    "expression": "1 instance of number",
+    "note": "a number"
+  },
+  {
+    "expression": "\"a\" instance of string",
+    "note": "a string"
+  },
+  {
+    "expression": "1 instance of string",
+    "note": "not a string"
+  },
+  {
+    "expression": "null instance of Any",
+    "note": "null is no Any"
+  },
+  {
+    "expression": "1 instance of Any",
+    "note": "a number is Any"
+  },
+  {
+    "expression": "null instance of null",
+    "note": "null is of type null"
+  },
+  {
+    "expression": "true instance of boolean",
+    "note": "a boolean"
+  },
+  {
+    "expression": "date(\"2020-01-01\") instance of date",
+    "note": "a date"
+  },
+  {
+    "expression": "time(\"10:00:00\") instance of time",
+    "note": "a local time"
+  },
+  {
+    "expression": "time(\"10:00:00+01:00\") instance of time",
+    "note": "a time with an offset"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:00:00\") instance of date and time",
+    "note": "a local date-time"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:00:00Z\") instance of date and time",
+    "note": "a date-time"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:00:00Z\") instance of date time",
+    "note": "the name date time"
+  },
+  {
+    "expression": "duration(\"P1Y\") instance of years and months duration",
+    "note": "a years-and-months duration"
+  },
+  {
+    "expression": "duration(\"PT1H\") instance of days and time duration",
+    "note": "a days-and-time duration"
+  },
+  {
+    "expression": "duration(\"PT1H\") instance of years and months duration",
+    "note": "not a years-and-months duration"
+  },
+  {
+    "expression": "[1] instance of list",
+    "note": "a list"
+  },
+  {
+    "expression": "{a: 1} instance of context",
+    "note": "a context"
+  },
+  {
+    "expression": "{f: function() 1, x: f instance of function}.x",
+    "note": "a function"
+  },
+  {
+    "expression": "x instance of number",
+    "note": "an unknown variable"
+  },
+  {
+    "expression": "1 instance of numbr",
+    "note": "an unknown type name"
+  },
+  {
+    "expression": "[1] instance of list<number>",
+    "note": "a generic type is not FEEL in feel-scala"
+  }
+]

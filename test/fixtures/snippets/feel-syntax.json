@@ -1,0 +1,114 @@
+[
+  {
+    "expression": "{`a b`: 1}.`a b`",
+    "note": "an escaped name with a space"
+  },
+  {
+    "expression": "{foo bar: 1}.`foo bar`",
+    "note": "an escaped name for a key with a space"
+  },
+  {
+    "expression": "{`a-b`: 2}.`a-b` + 1",
+    "note": "an escaped name with a symbol"
+  },
+  {
+    "expression": "{`null`: 3}.`null`",
+    "note": "an escaped reserved word"
+  },
+  {
+    "expression": "{null: 1}.null",
+    "note": "a reserved word is no name"
+  },
+  {
+    "expression": "{true: 1}",
+    "note": "true is no key"
+  },
+  {
+    "expression": "{then: 1}",
+    "note": "then is no key"
+  },
+  {
+    "expression": "{of: 1}.of",
+    "note": "of is a name"
+  },
+  {
+    "expression": "{not: 1}.not",
+    "note": "not is a name"
+  },
+  {
+    "expression": "function",
+    "note": "function alone"
+  },
+  {
+    "expression": "\"`a`\"",
+    "note": "backticks in a string"
+  },
+  {
+    "expression": "/* first */ [1, 2, 3][1]",
+    "note": "a block comment before the expression"
+  },
+  {
+    "expression": "[1, /* two */ 2][2]",
+    "note": "a block comment inside a list"
+  },
+  {
+    "expression": "1 + // one\n 2",
+    "note": "a line comment"
+  },
+  {
+    "expression": "2 * 3 instance of number",
+    "note": "instance of applies to the product"
+  },
+  {
+    "expression": "1 + 2 * 3 instance of number",
+    "note": "instance of applies to the sum"
+  },
+  {
+    "expression": "\"a\" + \"b\" instance of string",
+    "note": "instance of applies to the concatenation"
+  },
+  {
+    "expression": "2 * (3 instance of number)",
+    "note": "in parentheses it applies to the operand"
+  },
+  {
+    "expression": "abs(duration(\"-PT5H\"))",
+    "note": "abs of a negative days-and-time duration"
+  },
+  {
+    "expression": "abs(duration(\"PT5H\"))",
+    "note": "abs of a positive days-and-time duration"
+  },
+  {
+    "expression": "abs(duration(\"-P2M\"))",
+    "note": "abs of a negative years-and-months duration"
+  },
+  {
+    "expression": "abs(duration(\"P1Y2M\"))",
+    "note": "abs of a positive years-and-months duration"
+  },
+  {
+    "expression": "null in ? = null",
+    "note": "? bound to null"
+  },
+  {
+    "expression": "null in ? != null",
+    "note": "? bound to null, unequal"
+  },
+  {
+    "expression": "[4, 5, 6] in every x in ? satisfies x > 3",
+    "note": "every over ?"
+  },
+  {
+    "expression": "[4, 5, 6] in some x in ? satisfies x > 5",
+    "note": "some over ?"
+  },
+  {
+    "expression": "[4, 5, 6] in count(for x in ? return x) = 3",
+    "note": "for over ?"
+  },
+  {
+    "expression": "count(for x in 0..100000 return \"Hi there\")",
+    "note": "a long list"
+  }
+]

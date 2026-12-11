@@ -16,7 +16,8 @@ hand.
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | `pa_prognose_2026.dmn` | [`open-regels/pa`](https://github.com/open-regels/pa) `dmn/pa_prognose_2026.dmn` at commit [`e911146`](https://github.com/open-regels/pa/commit/e9111460510ffad84c4702480f88ba82f0fe7580) | EUPL-1.2 |
 
-And models of our own: `feel-core.dmn`, `feel-builtins.dmn` and `feel-temporal.dmn`, generated
+And models of our own: `feel-core.dmn`, `feel-builtins.dmn`, `feel-temporal.dmn`, `feel-ranges.dmn`
+and `feel-syntax.dmn`, generated
 from the snippet files of the same names (below); `dmn-core.dmn`, written for the DMN layer: how
 Operaton passes results between decisions, converts them by `typeRef` and reads each REST input
 type; and `dmn-temporal.dmn`, the same for temporal values and a REST `Date` input (generated
@@ -74,8 +75,14 @@ expressions that each pin down one such rule, with a note on which:
 and creates the case `cases/feel-core/all.json` that evaluates them all without inputs. Record it
 like any case: `npm run fixtures:record -- feel-core/`. Add expressions only at the end, so the
 recorded ids stay with their expressions. `test/feel-snippets.test.ts` compares every expression
-with Operaton's answer. `feel-builtins` and `feel-temporal` work the same way,
-for the built-ins and the numbers' scale, and for temporal values.
+with Operaton's answer. `feel-builtins`, `feel-temporal`, `feel-ranges` and `feel-syntax` work the
+same way: for the built-ins and the numbers' scale; for temporal values; for ranges, `in`,
+`between` and `instance of`; and for where feel-scala reads FEEL other than lezer-feel does
+(escaped and reserved names, comments, precedence).
+
+Unary tests on their own (`parseUnaryTests`) have no recorded answers yet: Operaton evaluates them
+only in a decision table, which arrives in phase 5. Until then they are checked by `x in …`, which
+Operaton evaluates the same way, and by the port of feel-scala's own tests (`test/feel-scala`).
 
 The tests run in UTC (`vitest.config.ts`), the time zone of Operaton's container, as `now()`,
 `today()` and `Date` values depend on it.
@@ -86,8 +93,8 @@ engine's own answer, in `test/oracle/known-differences.ts`; both replay tests ch
 `test/fixtures-replay.test.ts` evaluates every recorded case through the engine's REST adapter
 and compares the whole response: `type`, `value` and `valueInfo`, or the error status.
 
-An expression this engine does not support yet (docs/plan.md, phase 4) does not belong in a
-snippet file until it does: the test would fail on it.
+An expression this engine does not support does not belong in a snippet file: the test would
+fail on it.
 
 ## Recording
 

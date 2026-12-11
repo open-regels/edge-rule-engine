@@ -27,6 +27,7 @@ import {
 import { zoneId } from './zones.ts';
 import {
   compareValues,
+  FatalError,
   FeelContext,
   FeelError,
   feelEquals,
@@ -41,13 +42,17 @@ import {
   isList,
   isLocalDateTime,
   isLocalTime,
+  isTemporal,
   isTime,
   isYearsMonths,
   type Result,
   sameType,
+  sameValue,
   show,
+  typeName,
   type Val,
 } from './values.ts';
+import { FeelRange } from './range.ts';
 
 export type Evaluator = (scope: Scope) => Result;
 
@@ -61,8 +66,81 @@ function fail(scope: Scope, type: FailureType, message: string): FeelError {
   return new FeelError(message);
 }
 
-/** withValOrNull: an error becomes null. */
-const orNull = (value: Result): Val => (isError(value) ? null : value);
+/** withValOrNull: an error becomes null; a fatal error (`?` without an input value) passes. */
+const orNull = (value: Result): Result => (isError(value) && !isFatal(value) ? null : value);
+
+function isFatal(value: Result): value is FatalError {
+  return value instanceof FatalError;
+}
+
+/** A value, or an error, as feel-scala prints it in a failure message. */
+const showResult = (value: Result): string =>
+  isError(value) ? `error("${value.message}")` : show(value);
+
+// ======== unary tests ========
+
+/** The name of the input value a unary test reads: `inputVariableName`, else `cellInput`. */
+function inputVariableName(scope: Scope): string {
+  const name = scope.variable('inputVariableName');
+  return typeof name === 'string' ? name : 'cellInput';
+}
+
+/** getImplicitInputValue: the input value, or null and a failure. */
+function implicitInput(scope: Scope): Val {
+  const value = scope.variable(inputVariableName(scope));
+  if (value !== undefined) return value;
+  scope.state.fail('NO_VARIABLE_FOUND', 'No input value found.');
+  return null;
+}
+
+/**
+ * UnaryTestExpression: an expression as a test of the input value. It is met when it is true,
+ * when it equals the input, or when it is a list that contains the input. An expression that
+ * uses `?` is evaluated again with `?` bound to the input, and must then be a boolean.
+ */
+function unaryTestExpression(expression: Evaluator): Evaluator {
+  return (scope) => {
+    const input = implicitInput(scope);
+    const value = expression(scope);
+    if (isFatal(value)) {
+      const retried = expression(scope.withVariable('?', input));
+      return typeof retried === 'boolean' ? retried : null;
+    }
+    if (value === true) return true;
+    if (isList(value) && value.some((item) => sameValue(item, input))) return true;
+    const equal = checkEquality(scope, input, value);
+    if (equal === true) return true;
+    if (value === false || isList(value)) return false;
+    return equal === null ? null : false;
+  };
+}
+
+/** isValidRange: the bounds are numbers, or temporal values of one type. */
+const isValidRange = (x: Val, y: Val): boolean =>
+  (isDec(x) && isDec(y)) || (isTemporal(x) && sameType(x, y));
+
+/** isInRange, for InputInRange: unaryOpDual with both bounds. */
+function inRange(
+  scope: Scope,
+  input: Val,
+  bounds: { start: Result; end: Result; startClosed: boolean; endClosed: boolean }
+): Result {
+  const { start, end } = bounds;
+  const comparable = [input, start, end].every((v) => !isError(v) && isComparable(v));
+  if (!comparable || !sameType(input, start as Val) || !sameType(input, end as Val)) {
+    scope.state.fail(
+      'NOT_COMPARABLE',
+      `Can't compare '${show(input)}' with '${showResult(start)}' and '${showResult(end)}'`
+    );
+    return null;
+  }
+  const fromStart = compareValues(input, start as Val);
+  const toEnd = compareValues(input, end as Val);
+  return (
+    (bounds.startClosed ? fromStart >= 0 : fromStart > 0) &&
+    (bounds.endClosed ? toEnd <= 0 : toEnd < 0)
+  );
+}
 
 /** withValues: the first error of the two, or `f` of both values. */
 function withValues(x: Result, y: Result, f: (x: Val, y: Val) => Result): Result {
@@ -114,11 +192,13 @@ function junction(scope: Scope, items: (() => Result)[], decisive: boolean): Res
   let acc: Result = !decisive;
   for (const item of items) {
     if (acc === decisive) return decisive;
+    const value = item();
+    if (isFatal(value)) return value;
     if (acc === null) {
-      acc = item() === decisive ? decisive : null;
+      acc = value === decisive ? decisive : null;
     } else {
-      const value = asBoolean(scope, item());
-      acc = isError(value) ? null : value;
+      const met = asBoolean(scope, value);
+      acc = isError(met) ? null : met;
     }
   }
   return acc;
@@ -299,7 +379,8 @@ function invokeFunction(scope: Scope, fn: FeelFunction, args: Arguments): Result
 }
 
 /** FunctionInvocation's handling of the result: a failure becomes null. */
-function invocationResult(scope: Scope, name: string, result: Result): Val {
+function invocationResult(scope: Scope, name: string, result: Result): Result {
+  if (isFatal(result)) return result;
   // A function named assert that fails records an assertion failure, which fails the whole
   // evaluation once it ends (FeelEngine.containsAssertionError).
   if (isError(result) && name === 'assert') {
@@ -346,7 +427,21 @@ export function translateEscapes(input: string): string {
 
 // ======== the compiler ========
 
-const PUNCTUATION = new Set(['(', ')', '[', ']', '{', '}', '.', '..', ',', ':']);
+// Punctuation, and comments, which lezer-feel keeps in the tree.
+const PUNCTUATION = new Set([
+  '(',
+  ')',
+  '[',
+  ']',
+  '{',
+  '}',
+  '.',
+  '..',
+  ',',
+  ':',
+  'BlockComment',
+  'LineComment',
+]);
 // Keyword tokens; `null` is a literal, not a keyword.
 const KEYWORDS = new Set([
   'if',
@@ -381,7 +476,10 @@ export class Compiler {
 
   /** A name as FEEL reads it: its parts separated by single spaces (`round half up`). */
   private name(node: SyntaxNode): string {
-    return this.text(node).trim().replace(/\s+/g, ' ');
+    const text = this.text(node).trim();
+    // An escaped name (`a b`, `a+b`) is the text between its backticks.
+    if (/^`[^`]+`$/.test(text)) return text.slice(1, -1).replace(/\s+/g, ' ');
+    return text.replace(/\s+/g, ' ');
   }
 
   /** The children that carry meaning: no punctuation, no keywords. */
@@ -449,6 +547,8 @@ export class Compiler {
         return this.arithmetic(node);
       case 'Comparison':
         return this.comparison(node);
+      case 'InstanceOfExpression':
+        return this.instanceOf(node);
       case 'Conjunction':
       case 'Disjunction': {
         const [left, right] = this.parts(node).map((n) => this.compile(n)) as [
@@ -475,9 +575,159 @@ export class Compiler {
       case 'FunctionDefinition':
         return this.functionDefinition(node);
 
+      // unary tests
+      case '?':
+        return (scope) => {
+          const input = scope.variable('?');
+          if (input !== undefined) return input;
+          return new FatalError(
+            "No input value available. '?' can only be used inside an unary-test expression."
+          );
+        };
+      case 'SimplePositiveUnaryTest':
+        return this.simpleTest(node);
+      case 'UnaryTests':
+        return this.unaryTests(node);
+
       default:
         throw this.unsupported(node);
     }
+  }
+
+  // Between: `x >= a and x <= b`, with x evaluated for each comparison.
+  private between(node: SyntaxNode): Evaluator {
+    const [valueNode, lowNode, highNode] = this.parts(node);
+    if (!valueNode || !lowNode || !highNode) throw this.unsupported(node);
+    const [value, low, high] = [valueNode, lowNode, highNode].map((n) => this.compile(n)) as [
+      Evaluator,
+      Evaluator,
+      Evaluator,
+    ];
+    return (scope) =>
+      junction(
+        scope,
+        [
+          () => dualOp(scope, value(scope), low(scope), (o) => o >= 0),
+          () => dualOp(scope, value(scope), high(scope), (o) => o <= 0),
+        ],
+        false
+      );
+  }
+
+  // In: the value, bound as the input of the tests.
+  private inTest(node: SyntaxNode): Evaluator {
+    const [valueNode, testNode] = this.parts(node);
+    if (!valueNode || !testNode) throw this.unsupported(node);
+    const value = this.compile(valueNode);
+    const test = this.inOperand(testNode);
+    return (scope) => {
+      const input = value(scope);
+      if (isError(input)) return input;
+      return test(scope.withVariable(inputVariableName(scope), input));
+    };
+  }
+
+  /** After `in`, tests in parentheses are a list of tests: lezer-feel reads `(> 1)` as an expression. */
+  private inOperand(node: SyntaxNode): Evaluator {
+    if (node.name === 'PositiveUnaryTests') return this.positiveTests(node);
+    const [inner] = this.parts(node);
+    if (node.name === 'PositiveUnaryTest' && inner?.name === 'ParenthesizedExpression') {
+      const [test] = this.parts(inner);
+      if (test) return this.positiveTest(test);
+    }
+    return this.positiveTest(inner ?? node);
+  }
+
+  // UnaryTests: `-`, `not(tests)`, or tests.
+  private unaryTests(node: SyntaxNode): Evaluator {
+    if (node.getChild('Wildcard')) return () => true;
+    const tests = this.positiveTests(this.child(node, 'PositiveUnaryTests'));
+    if (!node.getChild('not')) return tests;
+    return (scope) => {
+      const value = tests(scope);
+      if (isFatal(value)) return value;
+      const met = asBoolean(scope, value);
+      return isError(met) ? null : !met;
+    };
+  }
+
+  // PositiveUnaryTests: AtLeastOne of several tests.
+  private positiveTests(node: SyntaxNode): Evaluator {
+    const tests = node
+      .getChildren('PositiveUnaryTest')
+      .map((test) => this.positiveTest(this.parts(test)[0] ?? test));
+    if (tests.length === 1) return tests[0] as Evaluator;
+    return (scope) =>
+      junction(
+        scope,
+        tests.map((test) => () => test(scope)),
+        true
+      );
+  }
+
+  /**
+   * PositiveUnaryTest: a boolean on its own at the end of the text is InputEqualTo; a comparison
+   * or an interval tests the input; any other expression is a UnaryTestExpression.
+   */
+  private positiveTest(node: SyntaxNode): Evaluator {
+    if (node.name === 'BooleanLiteral' && this.source.slice(node.to).trim() === '') {
+      const value = this.compile(node);
+      return (scope) => checkEquality(scope, implicitInput(scope), value(scope));
+    }
+    if (node.name === 'SimplePositiveUnaryTest') return this.simpleTest(node);
+    return unaryTestExpression(this.compile(node));
+  }
+
+  // InputLessThan … InputGreaterOrEqual, InputInRange: the input against an endpoint or interval.
+  private simpleTest(node: SyntaxNode): Evaluator {
+    const interval = node.getChild('Interval');
+    if (interval) {
+      const { start, end, startClosed, endClosed } = this.interval(interval);
+      return (scope) =>
+        inRange(scope, implicitInput(scope), {
+          start: start(scope),
+          end: end(scope),
+          startClosed,
+          endClosed,
+        });
+    }
+    const op = this.child(node, 'CompareOp');
+    const [, endpointNode] = this.parts(node);
+    if (!endpointNode) throw this.unsupported(node);
+    const endpoint = this.compile(endpointNode);
+    const test = {
+      '<': (o: number) => o < 0,
+      '<=': (o: number) => o <= 0,
+      '>': (o: number) => o > 0,
+      '>=': (o: number) => o >= 0,
+    }[this.text(op)];
+    if (!test) throw this.unsupported(op, `the unary test ${this.text(op)}`);
+    return (scope) => dualOp(scope, implicitInput(scope), endpoint(scope), test);
+  }
+
+  private interval(node: SyntaxNode) {
+    const [startNode, endNode] = this.parts(node);
+    if (!startNode || !endNode) throw this.unsupported(node);
+    return {
+      start: this.compile(startNode),
+      end: this.compile(endNode),
+      startClosed: node.firstChild?.name === '[',
+      endClosed: node.lastChild?.name === ']',
+    };
+  }
+
+  /** A function argument: an interval there is a range value (ConstRange). */
+  private argument(node: SyntaxNode): Evaluator {
+    const interval = node.name === 'SimplePositiveUnaryTest' ? node.getChild('Interval') : null;
+    if (!interval) return this.compile(node);
+    const { start, end, startClosed, endClosed } = this.interval(interval);
+    const text = this.text(interval);
+    return (scope) =>
+      withValues(start(scope), end(scope), (x, y) =>
+        isValidRange(x, y)
+          ? new FeelRange({ value: x, closed: startClosed }, { value: y, closed: endClosed })
+          : fail(scope, 'INVALID_TYPE', `Invalid range definition '${text}'`)
+      );
   }
 
   // ConstList: an error item makes the whole list an error.
@@ -558,7 +808,7 @@ export class Compiler {
     const kind = this.filterKind(filterNode);
     return (scope) => {
       const value = list(scope);
-      if (isError(value)) return null;
+      if (isError(value)) return orNull(value);
       if (!isList(value)) return orNull(expected(scope, 'list', value));
       const perItem = (item: Val) => filter(filterScope(scope, item));
       if (kind.index) return itemAt(value, kind.index);
@@ -601,15 +851,37 @@ export class Compiler {
 
   // Addition, Subtraction, Multiplication, Division, Exponentiation, ArithmeticNegation
   private arithmetic(node: SyntaxNode): Evaluator {
+    // lezer-feel reads `2 * 3 instance of number` as `2 * (3 instance of number)`; feel-scala as
+    // `(2 * 3) instance of number`.
+    let last = node;
+    while (last.name === 'ArithmeticExpression') last = this.parts(last).at(-1) ?? last;
+    if (last.name !== 'InstanceOfExpression' || last === node) return this.arithmeticOf(node);
+    const [valueNode] = this.parts(last);
+    if (!valueNode) throw this.unsupported(last);
+    const instead = { node: last, evaluator: this.compile(valueNode) };
+    return this.instanceTest(this.arithmeticOf(node, instead), this.typeName(last));
+  }
+
+  /** The arithmetic, with `instead.node` (an operand somewhere in it) evaluated by `instead`. */
+  private arithmeticOf(
+    node: SyntaxNode,
+    instead?: { node: SyntaxNode; evaluator: Evaluator }
+  ): Evaluator {
+    const operand = (n: SyntaxNode): Evaluator => {
+      if (instead && n.from === instead.node.from && n.to === instead.node.to) {
+        return instead.evaluator;
+      }
+      return n.name === 'ArithmeticExpression' ? this.arithmeticOf(n, instead) : this.compile(n);
+    };
     const parts = this.parts(node);
     if (parts.length === 2 && parts[0]?.name === 'ArithOp' && this.text(parts[0]) === '-') {
-      const operand = this.compile(parts[1] as SyntaxNode);
-      return (scope) => orNull(withNumber(scope, operand(scope), (x) => x.neg()));
+      const negated = operand(parts[1] as SyntaxNode);
+      return (scope) => orNull(withNumber(scope, negated(scope), (x) => x.neg()));
     }
     if (parts.length !== 3) throw this.unsupported(node);
     const [leftNode, opNode, rightNode] = parts as [SyntaxNode, SyntaxNode, SyntaxNode];
-    const left = this.compile(leftNode);
-    const right = this.compile(rightNode);
+    const left = operand(leftNode);
+    const right = operand(rightNode);
     const op = this.text(opNode);
     const apply = ARITHMETIC[op];
     if (!apply) throw this.unsupported(opNode, `the operator ${op}`);
@@ -618,6 +890,8 @@ export class Compiler {
 
   // Equal, LessThan, …; `!=` is Not(Equal)
   private comparison(node: SyntaxNode): Evaluator {
+    if (node.getChild('in')) return this.inTest(node);
+    if (node.getChild('between')) return this.between(node);
     const op = node.getChild('CompareOp');
     const [leftNode, , rightNode] = this.parts(node);
     if (!op || !leftNode || !rightNode) throw this.unsupported(node);
@@ -629,7 +903,9 @@ export class Compiler {
         return (scope) => checkEquality(scope, left(scope), right(scope));
       case '!=':
         return (scope) => {
-          const equal = asBoolean(scope, checkEquality(scope, left(scope), right(scope)));
+          const equality = checkEquality(scope, left(scope), right(scope));
+          if (isFatal(equality)) return equality;
+          const equal = asBoolean(scope, equality);
           return isError(equal) ? null : !equal;
         };
       case '<':
@@ -645,6 +921,35 @@ export class Compiler {
     }
   }
 
+  // InstanceOf: compares the type name feel-scala gives the value (getTypeName).
+  private instanceOf(node: SyntaxNode): Evaluator {
+    const [valueNode] = this.parts(node);
+    if (!valueNode) throw this.unsupported(node);
+    return this.instanceTest(this.compile(valueNode), this.typeName(node));
+  }
+
+  private typeName(node: SyntaxNode): string {
+    return this.name(this.child(node, 'Type')).replace(/\s*\.\s*/g, '.');
+  }
+
+  private instanceTest(value: Evaluator, type: string): Evaluator {
+    return (scope) => {
+      const x = value(scope);
+      if (isError(x)) return x;
+      const actual = typeName(x) === 'date time' ? 'date and time' : typeName(x);
+      switch (type) {
+        case 'Any':
+          return x !== null;
+        case 'year-month-duration':
+          return actual === 'years and months duration';
+        case 'day-time-duration':
+          return actual === 'days and time duration';
+        default:
+          return type === actual;
+      }
+    };
+  }
+
   // If: a condition that is not a boolean takes the else branch.
   private ifExpression(node: SyntaxNode): Evaluator {
     const [condition, then, otherwise] = this.parts(node).map((n) => this.compile(n)) as [
@@ -653,8 +958,9 @@ export class Compiler {
       Evaluator,
     ];
     return (scope) => {
-      const met = asBoolean(scope, condition(scope));
-      return met === true ? then(scope) : otherwise(scope);
+      const value = condition(scope);
+      if (isFatal(value)) return value;
+      return asBoolean(scope, value) === true ? then(scope) : otherwise(scope);
     };
   }
 
@@ -708,14 +1014,21 @@ export class Compiler {
     const iterators = this.iterators(node);
     const [, body] = this.parts(node) as [SyntaxNode, SyntaxNode];
     const ret = this.compile(body);
+    // Each iteration sees the results so far as `partial`. Copying them is quadratic, so only
+    // a body that can name it gets them: a function defined outside the body cannot see them.
+    const seesPartial = this.text(body).includes('partial');
     return (scope) => {
       const combinations = this.combinations(scope, iterators);
-      if (isError(combinations)) return null;
+      if (isError(combinations)) return orNull(combinations);
       const partial: Val[] = [];
       for (const vars of combinations) {
-        const value = ret(scope.withVariables(vars).withVariable('partial', [...partial]));
+        const iteration = scope.withVariables(vars);
+        const value = ret(
+          seesPartial ? iteration.withVariable('partial', [...partial]) : iteration
+        );
         // feel-scala keeps a failed iteration's error in the list; it leaves the engine as null.
-        partial.push(orNull(value));
+        if (isFatal(value)) return value;
+        partial.push(isError(value) ? null : value);
       }
       return partial;
     };
@@ -729,7 +1042,7 @@ export class Compiler {
     const condition = this.compile(conditionNode);
     return (scope) => {
       const combinations = this.combinations(scope, iterators);
-      if (isError(combinations)) return null;
+      if (isError(combinations)) return orNull(combinations);
       return orNull(
         junction(
           scope,
@@ -743,14 +1056,14 @@ export class Compiler {
   private arguments(node: SyntaxNode): Arguments {
     const positional = node.getChild('PositionalParameters');
     if (positional) {
-      return { kind: 'positional', values: this.parts(positional).map((n) => this.compile(n)) };
+      return { kind: 'positional', values: this.parts(positional).map((n) => this.argument(n)) };
     }
     const named = node.getChild('NamedParameters');
     if (named) {
       const values = new Map<string, Evaluator>();
       for (const parameter of named.getChildren('NamedParameter')) {
         const [nameNode, valueNode] = this.parts(parameter) as [SyntaxNode, SyntaxNode];
-        values.set(this.name(nameNode), this.compile(valueNode));
+        values.set(this.name(nameNode), this.argument(valueNode));
       }
       return { kind: 'named', values };
     }
