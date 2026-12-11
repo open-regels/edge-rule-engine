@@ -4,8 +4,19 @@ An Operaton-compatible DMN 1.3 engine that evaluates decisions client side: in t
 a Web Worker or in Node, with the results Operaton gives on the server.
 
 **Status:** decisions with FEEL literal expressions evaluate as Operaton 2.1.5 evaluates them,
-`pa_prognose_2026.dmn` included (milestone M1). Decision tables and the rest of FEEL's built-ins
-follow. See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
+`pa_prognose_2026.dmn` included (milestone M1), with every FEEL built-in on numbers, strings,
+lists, contexts and booleans. Temporal values, ranges and decision tables follow. See
+[`docs/plan.md`](docs/plan.md) for the approach and the phases.
+
+**Known differences from Operaton:**
+
+- `exp` and `log`: Java's `Math.exp` and `Math.log` may differ from JavaScript's by one unit
+  in the last of 17 digits (`exp(1)` is 2.7182818284590455 in Operaton, 2.718281828459045 here).
+  Both are platform-dependent; every other arithmetic is decimal and exact to Operaton's digit.
+- A regular expression (`matches`, `replace`, `split`, `extract`) using Java syntax that
+  JavaScript does not have (possessive quantifiers, atomic groups, class intersections) is
+  refused with an `UnsupportedError`, never evaluated differently. With the `i` flag, Java folds
+  case for ASCII only and JavaScript for all of Unicode.
 
 The first model it must evaluate is
 [`pa_prognose_2026.dmn`](https://github.com/open-regels/pa/blob/acc/dmn/pa_prognose_2026.dmn)

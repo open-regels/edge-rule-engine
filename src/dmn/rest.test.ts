@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { UnsupportedError } from '../feel/compile.ts';
-import { javaDoubleString } from './java.ts';
+import { javaDoubleString } from '../feel/decimal.ts';
 import { fromJsonText } from './json.ts';
 import { parseDmn } from './model.ts';
 import { evaluateRest, RestError } from './rest.ts';
@@ -78,7 +78,8 @@ describe('fromJsonText', () => {
 
   it('reads other numbers as doubles', () => {
     expect(String(fromJsonText('0.1'))).toBe('0.1');
-    expect(String(fromJsonText('1e2'))).toBe('100');
+    // Jackson reads 1e2 as the double 100.0, which keeps its scale in FEEL.
+    expect(String(fromJsonText('1e2'))).toBe('100.0');
   });
 });
 

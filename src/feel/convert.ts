@@ -21,7 +21,8 @@ export function fromJs(value: unknown): Val {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throw new TypeError(`FEEL has no number ${value}`);
-    return new Dec(String(value));
+    // A whole number as a Java long or int (scale 0), any other as a Java double (Double.toString).
+    return Number.isSafeInteger(value) ? new Dec(value) : Dec.fromDouble(value);
   }
   if (typeof value === 'string' || typeof value === 'boolean') return value;
   if (isDec(value)) return value;
@@ -46,7 +47,7 @@ export function toJs(value: Val): unknown {
   if (isDec(value)) return value.toNumber();
   if (isList(value)) return value.map(toJs);
   if (isContext(value)) {
-    return Object.fromEntries([...value.entries].map(([k, v]) => [k, toJs(v)]));
+    return Object.fromEntries(value.listed().map(([k, v]) => [k, toJs(v)]));
   }
   if (isDate(value)) return value.toString();
   if (isFunction(value)) return value;

@@ -27,7 +27,7 @@ import {
 import { deploy, engineVersion, evaluate } from './operaton.ts';
 import {
   decisionIds,
-  TEST_SUFFIX,
+  modelSuffix,
   testCopy,
   withoutDefinitionIds,
   withoutSuffix,
@@ -107,9 +107,10 @@ async function main() {
   for (const model of new Set(selected.map(({ fixture }) => fixture.model))) {
     const xml = await readModel(model);
     ids.set(model, decisionIds(xml));
+    const suffix = modelSuffix(model);
     await deploy(config, `${DEPLOYMENT_PREFIX}${model}`, {
-      name: model.replace(/\.dmn$/, `${TEST_SUFFIX}.dmn`),
-      xml: testCopy(xml),
+      name: model.replace(/\.dmn$/, `${suffix}.dmn`),
+      xml: testCopy(xml, suffix),
     });
   }
 
@@ -161,9 +162,10 @@ async function answersFor(
     throw new Error(`${name}: ${fixture.model} has no decision ${unknown.join(', ')}`);
   }
   const variables = toRestVariables(fixture.variables);
+  const suffix = modelSuffix(fixture.model);
   const answers: Record<string, Outcome> = {};
   for (const decision of decisions) {
-    const outcome = await evaluate(config, `${decision}${TEST_SUFFIX}`, variables);
+    const outcome = await evaluate(config, `${decision}${suffix}`, variables);
     answers[decision] =
       'error' in outcome
         ? {
@@ -172,7 +174,11 @@ async function answersFor(
               message:
                 outcome.error.message === null
                   ? null
-                  : withoutSuffix(withoutDefinitionIds(outcome.error.message), modelIds),
+                  : withoutSuffix(
+                      withoutDefinitionIds(outcome.error.message, `${decision}${suffix}`),
+                      modelIds,
+                      suffix
+                    ),
             },
           }
         : outcome;

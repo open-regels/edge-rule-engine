@@ -52,11 +52,11 @@ describe('evaluate', () => {
   });
 
   it('never answers null for a built-in it does not have yet', () => {
-    expect(() => parseExpression('string length("abc")').evaluate()).toThrow(NotImplementedError);
+    expect(() => parseExpression('now()').evaluate()).toThrow(NotImplementedError);
   });
 
   it('lets a function of the expression shadow a built-in it does not have yet', () => {
-    const evaluation = parseExpression('{trim: function(s) s, r: trim("a")}.r').evaluate();
+    const evaluation = parseExpression('{today: function(s) s, r: today("a")}.r').evaluate();
     expect(evaluation.ok && evaluation.value).toBe('a');
   });
 

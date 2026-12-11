@@ -2,6 +2,7 @@
 // values can be compared (impl/interpreter/ValComparator.scala and syntaxtree/Val.scala).
 import { compareDates, FeelDate } from './date.ts';
 import { type Dec, isDec } from './decimal.ts';
+import { scalaMapOrder } from './scala-map.ts';
 
 /**
  * A FEEL value. Lists are arrays; a context keeps its entries in order. Temporal values other
@@ -42,11 +43,22 @@ export class FeelContext {
   }
 
   /**
+   * The entries in the order feel-scala lists them (`get entries`, `string`, `to json`):
+   * insertion order up to four entries, the order of a Scala HashMap beyond.
+   */
+  listed(): [string, Val][] {
+    return scalaMapOrder([...this.entries.keys()]).map((key) => [
+      key,
+      this.entries.get(key) as Val,
+    ]);
+  }
+
+  /**
    * A new context with `key` set: replaced in place when present, appended otherwise. Like
    * feel-scala's `context put`, the result keeps the entries only, not the functions.
    */
   put(key: string, value: Val): FeelContext {
-    const entries = new Map(this.entries);
+    const entries = new Map(this.listed());
     entries.set(key, value);
     return new FeelContext(entries);
   }
@@ -153,4 +165,22 @@ export function feelEquals(x: Val, y: Val): boolean | FeelError {
 export function sameValue(x: Val, y: Val): boolean {
   if (isFunction(x) || isFunction(y)) return x === y;
   return feelEquals(x, y) === true;
+}
+
+/**
+ * A value as feel-scala's `string` built-in writes it: Java's toString of numbers and dates, a
+ * string quoted inside a list or context, a context as `{key:value, …}` in its listed order.
+ */
+export function toFeelString(value: Val): string {
+  if (value === null) return 'null';
+  if (typeof value === 'string') return `"${value}"`;
+  if (isList(value)) return `[${value.map(toFeelString).join(', ')}]`;
+  if (isContext(value)) {
+    return `{${value
+      .listed()
+      .map(([key, v]) => `${key}:${toFeelString(v)}`)
+      .join(', ')}}`;
+  }
+  if (isFunction(value)) return `function(${value.params.join(', ')})`;
+  return String(value);
 }

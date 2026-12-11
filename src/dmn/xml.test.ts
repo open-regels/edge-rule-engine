@@ -36,7 +36,7 @@ describe('parseXml', () => {
   });
 
   it('accepts a byte order mark and single quotes', () => {
-    expect(parseXml("﻿<a b='c'/>").attributes.get('b')).toBe('c');
+    expect(parseXml("\uFEFF<a b='c'/>").attributes.get('b')).toBe('c');
   });
 
   it.each([

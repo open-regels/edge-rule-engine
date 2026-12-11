@@ -1,0 +1,742 @@
+[
+  {
+    "expression": "string(1.50)",
+    "note": "a number literal keeps its scale"
+  },
+  {
+    "expression": "string(1.50 + 1)",
+    "note": "addition keeps the larger scale"
+  },
+  {
+    "expression": "string(1.5 * 1.5)",
+    "note": "multiplication adds the scales"
+  },
+  {
+    "expression": "string(10 / 4)",
+    "note": "division: the preferred scale"
+  },
+  {
+    "expression": "string(1 / 4)",
+    "note": "division with a fraction"
+  },
+  {
+    "expression": "string(6 / 2)",
+    "note": "exact division"
+  },
+  {
+    "expression": "string(1 / 3)",
+    "note": "division to 34 digits"
+  },
+  {
+    "expression": "string(2 / 3)",
+    "note": "rounding of the last digit"
+  },
+  {
+    "expression": "string(1.00 / 3)",
+    "note": "division by a number with scale"
+  },
+  {
+    "expression": "string(100 / 1.0)",
+    "note": "the preferred scale may be negative"
+  },
+  {
+    "expression": "string(0.0000001)",
+    "note": "a small number prints in E notation"
+  },
+  {
+    "expression": "string(0.000001)",
+    "note": "the threshold of E notation"
+  },
+  {
+    "expression": "string(1 - 1.00)",
+    "note": "zero with scale"
+  },
+  {
+    "expression": "string(2 ** 3)",
+    "note": "power"
+  },
+  {
+    "expression": "string(1.5 ** 2)",
+    "note": "power of a fraction"
+  },
+  {
+    "expression": "string(2 ** -2)",
+    "note": "negative power"
+  },
+  {
+    "expression": "string(2 ** 0.5)",
+    "note": "power through a double"
+  },
+  {
+    "expression": "string(round half up(1234.5, -2))",
+    "note": "a negative scale prints in E notation"
+  },
+  {
+    "expression": "string(round half up(2.5, 0))",
+    "note": "rounding to scale 0"
+  },
+  {
+    "expression": "string(round half up(2, 2))",
+    "note": "rounding adds zeros"
+  },
+  {
+    "expression": "string(decimal(1/3, 2))",
+    "note": "decimal"
+  },
+  {
+    "expression": "string(decimal(2.5, 0))",
+    "note": "decimal is half even"
+  },
+  {
+    "expression": "string(decimal(2.5, 0, \"half_up\"))",
+    "note": "decimal with a rounding mode"
+  },
+  {
+    "expression": "decimal(2.5, 0, \"unnecessary\")",
+    "note": "rounding that is necessary"
+  },
+  {
+    "expression": "decimal(2.5, 0, \"sideways\")",
+    "note": "an unknown rounding mode"
+  },
+  {
+    "expression": "string(floor(-1.5))",
+    "note": "floor"
+  },
+  {
+    "expression": "string(floor(1.567, 2))",
+    "note": "floor with a scale"
+  },
+  {
+    "expression": "string(ceiling(-1.5))",
+    "note": "ceiling"
+  },
+  {
+    "expression": "string(ceiling(1.561, 2))",
+    "note": "ceiling with a scale"
+  },
+  {
+    "expression": "string(round up(-1.21, 1))",
+    "note": "round up is away from zero"
+  },
+  {
+    "expression": "string(round down(-1.29, 1))",
+    "note": "round down is towards zero"
+  },
+  {
+    "expression": "string(round half down(2.25, 1))",
+    "note": "round half down"
+  },
+  {
+    "expression": "string(round half down(2.251, 1))",
+    "note": "round half down above half"
+  },
+  {
+    "expression": "string(abs(-0.50))",
+    "note": "abs keeps the scale"
+  },
+  {
+    "expression": "string(-0.50)",
+    "note": "negation keeps the scale"
+  },
+  {
+    "expression": "string(modulo(10, 3))",
+    "note": "modulo"
+  },
+  {
+    "expression": "string(modulo(-10, 3))",
+    "note": "modulo takes the sign of the divisor"
+  },
+  {
+    "expression": "string(modulo(10.5, -3))",
+    "note": "modulo with fractions"
+  },
+  {
+    "expression": "modulo(1, 0)",
+    "note": "modulo by zero"
+  },
+  {
+    "expression": "string(sqrt(4))",
+    "note": "sqrt goes through a double"
+  },
+  {
+    "expression": "string(sqrt(2))",
+    "note": "sqrt of 2"
+  },
+  {
+    "expression": "sqrt(-1)",
+    "note": "sqrt of a negative number"
+  },
+  {
+    "expression": "string(log(10))",
+    "note": "log"
+  },
+  {
+    "expression": "log(0)",
+    "note": "log of zero"
+  },
+  {
+    "expression": "log(-1)",
+    "note": "log of a negative number"
+  },
+  {
+    "expression": "string(exp(1))",
+    "note": "exp"
+  },
+  {
+    "expression": "exp(1000)",
+    "note": "exp beyond a double"
+  },
+  {
+    "expression": "[odd(3), odd(-3), odd(2), odd(1.5), even(4), even(-2), even(3), even(2.5)]",
+    "note": "odd and even"
+  },
+  {
+    "expression": "random number() >= 0 and random number() < 1",
+    "note": "random number"
+  },
+  {
+    "expression": "string(1e3)",
+    "note": "not FEEL: no exponents"
+  },
+  {
+    "expression": "string(sum(1.10, 2.20))",
+    "note": "sum keeps scales"
+  },
+  {
+    "expression": "string(product(1.5, 2, 3))",
+    "note": "product"
+  },
+  {
+    "expression": "product([])",
+    "note": "product of nothing"
+  },
+  {
+    "expression": "string(mean(1, 2, 4))",
+    "note": "mean"
+  },
+  {
+    "expression": "string(mean([1.0, 2.0]))",
+    "note": "mean with scale"
+  },
+  {
+    "expression": "mean([])",
+    "note": "mean of nothing"
+  },
+  {
+    "expression": "string(median(3, 1, 2))",
+    "note": "median of an odd count"
+  },
+  {
+    "expression": "string(median(4, 1, 3, 2))",
+    "note": "median of an even count"
+  },
+  {
+    "expression": "median([])",
+    "note": "median of nothing"
+  },
+  {
+    "expression": "string(stddev(2, 4, 7, 5))",
+    "note": "stddev"
+  },
+  {
+    "expression": "stddev([1])",
+    "note": "stddev of one number"
+  },
+  {
+    "expression": "stddev([])",
+    "note": "stddev of nothing"
+  },
+  {
+    "expression": "mode(6, 3, 9, 6, 6)",
+    "note": "mode"
+  },
+  {
+    "expression": "mode(6, 1, 9, 6, 1)",
+    "note": "mode with a tie"
+  },
+  {
+    "expression": "mode([])",
+    "note": "mode of nothing is an empty list"
+  },
+  {
+    "expression": "mean(1, \"a\")",
+    "note": "mean of a non-number"
+  },
+  {
+    "expression": "[all([true, true]), all([true, null]), all([false, null]), all([]), all(true, 1)]",
+    "note": "all"
+  },
+  {
+    "expression": "[and([true, false]), any([false, null]), any([true, null]), any([]), or(false, 1)]",
+    "note": "and, any, or"
+  },
+  {
+    "expression": "all(true)",
+    "note": "all of a single value"
+  },
+  {
+    "expression": "sublist([1, 2, 3, 4], 2)",
+    "note": "sublist"
+  },
+  {
+    "expression": "sublist([1, 2, 3, 4], -2, 1)",
+    "note": "sublist from the end"
+  },
+  {
+    "expression": "sublist([1, 2, 3], 2, 10)",
+    "note": "sublist beyond the end"
+  },
+  {
+    "expression": "sublist([1, 2, 3], 0)",
+    "note": "sublist from position 0"
+  },
+  {
+    "expression": "append([1], 2, [3])",
+    "note": "append"
+  },
+  {
+    "expression": "insert before([1, 3], 2, 2)",
+    "note": "insert before"
+  },
+  {
+    "expression": "insert before([1, 2], -1, 0)",
+    "note": "insert before from the end"
+  },
+  {
+    "expression": "insert before([1], 0, 0)",
+    "note": "insert before position 0"
+  },
+  {
+    "expression": "remove([1, 2, 3], 2)",
+    "note": "remove"
+  },
+  {
+    "expression": "remove([1, 2, 3], -1)",
+    "note": "remove from the end"
+  },
+  {
+    "expression": "remove([1, 2, 3], 5)",
+    "note": "remove beyond the end"
+  },
+  {
+    "expression": "reverse([1, \"a\", null])",
+    "note": "reverse"
+  },
+  {
+    "expression": "index of([1, 2, 1.0, \"1\"], 1)",
+    "note": "index of"
+  },
+  {
+    "expression": "union([1, 2], [2, 3], 4)",
+    "note": "union"
+  },
+  {
+    "expression": "distinct values([1, 1.0, \"1\", null, null, [1], [1.0], {a: 1}, {a: 1}])",
+    "note": "distinct values"
+  },
+  {
+    "expression": "duplicate values([1, 2, 1, 3, 2, 1])",
+    "note": "duplicate values"
+  },
+  {
+    "expression": "string join([\"a\", null, \"c\"])",
+    "note": "string join skips null"
+  },
+  {
+    "expression": "string join([\"a\", \"b\"], \", \")",
+    "note": "string join with a delimiter"
+  },
+  {
+    "expression": "string join([\"a\", \"b\"], \", \", \"[\", \"]\")",
+    "note": "string join with prefix and suffix"
+  },
+  {
+    "expression": "string join([\"a\", \"b\"], null, \"<\", \">\")",
+    "note": "string join without a delimiter"
+  },
+  {
+    "expression": "string join([\"a\", 1])",
+    "note": "string join of a non-string"
+  },
+  {
+    "expression": "is empty([])",
+    "note": "is empty"
+  },
+  {
+    "expression": "partition([1, 2, 3, 4, 5], 2)",
+    "note": "partition"
+  },
+  {
+    "expression": "partition([1, 2], 0)",
+    "note": "partition by zero"
+  },
+  {
+    "expression": "substring(\"foobar\", 3)",
+    "note": "substring"
+  },
+  {
+    "expression": "substring(\"foobar\", -2, 1)",
+    "note": "substring from the end"
+  },
+  {
+    "expression": "substring(\"foobar\", 3, 100)",
+    "note": "substring beyond the end"
+  },
+  {
+    "expression": "substring(\"foobar\", 1.9)",
+    "note": "the start position is truncated"
+  },
+  {
+    "expression": "string length(\"a\\nb\")",
+    "note": "string length"
+  },
+  {
+    "expression": "string length(\"😀\")",
+    "note": "string length counts UTF-16 units"
+  },
+  {
+    "expression": "upper case(\"straße\")",
+    "note": "upper case"
+  },
+  {
+    "expression": "lower case(\"ÄB\")",
+    "note": "lower case"
+  },
+  {
+    "expression": "substring before(\"foobar\", \"bar\")",
+    "note": "substring before"
+  },
+  {
+    "expression": "substring before(\"foobar\", \"foo\")",
+    "note": "substring before at the start"
+  },
+  {
+    "expression": "substring after(\"foobar\", \"ob\")",
+    "note": "substring after"
+  },
+  {
+    "expression": "substring after(\"foobar\", \"\")",
+    "note": "substring after an empty match"
+  },
+  {
+    "expression": "replace(\"abcd\", \"(ab)|(a)\", \"[1=$1][2=$2]\")",
+    "note": "replace with groups"
+  },
+  {
+    "expression": "replace(\"Abc\", \"a\", \"x\", \"i\")",
+    "note": "replace with a flag"
+  },
+  {
+    "expression": "replace(\"a.b\", \".\", \"\\\\$\")",
+    "note": "replace with an escaped dollar"
+  },
+  {
+    "expression": "replace(\"abc\", \"(\", \"x\")",
+    "note": "replace with an invalid pattern"
+  },
+  {
+    "expression": "contains(\"foobar\", \"ob\")",
+    "note": "contains"
+  },
+  {
+    "expression": "starts with(\"foobar\", \"fo\")",
+    "note": "starts with"
+  },
+  {
+    "expression": "ends with(\"foobar\", \"ar\")",
+    "note": "ends with"
+  },
+  {
+    "expression": "matches(\"foobar\", \"^fo*b\")",
+    "note": "matches finds"
+  },
+  {
+    "expression": "matches(\"FOO\", \"foo\", \"i\")",
+    "note": "matches with a flag"
+  },
+  {
+    "expression": "matches(\"a\\nb\", \"a.b\", \"s\")",
+    "note": "matches with dot-all"
+  },
+  {
+    "expression": "matches(\"a b\", \"a b\", \"x\")",
+    "note": "matches with comments: spaces are ignored"
+  },
+  {
+    "expression": "split(\"a,b,,c,\", \",\")",
+    "note": "split keeps empty parts"
+  },
+  {
+    "expression": "split(\"a1b22c\", \"\\\\d+\")",
+    "note": "split by a pattern"
+  },
+  {
+    "expression": "split(\"abc\", \"\")",
+    "note": "split by nothing"
+  },
+  {
+    "expression": "extract(\"a1b22c333\", \"\\\\d+\")",
+    "note": "extract"
+  },
+  {
+    "expression": "extract(\"abc\", \"x\")",
+    "note": "extract without a match"
+  },
+  {
+    "expression": "trim(\"  a b \\t \")",
+    "note": "trim"
+  },
+  {
+    "expression": "string length(uuid())",
+    "note": "uuid"
+  },
+  {
+    "expression": "substring(uuid(), 15, 1)",
+    "note": "uuid version"
+  },
+  {
+    "expression": "to base64(\"Hello, wörld\")",
+    "note": "to base64"
+  },
+  {
+    "expression": "[is blank(\"\"), is blank(\" \\t \"), is blank(\"a\")]",
+    "note": "is blank"
+  },
+  {
+    "expression": "[is defined(null), is defined(1), is defined(notThere)]",
+    "note": "is defined"
+  },
+  {
+    "expression": "get or else(null, 1)",
+    "note": "get or else"
+  },
+  {
+    "expression": "get or else(2, 1)",
+    "note": "get or else with a value"
+  },
+  {
+    "expression": "assert(1, true)",
+    "note": "assert"
+  },
+  {
+    "expression": "assert(1, false)",
+    "note": "a failed assertion"
+  },
+  {
+    "expression": "assert(1, 1 > 2, \"too small\")",
+    "note": "a failed assertion with a cause"
+  },
+  {
+    "expression": "get entries({a: 1, b: \"x\"})",
+    "note": "get entries"
+  },
+  {
+    "expression": "get entries({e: 5, d: 4, c: 3, b: 2, a: 1})",
+    "note": "get entries of five entries: their order"
+  },
+  {
+    "expression": "get entries({k1: 1, k2: 2, k3: 3, k4: 4, k5: 5, k6: 6, k7: 7, k8: 8, k9: 9, k10: 10})",
+    "note": "the order of ten entries"
+  },
+  {
+    "expression": "string({b: 1, a: \"x\", c: [1, \"y\"]})",
+    "note": "string of a context"
+  },
+  {
+    "expression": "string({e: 5, d: 4, c: 3, b: 2, a: 1})",
+    "note": "string of five entries: their order"
+  },
+  {
+    "expression": "get value({a: 1}, \"a\")",
+    "note": "get value"
+  },
+  {
+    "expression": "get value({a: 1}, \"b\")",
+    "note": "get value of a missing key"
+  },
+  {
+    "expression": "get value({a: {b: 2}}, [\"a\", \"b\"])",
+    "note": "get value along a path"
+  },
+  {
+    "expression": "get value({a: 1}, [\"a\", \"b\"])",
+    "note": "get value along a path that ends early"
+  },
+  {
+    "expression": "put({a: 1}, \"b\", 2)",
+    "note": "put"
+  },
+  {
+    "expression": "context merge([{a: 1}, {b: 2}, {a: 3}])",
+    "note": "context merge"
+  },
+  {
+    "expression": "put all({a: 1}, {b: 2})",
+    "note": "put all"
+  },
+  {
+    "expression": "context merge([{a: 1}, 2])",
+    "note": "context merge of a non-context"
+  },
+  {
+    "expression": "context([{key: \"a\", value: 1}, {key: \"b\", value: 2}])",
+    "note": "context from entries"
+  },
+  {
+    "expression": "context([{key: \"a\"}])",
+    "note": "context from an entry without a value"
+  },
+  {
+    "expression": "context([{key: \"a\", value: 1}, {key: \"a\", value: 2}])",
+    "note": "context with a key twice"
+  },
+  {
+    "expression": "context put({a: 1}, \"b\", 1 / 0)",
+    "note": "context put of an error"
+  },
+  {
+    "expression": "number(\"1.50\")",
+    "note": "number"
+  },
+  {
+    "expression": "string(number(\"1.50\"))",
+    "note": "number keeps the scale"
+  },
+  {
+    "expression": "number(\"1,000.5\", \",\", \".\")",
+    "note": "number with separators"
+  },
+  {
+    "expression": "number(\"1 000,5\", \" \", \",\")",
+    "note": "number with a space for grouping"
+  },
+  {
+    "expression": "number(\"1.000\", \".\")",
+    "note": "number with a grouping separator only"
+  },
+  {
+    "expression": "number(\"1,5\", null, \",\")",
+    "note": "number with a decimal separator only"
+  },
+  {
+    "expression": "number(\"1,000\", \";\")",
+    "note": "number with an invalid separator"
+  },
+  {
+    "expression": "number(\"abc\")",
+    "note": "number of no number"
+  },
+  {
+    "expression": "number(\"1e3\")",
+    "note": "number with an exponent"
+  },
+  {
+    "expression": "string(number(\"1e3\"))",
+    "note": "number with an exponent, as a string"
+  },
+  {
+    "expression": "string(null)",
+    "note": "string of null"
+  },
+  {
+    "expression": "string(true)",
+    "note": "string of a boolean"
+  },
+  {
+    "expression": "string([\"a\", 1, null])",
+    "note": "string of a list"
+  },
+  {
+    "expression": "string(date(\"2026-01-02\"))",
+    "note": "string of a date"
+  },
+  {
+    "expression": "string(function(x) x)",
+    "note": "string of a function"
+  },
+  {
+    "expression": "to json({a: [1, \"x\", null, true], b: 1.50})",
+    "note": "to json"
+  },
+  {
+    "expression": "to json(\"a\\\"b\")",
+    "note": "to json of a string"
+  },
+  {
+    "expression": "to json(date(\"2026-01-02\"))",
+    "note": "to json of a date"
+  },
+  {
+    "expression": "from json(\"{\\\"a\\\": [1, 2.5, null, true], \\\"b\\\": {\\\"c\\\": \\\"x\\\"}}\")",
+    "note": "from json"
+  },
+  {
+    "expression": "from json(\"12345678901234567891\")",
+    "note": "from json keeps big integers"
+  },
+  {
+    "expression": "string(from json(\"1.50\"))",
+    "note": "from json reads fractions as doubles"
+  },
+  {
+    "expression": "from json(\"{\")",
+    "note": "from json of no JSON"
+  },
+  {
+    "expression": "from json(null)",
+    "note": "from json of null"
+  },
+  {
+    "expression": "string(3 ** 100)",
+    "note": "a power beyond 34 digits: Java's pow algorithm"
+  },
+  {
+    "expression": "string(1.1 ** 50)",
+    "note": "a power of a fraction beyond 34 digits"
+  },
+  {
+    "expression": "string(7 ** -1)",
+    "note": "a negative power that does not end"
+  },
+  {
+    "expression": "string(0.5 ** 3)",
+    "note": "a power of a fraction"
+  },
+  {
+    "expression": "string(10 ** 40)",
+    "note": "a large power of ten"
+  },
+  {
+    "expression": "string(2 ** 2.0)",
+    "note": "a whole exponent with a scale"
+  },
+  {
+    "expression": "string(123456789 * 987654321 * 123456789 * 987654321 * 1000000)",
+    "note": "a product beyond 34 digits"
+  },
+  {
+    "expression": "string(1234567890123456789012345678901234567890 + 1)",
+    "note": "a literal beyond 34 digits"
+  },
+  {
+    "expression": "string(context put({a: 1, b: 2, c: 3, d: 4}, \"e\", 5))",
+    "note": "context put makes a fifth entry"
+  },
+  {
+    "expression": "string(context put({e: 5, d: 4, c: 3, b: 2, a: 1}, \"e\", 0))",
+    "note": "context put on five entries"
+  },
+  {
+    "expression": "string(context merge([{a: 1, b: 2, c: 3}, {d: 4, e: 5}]))",
+    "note": "context merge to five entries"
+  },
+  {
+    "expression": "string(context put({b: 1, a: 2}, \"b\", 3))",
+    "note": "context put keeps the place of a key"
+  },
+  {
+    "expression": "for e in get entries({x: 1, y: 2, z: 3, w: 4, v: 5}) return e.key",
+    "note": "iterating over listed entries"
+  }
+]

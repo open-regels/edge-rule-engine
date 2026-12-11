@@ -16,8 +16,8 @@ hand.
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | `pa_prognose_2026.dmn` | [`open-regels/pa`](https://github.com/open-regels/pa) `dmn/pa_prognose_2026.dmn` at commit [`e911146`](https://github.com/open-regels/pa/commit/e9111460510ffad84c4702480f88ba82f0fe7580) | EUPL-1.2 |
 
-And two models of our own: `feel-core.dmn`, generated from `snippets/feel-core.json` (below),
-and `dmn-core.dmn`, written for the DMN layer: how Operaton passes results between decisions,
+And models of our own: `feel-core.dmn` and `feel-builtins.dmn`, generated from
+`snippets/feel-core.json` and `snippets/feel-builtins.json` (below), and `dmn-core.dmn`, written for the DMN layer: how Operaton passes results between decisions,
 converts them by `typeRef` and reads each REST input type. Each decision's `description` says
 what it shows.
 
@@ -72,7 +72,11 @@ expressions that each pin down one such rule, with a note on which:
 and creates the case `cases/feel-core/all.json` that evaluates them all without inputs. Record it
 like any case: `npm run fixtures:record -- feel-core/`. Add expressions only at the end, so the
 recorded ids stay with their expressions. `test/feel-snippets.test.ts` compares every expression
-with Operaton's answer.
+with Operaton's answer. `feel-builtins` works the same way, for the built-ins and the numbers'
+scale.
+
+A recorded answer this engine does not reproduce on purpose is listed, with its reason and the
+engine's own answer, in `test/oracle/known-differences.ts`; both replay tests check that answer.
 
 `test/fixtures-replay.test.ts` evaluates every recorded case through the engine's REST adapter
 and compares the whole response: `type`, `value` and `valueInfo`, or the error status.
@@ -94,7 +98,8 @@ snippet file until it does: the test would fail on it.
 Operaton upgrade (with `--any-version`), before recording again.
 
 The recorder talks only to an engine on localhost (`OPERATON_BASE_URL`, default the one of
-compose.yaml) and deploys each model as a copy whose decision ids end in `_ere`. So it can also
-use a shared local engine without replacing a model deployed there under its own keys. In an error
-message it records, the decision definition ids (`key:version:uuid`, different on every engine)
-are cut back to their key.
+compose.yaml) and deploys each model as a copy whose decision ids end in `_ere_<model>`. So it can also
+use a shared local engine without replacing a model deployed there under its own keys, and two
+models with the same decision ids (the snippet models) do not replace each other. In an error
+message it records, the decision definition ids (`key:version:uuid`, different on every engine,
+or a bare uuid where that would pass 64 characters) are cut back to their key.

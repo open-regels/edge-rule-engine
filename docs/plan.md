@@ -1,6 +1,7 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
-Status: phases 0 to 3 done (milestone M1); phase 4 (the rest of FEEL) next. Drafted 11 December 2026.
+Status: phases 0 to 3 done (milestone M1); phase 4a (non-temporal built-ins) done, 4b (temporal
+values) next. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -36,14 +37,14 @@ So the work is mostly a complete FEEL interpreter. The model uses:
 Operaton evaluates FEEL with Camunda's **feel-scala** and supports a defined subset of DMN. We
 match that behaviour, including where it departs from the spec:
 
-| Area           | Operaton's behaviour, and so ours                                                                                                                                                                                      |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Decision logic | Decision tables and literal expressions, plus `inputData` and the requirements between decisions. No BKMs, boxed contexts or invocations: rejected clearly, not half supported.                                        |
-| Hit policies   | UNIQUE, FIRST, ANY, RULE ORDER, and COLLECT with SUM, MIN, MAX and COUNT. PRIORITY and OUTPUT ORDER are not supported, as in Operaton.                                                                                 |
-| Numbers        | Java `BigDecimal` with 34 significant digits and half-even rounding; we use `decimal.js` with the same settings. Results leave the engine as JSON numbers, as in Operaton's REST responses (`4`, `2667.5`).            |
-| Failures       | feel-scala turns many failures into `null` with a warning; a misspelled function name silently gives `null`. We copy this and also return the warnings, which the server does not.                                     |
-| Sorting        | `sort` with a precedes function behaves as Scala's stable `sortWith`; we reproduce its order.                                                                                                                          |
-| Inputs         | DMN 1.1, 1.2 and 1.3 namespaces, the `camunda:` and `operaton:` extension namespaces, `typeRef` conversions (string, boolean, integer, long, double, date) and `camunda:inputVariable`. Script languages are rejected. |
+| Area           | Operaton's behaviour, and so ours                                                                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Decision logic | Decision tables and literal expressions, plus `inputData` and the requirements between decisions. No BKMs, boxed contexts or invocations: rejected clearly, not half supported.                                                                              |
+| Hit policies   | UNIQUE, FIRST, ANY, RULE ORDER, and COLLECT with SUM, MIN, MAX and COUNT. PRIORITY and OUTPUT ORDER are not supported, as in Operaton.                                                                                                                       |
+| Numbers        | Java `BigDecimal` with 34 significant digits and half-even rounding; we use our own BigDecimal on `BigInt`, as the scale is visible (`string(1.50)` is `"1.50"`). Results leave the engine as JSON numbers, as in Operaton's REST responses (`4`, `2667.5`). |
+| Failures       | feel-scala turns many failures into `null` with a warning; a misspelled function name silently gives `null`. We copy this and also return the warnings, which the server does not.                                                                           |
+| Sorting        | `sort` with a precedes function behaves as Scala's stable `sortWith`; we reproduce its order.                                                                                                                                                                |
+| Inputs         | DMN 1.1, 1.2 and 1.3 namespaces, the `camunda:` and `operaton:` extension namespaces, `typeRef` conversions (string, boolean, integer, long, double, date) and `camunda:inputVariable`. Script languages are rejected.                                       |
 
 The arbiter of "compatible" is a running Operaton 2.1.5, not a reading of the spec (phase 1).
 
@@ -55,7 +56,7 @@ A pure TypeScript library, shipped as ES modules:
   editors. It already handles names with spaces whose meaning depends on context.
 - **Interpreter:** our own. The syntax tree is compiled once into JavaScript closures, without
   `eval` or `new Function`, so it also runs under a strict Content Security Policy.
-- **Supporting pieces:** `decimal.js` for numbers; our own date, time and duration types (zone
+- **Supporting pieces:** our own decimal type (Java's `BigDecimal` on `BigInt`); our own date, time and duration types (zone
   ids through `Intl`); a pure-JS XML parser, because `DOMParser` is not available in Web Workers
   and the same code must run in Node tests, browsers and workers.
 
@@ -111,7 +112,12 @@ before it is merged.
 4. **The rest of FEEL.** All DMN 1.3 built-ins plus feel-scala's extras (`context put`,
    `round half up`, `string join`, `get or else`, …), all temporal types, ranges, unary tests
    and the warnings. feel-scala's own test suite is ported (Apache-2.0, credited) as the
-   reference for its behaviour.
+   reference for its behaviour. In three pull requests:
+   - **4a** (done): the built-ins on numbers, strings, lists, contexts and booleans; numbers as
+     Java's `BigDecimal` (scale, `toString`, `pow`); context order as Scala's maps give it;
+     Java regular expressions; `assert` and Java exceptions failing the evaluation.
+   - **4b**: times, date-times, durations, time zones and their built-ins.
+   - **4c**: ranges, unary tests, and the port of feel-scala's test suite.
 5. **Decision tables.** Operaton's hit policies and aggregations, unary-test input entries,
    `typeRef` conversions and `inputVariable`; fixtures recorded from Operaton, plus the relevant
    part of the DMN TCK.

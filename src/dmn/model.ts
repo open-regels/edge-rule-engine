@@ -1,9 +1,9 @@
 // A DMN model: its decisions, the requirements between them, and their evaluation as Operaton
 // 2.1.5 evaluates them (DefaultDmnTransform, DefaultDmnDecisionContext,
 // DecisionLiteralExpressionEvaluationHandler).
-import { UnsupportedError } from '../feel/compile.ts';
+import { UnsupportedError } from '../feel/errors.ts';
 import { fromJs, toJs } from '../feel/convert.ts';
-import { parseExpression, type FeelExpression } from '../feel/index.ts';
+import { FeelSyntaxError, parseExpression, type FeelExpression } from '../feel/index.ts';
 import type { Failure } from '../feel/scope.ts';
 import type { Val } from '../feel/values.ts';
 import { checkTypeRef, type TypedValue, typed } from './java.ts';
@@ -208,7 +208,19 @@ function evaluateLiteral(
   scope: ReadonlyMap<string, Val>,
   failures: DecisionFailures[]
 ): TypedValue {
-  const evaluation = decision.compiled().evaluate(scope);
+  let compiled: FeelExpression;
+  try {
+    compiled = decision.compiled();
+  } catch (error) {
+    // Operaton parses an expression when it evaluates it: a syntax error fails the decision.
+    if (!(error instanceof FeelSyntaxError)) throw error;
+    throw new DecisionEvaluationError(
+      decision.key,
+      `Failed to evaluate decision '${decision.key}': ${error.message}`,
+      []
+    );
+  }
+  const evaluation = compiled.evaluate(scope);
   if (evaluation.failures.length > 0) {
     failures.push({ decision: decision.key, failures: evaluation.failures });
   }

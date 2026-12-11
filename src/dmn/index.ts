@@ -1,5 +1,5 @@
 // DMN models: parse once, evaluate decisions many times, with Operaton 2.1.5's results.
-export { javaDoubleString, type JavaType, type TypedValue, TypeConversionError } from './java.ts';
+export { type JavaType, type TypedValue, TypeConversionError } from './java.ts';
 export { fromJsonText } from './json.ts';
 export {
   Decision,
