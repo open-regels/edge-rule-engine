@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type DmnModel, evaluateRest, parseDmn, RestError } from '../src/index.ts';
 import { loadFixtures, readModel, toRestVariables } from './oracle/fixture.ts';
+import { KNOWN_DIFFERENCES } from './oracle/known-differences.ts';
 
 const fixtures = await loadFixtures();
 const models = new Map<string, DmnModel>();
@@ -23,7 +24,7 @@ describe('every recorded outcome', () => {
     expect(outcomes.length).toBeGreaterThan(fixtures.length);
   });
 
-  it.each(outcomes)('$name', ({ model, key, fixture }) => {
+  it.each(outcomes)('$name', ({ name, model, key, fixture }) => {
     const expected = fixture.expected?.[key];
     if (!expected) throw new Error(`${key} is not recorded`);
     const evaluate = () => evaluateRest(model, key, toRestVariables(fixture.variables));
@@ -35,6 +36,13 @@ describe('every recorded outcome', () => {
         expect((error as RestError).status).toBe(expected.error.status);
         expect((error as RestError).type).toBe(expected.error.type);
       }
+      return;
+    }
+    const known = KNOWN_DIFFERENCES.get(name);
+    if (known) {
+      const ours = evaluate()[0]?.[key]?.value;
+      expect(ours, known.reason).toEqual(known.ours);
+      expect(expected.result[0]?.[key]?.value, 'Operaton now agrees').not.toEqual(known.ours);
       return;
     }
     expect(evaluate()).toEqual(expected.result);

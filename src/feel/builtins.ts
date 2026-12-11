@@ -1,16 +1,27 @@
 // Built-in functions, each as feel-scala 1.21.1 defines it (impl/builtin/*.scala). A built-in
 // whose arguments do not fit answers "Illegal arguments", which the invocation turns into null.
+// Where feel-scala lets a Java exception escape (modulo by zero, a substring out of range), the
+// built-in throws a JavaException, which fails the whole evaluation, as in Operaton.
 //
-// Phase 2 implements the built-ins the first model needs; the rest follow in phase 4
-// (docs/plan.md). Invoking one of feel-scala's built-ins that is not implemented yet is an
-// error of this engine, never a silent null: Operaton answers null only for a name it does not
-// know at all.
+// The temporal built-ins and those on ranges follow in phase 4 (docs/plan.md). Invoking one of
+// feel-scala's built-ins that is not implemented yet is an error of this engine, never a silent
+// null: Operaton answers null only for a name it does not know at all.
 import { FeelDate } from './date.ts';
-import { Dec, isDec, type Rounding } from './decimal.ts';
+import {
+  ArithmeticError,
+  Dec,
+  isDec,
+  JavaException,
+  ROUNDING_MODES,
+  type RoundingMode,
+} from './decimal.ts';
+import { compileJavaRegex, InvalidPatternError, javaReplace, javaSplit } from './java-regex.ts';
+import { toJson, fromJson } from './json.ts';
 import {
   compareValues,
   FeelContext,
   FeelError,
+  feelEquals,
   FeelFunction,
   isComparable,
   isContext,
@@ -20,6 +31,7 @@ import {
   type Result,
   sameValue,
   show,
+  toFeelString,
   type Val,
 } from './values.ts';
 
@@ -118,6 +130,7 @@ export const FEEL_SCALA_BUILTINS: ReadonlySet<string> = new Set([
   'substring',
   'sum',
   'time',
+  'to base64',
   'to json',
   'today',
   'trim',
@@ -154,6 +167,9 @@ function builtin(params: string[], invoke: Invoke, hasVarArgs = false): FeelFunc
 }
 
 const num = (n: number) => new Dec(n);
+const isString = (value: Val | undefined): value is string => typeof value === 'string';
+
+// numbers
 
 function listOfNumbers(list: Val[]): Dec[] | FeelError {
   const bad = list.find((item) => !isDec(item));
@@ -161,6 +177,23 @@ function listOfNumbers(list: Val[]): Dec[] | FeelError {
     ? (list as Dec[])
     : new FeelError(`expected number but found '${show(bad)}'`);
 }
+
+/** A built-in on a list of numbers (or numbers as arguments); an empty list gives `empty`. */
+function numbersFunction(f: (numbers: Dec[]) => Val, empty: Val = null): FeelFunction {
+  return builtin(
+    ['list'],
+    ([list]) => {
+      if (!isList(list)) return undefined;
+      if (list.length === 0) return empty;
+      const numbers = listOfNumbers(list);
+      return numbers instanceof FeelError ? numbers : f(numbers);
+    },
+    true
+  );
+}
+
+const sumOf = (numbers: Dec[]) => numbers.reduce((total, n) => total.plus(n), new Dec(0));
+const sortedNumbers = (numbers: Dec[]) => [...numbers].sort((a, b) => a.comparedTo(b));
 
 function extreme(pick: (order: number) => boolean) {
   return builtin(
@@ -175,17 +208,32 @@ function extreme(pick: (order: number) => boolean) {
   );
 }
 
-/** Rounds to `scale` decimals; a negative scale rounds to tens, hundreds, … (setScale). */
-function round(n: Dec, scale: Dec, mode: Rounding): Val {
-  const s = scale.trunc().toNumber();
-  return s >= 0 ? n.toDecimalPlaces(s, mode) : n.toNearest(new Dec(10).pow(-s), mode);
+/** setScale(scale.intValue, mode); an ArithmeticException becomes an error. */
+function round(n: Dec, scale: Dec, mode: RoundingMode): Val | FeelError {
+  try {
+    return n.setScale(scale.intValue(), mode);
+  } catch (error) {
+    if (!(error instanceof ArithmeticError)) throw error;
+    return new FeelError(`Failed to apply rounding mode '${mode}': ${error.message}`);
+  }
 }
 
-function rounding(mode: Rounding) {
-  return builtin(['n', 'scale'], ([n, scale]) =>
+function rounding(mode: RoundingMode, params = ['n', 'scale']) {
+  return builtin(params, ([n, scale]) =>
     isDec(n) && isDec(scale) ? round(n, scale, mode) : undefined
   );
 }
+
+function roundingToWhole(mode: RoundingMode) {
+  return builtin(['n'], ([n]) => (isDec(n) ? round(n, new Dec(0), mode) : undefined));
+}
+
+/** A function of a double, as Math.* computes it in Java; its result enters FEEL as a double. */
+function viaDouble(f: (d: number) => number) {
+  return builtin(['number'], ([n]) => (isDec(n) ? Dec.fromDouble(f(n.toNumber())) : undefined));
+}
+
+// lists
 
 /** The comparator of Scala's `sortWith(lt)`: Ordering.fromLessThan. */
 function sortWith(list: Val[], precedes: FeelFunction): Result {
@@ -200,7 +248,8 @@ function sortWith(list: Val[], precedes: FeelFunction): Result {
     // Array.prototype.sort is stable, as Scala's sortWith is.
     return [...list].sort((x, y) => (lt(x, y) ? -1 : lt(y, x) ? 1 : 0));
   } catch (error) {
-    if (error instanceof FeelError) {
+    // feel-scala catches any Throwable here.
+    if (error instanceof FeelError || error instanceof JavaException) {
       return new FeelError(`fail to sort list by given precedes function: ${error.message}`);
     }
     throw error;
@@ -211,7 +260,166 @@ function flatten(list: Val[]): Val[] {
   return list.flatMap((item) => (isList(item) ? flatten(item) : [item]));
 }
 
-const isListOfStrings = (list: Val[]) => list.every((item) => typeof item === 'string');
+/** ValComparator.equals: compare, and anything but true is false. */
+const equalValues = (x: Val, y: Val) => feelEquals(x, y) === true;
+
+/** Distinct by value, keeping the first of equal values (a LinkedHashSet of ValKeys). */
+function distinct(list: Val[]): Val[] {
+  const kept: Val[] = [];
+  for (const item of list) if (!kept.some((k) => equalValues(k, item))) kept.push(item);
+  return kept;
+}
+
+/** A list index from 1, or from the end when negative; Scala's `slice` takes it from here. */
+const listIndex = (length: number, index: number) => (index > 0 ? index - 1 : length + index);
+
+/** Scala's slice: lenient about bounds. */
+function slice(list: Val[], from: number, until: number): Val[] {
+  const start = Math.max(0, from);
+  return until <= start ? [] : list.slice(start, until);
+}
+
+/** Boolean folds of `all` and `any`. */
+function all(items: Val[]): Val {
+  let acc: Val = true;
+  for (const item of items) {
+    if (acc === false) return false;
+    if (acc === true && typeof item === 'boolean') acc = item;
+    else if (acc === null && item === false) acc = false;
+    else acc = null;
+  }
+  return acc;
+}
+
+function any(items: Val[]): Val {
+  let acc: Val = false;
+  for (const item of items) {
+    if (acc === true) return true;
+    if (acc === false && typeof item === 'boolean') acc = item;
+    else if (acc === null && item === true) acc = true;
+    else acc = null;
+  }
+  return acc;
+}
+
+function joinStrings(list: Val[], delimiter = '', prefix = '', suffix = ''): Val | FeelError {
+  if (!list.every((item) => item === null || isString(item))) {
+    return new FeelError(`expected a list of strings but found '${show(list)}'`);
+  }
+  return prefix + list.filter(isString).join(delimiter) + suffix;
+}
+
+// strings
+
+/** java.lang.String.substring, which throws StringIndexOutOfBoundsException. */
+function javaSubstring(text: string, begin: number, end = text.length): string {
+  if (begin < 0 || end > text.length || begin > end) {
+    throw new JavaException(
+      `begin ${begin}, end ${end}, length ${text.length} (StringIndexOutOfBoundsException)`
+    );
+  }
+  return text.substring(begin, end);
+}
+
+const stringIndex = (text: string, index: number) => (index > 0 ? index - 1 : text.length + index);
+
+/** Java's String.trim: every character up to U+0020. */
+function javaTrim(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text.charCodeAt(start) <= 0x20) start++;
+  while (end > start && text.charCodeAt(end - 1) <= 0x20) end--;
+  return text.slice(start, end);
+}
+
+/** Java's String.isBlank: only characters that Character.isWhitespace accepts. */
+const JAVA_WHITESPACE = new Set([
+  0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x1680, 0x2000, 0x2001, 0x2002,
+  0x2003, 0x2004, 0x2005, 0x2006, 0x2008, 0x2009, 0x200a, 0x2028, 0x2029, 0x205f, 0x3000,
+]);
+const isJavaBlank = (text: string) =>
+  [...text].every((char) => JAVA_WHITESPACE.has(char.codePointAt(0) as number));
+
+function withPattern<T>(pattern: string, flags: string, f: (regex: RegExp) => T): T | FeelError {
+  try {
+    return f(compileJavaRegex(pattern, flags));
+  } catch (error) {
+    if (error instanceof InvalidPatternError) return new FeelError(`Invalid pattern '${pattern}'`);
+    throw error;
+  }
+}
+
+function replace(input: string, pattern: string, replacement: string, flags = ''): Result {
+  return withPattern(pattern, flags, (regex) => {
+    try {
+      return javaReplace(input, regex, replacement);
+    } catch (error) {
+      // An illegal group reference: feel-scala's Try turns it into the same error.
+      if (error instanceof InvalidPatternError)
+        return new FeelError(`Invalid pattern '${pattern}'`);
+      throw error;
+    }
+  });
+}
+
+/** A version 7 UUID, as the generator of `uuid()` (timeBasedEpochRandomGenerator) makes it. */
+function uuid7(): string {
+  const bytes = new Uint8Array(16);
+  const crypto = (globalThis as { crypto?: { getRandomValues(array: Uint8Array): Uint8Array } })
+    .crypto;
+  if (crypto) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  let time = Date.now();
+  for (let i = 5; i >= 0; i--) {
+    bytes[i] = time % 256;
+    time = Math.floor(time / 256);
+  }
+  bytes[6] = ((bytes[6] as number) & 0x0f) | 0x70;
+  bytes[8] = ((bytes[8] as number) & 0x3f) | 0x80;
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function utf8(text: string): number[] {
+  const bytes: number[] = [];
+  for (const char of text) {
+    let code = char.codePointAt(0) as number;
+    // A lone surrogate becomes '?', as Java's encoder replaces it.
+    if (code >= 0xd800 && code <= 0xdfff) code = 0x3f;
+    if (code < 0x80) bytes.push(code);
+    else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 63));
+    else if (code < 0x10000) {
+      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+    } else {
+      bytes.push(
+        0xf0 | (code >> 18),
+        0x80 | ((code >> 12) & 63),
+        0x80 | ((code >> 6) & 63),
+        0x80 | (code & 63)
+      );
+    }
+  }
+  return bytes;
+}
+
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function base64(bytes: number[]): string {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const [a = 0, b = 0, c = 0] = [bytes[i], bytes[i + 1], bytes[i + 2]];
+    const n = (a << 16) | (b << 8) | c;
+    out += BASE64[(n >> 18) & 63] ?? '';
+    out += BASE64[(n >> 12) & 63] ?? '';
+    out += i + 1 < bytes.length ? (BASE64[(n >> 6) & 63] ?? '') : '=';
+    out += i + 2 < bytes.length ? (BASE64[n & 63] ?? '') : '=';
+  }
+  return out;
+}
+
+// contexts
+
+const isListOfStrings = (list: Val[]): list is string[] => list.every(isString);
 
 function contextPutPath(context: FeelContext, keys: string[], value: Val): FeelContext {
   const [key, ...rest] = keys as [string, ...string[]];
@@ -227,38 +435,169 @@ const contextPutWithKeys = builtin(['context', 'keys', 'value'], ([context, keys
   if (!isContext(context) || !isList(keys)) return undefined;
   if (keys.length === 0) return null;
   if (!isListOfStrings(keys)) return undefined;
-  return contextPutPath(context, keys as string[], value as Val);
+  return contextPutPath(context, keys, value as Val);
 });
+
+const contextPut = builtin(['context', 'key', 'value'], ([context, key, value]) => {
+  if (isContext(context) && isString(key)) return context.put(key, value as Val);
+  if (isContext(context) && isList(key))
+    return contextPutWithKeys.invoke([context, key, value as Val]);
+  return undefined;
+});
+
+function getValuePath(context: FeelContext, keys: string[]): Val {
+  let current: Val = context;
+  for (const [i, key] of keys.entries()) {
+    if (!isContext(current)) return null;
+    const value = current.get(key);
+    if (value === undefined) return null;
+    if (i === keys.length - 1) return value;
+    current = value;
+  }
+  return null;
+}
+
+const getValueByKeys = builtin(['context', 'keys'], ([context, keys]) => {
+  if (!isContext(context) || !isList(keys)) return undefined;
+  return isListOfStrings(keys) ? getValuePath(context, keys) : null;
+});
+
+function getValue(params: string[]) {
+  return builtin(params, ([context, key]) => {
+    if (isContext(context) && isList(key)) return getValueByKeys.invoke([context, key]);
+    if (isContext(context) && isString(key)) return context.get(key) ?? null;
+    return undefined;
+  });
+}
+
+const entriesOf = (context: FeelContext) =>
+  context.listed().map(
+    ([key, value]) =>
+      new FeelContext(
+        new Map([
+          ['key', key],
+          ['value', value],
+        ])
+      )
+  );
+
+/** A context built as Scala's toMap builds a Map: a key given twice keeps its first place. */
+function contextOf(entries: [string, Val][]): FeelContext {
+  const map = new Map<string, Val>();
+  for (const [key, value] of entries) map.set(key, value);
+  return new FeelContext(map);
+}
+
+// conversions
+
+/** ValNumber(String): Java's BigDecimal(String), or an error. */
+function parseNumber(text: string): Val | FeelError {
+  return Dec.parse(text) ?? new FeelError(`Can't parse '${text}' as a number`);
+}
+
+const GROUPING = [' ', ',', '.'];
+const DECIMAL = [',', '.'];
 
 const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, FeelFunction[]>([
   // BooleanBuiltinFunctions
   ['not', [builtin(['negand'], ([b]) => (typeof b === 'boolean' ? !b : null))]],
-
-  // ListBuiltinFunctions
-  ['count', [builtin(['list'], ([list]) => (isList(list) ? num(list.length) : undefined))]],
-  ['min', [extreme((order) => order < 0)]],
-  ['max', [extreme((order) => order > 0)]],
+  ['is defined', [builtin(['value'], ([value]) => value !== null)]],
   [
-    'sum',
+    'get or else',
+    [builtin(['value', 'default'], ([value, fallback]) => (value === null ? fallback : value))],
+  ],
+  [
+    'assert',
     [
-      builtin(
-        ['list'],
-        ([list]) => {
-          if (!isList(list)) return undefined;
-          if (list.length === 0) return null;
-          const numbers = listOfNumbers(list);
-          if (numbers instanceof FeelError) return numbers;
-          return numbers.reduce((total, n) => total.plus(n), new Dec(0));
-        },
-        true
+      builtin(['value', 'condition'], ([value, condition]) =>
+        condition === true ? value : new FeelError('The condition is not fulfilled')
       ),
+      builtin(['value', 'condition', 'cause'], ([value, condition, cause]) => {
+        if (condition === true) return value;
+        return isString(cause) ? new FeelError(cause) : undefined;
+      }),
     ],
   ],
+
+  // ListBuiltinFunctions
   [
     'list contains',
     [
       builtin(['list', 'element'], ([list, element]) =>
         isList(list) ? list.some((item) => sameValue(item, element as Val)) : undefined
+      ),
+    ],
+  ],
+  ['count', [builtin(['list'], ([list]) => (isList(list) ? num(list.length) : undefined))]],
+  ['min', [extreme((order) => order < 0)]],
+  ['max', [extreme((order) => order > 0)]],
+  ['sum', [numbersFunction(sumOf)]],
+  ['product', [numbersFunction((ns) => ns.reduce((total, n) => total.times(n), new Dec(1)))]],
+  ['mean', [numbersFunction((ns) => sumOf(ns).div(num(ns.length)))]],
+  [
+    'median',
+    [
+      numbersFunction((ns) => {
+        const sorted = sortedNumbers(ns);
+        const middle = Math.floor(sorted.length / 2);
+        if (sorted.length % 2 === 1) return sorted[middle] as Dec;
+        return (sorted[middle - 1] as Dec).plus(sorted[middle] as Dec).div(num(2));
+      }),
+    ],
+  ],
+  [
+    'stddev',
+    [
+      numbersFunction((ns) => {
+        const mean = sumOf(ns).div(num(ns.length));
+        const deviation = ns.reduce((d, n) => d.plus(n.minus(mean).pow(2)), new Dec(0));
+        // n − 1 = 0 throws ArithmeticException in feel-scala, failing the evaluation.
+        return Dec.fromDouble(Math.sqrt(deviation.div(num(ns.length - 1)).toNumber()));
+      }),
+    ],
+  ],
+  [
+    'mode',
+    [
+      numbersFunction((ns) => {
+        const counts: [Dec, number][] = [];
+        for (const n of ns) {
+          const seen = counts.find(([m]) => m.eq(n));
+          if (seen) seen[1]++;
+          else counts.push([n, 1]);
+        }
+        const most = Math.max(...counts.map(([, c]) => c));
+        return sortedNumbers(counts.filter(([, c]) => c === most).map(([n]) => n));
+      }, []),
+    ],
+  ],
+  ['and', [builtin(['list'], ([list]) => (isList(list) ? all(list) : undefined), true)]],
+  ['all', [builtin(['list'], ([list]) => (isList(list) ? all(list) : undefined), true)]],
+  ['or', [builtin(['list'], ([list]) => (isList(list) ? any(list) : undefined), true)]],
+  ['any', [builtin(['list'], ([list]) => (isList(list) ? any(list) : undefined), true)]],
+  [
+    'sublist',
+    [
+      builtin(['list', 'start'], ([list, start]) => {
+        if (!isList(list) || !isDec(start)) return undefined;
+        if (start.isZero()) return new FeelError('start position must be a non-zero number');
+        return slice(list, listIndex(list.length, start.intValue()), list.length);
+      }),
+      builtin(['list', 'start', 'length'], ([list, start, length]) => {
+        if (!isList(list) || !isDec(start) || !isDec(length)) return undefined;
+        if (start.isZero()) return new FeelError('start position must be a non-zero number');
+        const from = listIndex(list.length, start.intValue());
+        return slice(list, from, from + length.intValue());
+      }),
+    ],
+  ],
+  [
+    'append',
+    [
+      builtin(
+        ['list', 'items'],
+        ([list, items]) => (isList(list) && isList(items) ? [...list, ...items] : undefined),
+        true
       ),
     ],
   ],
@@ -269,6 +608,62 @@ const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, F
         ['lists'],
         ([lists]) => (isList(lists) ? lists.flatMap((l) => (isList(l) ? l : [l])) : undefined),
         true
+      ),
+    ],
+  ],
+  [
+    'insert before',
+    [
+      builtin(['list', 'position', 'newItem'], ([list, position, item]) => {
+        if (!isList(list) || !isDec(position)) return undefined;
+        if (position.isZero()) return new FeelError('position must be a non-zero number');
+        const at = Math.max(0, listIndex(list.length, position.intValue()));
+        return [...list.slice(0, at), item as Val, ...list.slice(at)];
+      }),
+    ],
+  ],
+  [
+    'remove',
+    [
+      builtin(['list', 'position'], ([list, position]) => {
+        if (!isList(list) || !isDec(position)) return undefined;
+        if (position.isZero()) return new FeelError('position must be a non-zero number');
+        const at = listIndex(list.length, position.intValue());
+        const after = listIndex(list.length, position.intValue() + 1);
+        return [...list.slice(0, Math.max(0, at)), ...list.slice(Math.max(0, after))];
+      }),
+    ],
+  ],
+  ['reverse', [builtin(['list'], ([list]) => (isList(list) ? [...list].reverse() : undefined))]],
+  [
+    'index of',
+    [
+      builtin(['list', 'match'], ([list, match]) =>
+        isList(list)
+          ? list.flatMap((item, i) => (equalValues(item, match as Val) ? [num(i + 1)] : []))
+          : undefined
+      ),
+    ],
+  ],
+  [
+    'union',
+    [
+      builtin(
+        ['lists'],
+        ([lists]) =>
+          isList(lists) ? distinct(lists.flatMap((l) => (isList(l) ? l : [l]))) : undefined,
+        true
+      ),
+    ],
+  ],
+  ['distinct values', [builtin(['list'], ([list]) => (isList(list) ? distinct(list) : undefined))]],
+  [
+    'duplicate values',
+    [
+      builtin(['list'], ([list]) =>
+        isList(list)
+          ? distinct(list).filter((x) => list.filter((y) => equalValues(y, x)).length > 1)
+          : undefined
       ),
     ],
   ],
@@ -287,18 +682,279 @@ const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, F
       }),
     ],
   ],
+  [
+    'string join',
+    [
+      builtin(['list'], ([list]) => (isList(list) ? joinStrings(list) : undefined)),
+      builtin(['list', 'delimiter'], ([list, delimiter]) => {
+        if (!isList(list)) return undefined;
+        if (isString(delimiter)) return joinStrings(list, delimiter);
+        return delimiter === null ? joinStrings(list) : undefined;
+      }),
+      builtin(['list', 'delimiter', 'prefix', 'suffix'], ([list, delimiter, prefix, suffix]) => {
+        if (!isList(list)) return undefined;
+        if (isString(prefix) && isString(suffix)) {
+          if (isString(delimiter)) return joinStrings(list, delimiter, prefix, suffix);
+          if (delimiter === null) return joinStrings(list, '', prefix, suffix);
+        }
+        if (prefix === null && suffix === null) {
+          if (isString(delimiter)) return joinStrings(list, delimiter);
+          if (delimiter === null) return joinStrings(list);
+        }
+        return undefined;
+      }),
+    ],
+  ],
+  ['is empty', [builtin(['list'], ([list]) => (isList(list) ? list.length === 0 : undefined))]],
+  [
+    'partition',
+    [
+      builtin(['list', 'size'], ([list, size]) => {
+        if (!isList(list) || !isDec(size)) return undefined;
+        const n = size.intValue();
+        if (n <= 0)
+          return new FeelError(`'size' should be greater than zero but was '${show(size)}'`);
+        const parts: Val[] = [];
+        for (let i = 0; i < list.length; i += n) parts.push(list.slice(i, i + n));
+        return parts;
+      }),
+    ],
+  ],
+
+  // NumericBuiltinFunctions
+  [
+    'decimal',
+    [
+      builtin(['n', 'scale'], ([n, scale]) =>
+        isDec(n) && isDec(scale) ? round(n, scale, 'HALF_EVEN') : undefined
+      ),
+      builtin(['n', 'scale', 'mode'], ([n, scale, mode]) => {
+        if (!isDec(n) || !isDec(scale) || !isString(mode)) return undefined;
+        const roundingMode = mode.toUpperCase() as RoundingMode;
+        if (ROUNDING_MODES.includes(roundingMode)) return round(n, scale, roundingMode);
+        return new FeelError(
+          `Illegal argument '${mode}' for rounding mode. Must be one of: ${ROUNDING_MODES.join(', ')}`
+        );
+      }),
+    ],
+  ],
+  ['floor', [roundingToWhole('FLOOR'), rounding('FLOOR', ['n', 'scala'])]],
+  ['ceiling', [roundingToWhole('CEILING'), rounding('CEILING')]],
+  [
+    'abs',
+    ['number', 'n'].map((param) => builtin([param], ([n]) => (isDec(n) ? n.abs() : undefined))),
+  ],
+  [
+    'modulo',
+    [
+      builtin(['dividend', 'divisor'], ([dividend, divisor]) => {
+        if (!isDec(dividend) || !isDec(divisor)) return undefined;
+        return dividend.rem(divisor).plus(divisor).rem(divisor);
+      }),
+    ],
+  ],
+  [
+    'sqrt',
+    [
+      builtin(['number'], ([n]) => {
+        if (!isDec(n)) return undefined;
+        return n.isNegative() ? null : Dec.fromDouble(Math.sqrt(n.toNumber()));
+      }),
+    ],
+  ],
+  ['log', [viaDouble(Math.log)]],
+  ['exp', [viaDouble(Math.exp)]],
+  ['odd', [builtin(['number'], ([n]) => (isDec(n) ? n.abs().rem(num(2)).eq(1) : undefined))]],
+  ['even', [builtin(['number'], ([n]) => (isDec(n) ? n.rem(num(2)).eq(0) : undefined))]],
+  ['round up', [rounding('UP')]],
+  ['round down', [rounding('DOWN')]],
+  ['round half up', [rounding('HALF_UP')]],
+  ['round half down', [rounding('HALF_DOWN', ['n', 'scala'])]],
+  ['random number', [builtin([], () => Dec.fromDouble(Math.random()))]],
+
+  // StringBuiltinFunctions
+  [
+    'substring',
+    [
+      builtin(['string', 'start position'], ([text, start]) => {
+        if (!isString(text) || !isDec(start)) return undefined;
+        return javaSubstring(text, stringIndex(text, start.intValue()));
+      }),
+      builtin(['string', 'start position', 'length'], ([text, start, length]) => {
+        if (!isString(text) || !isDec(start) || !isDec(length)) return undefined;
+        const begin = stringIndex(text, start.intValue());
+        return javaSubstring(text, begin, Math.min(begin + length.intValue(), text.length));
+      }),
+    ],
+  ],
+  [
+    'string length',
+    [builtin(['string'], ([text]) => (isString(text) ? num(text.length) : undefined))],
+  ],
+  [
+    'upper case',
+    [builtin(['string'], ([text]) => (isString(text) ? text.toUpperCase() : undefined))],
+  ],
+  [
+    'lower case',
+    [builtin(['string'], ([text]) => (isString(text) ? text.toLowerCase() : undefined))],
+  ],
+  [
+    'substring before',
+    [
+      builtin(['string', 'match'], ([text, match]) => {
+        if (!isString(text) || !isString(match)) return undefined;
+        const index = text.indexOf(match);
+        return index > 0 ? text.substring(0, index) : '';
+      }),
+    ],
+  ],
+  [
+    'substring after',
+    [
+      builtin(['string', 'match'], ([text, match]) => {
+        if (!isString(text) || !isString(match)) return undefined;
+        const index = text.indexOf(match);
+        return index >= 0 ? text.substring(index + match.length) : '';
+      }),
+    ],
+  ],
+  [
+    'replace',
+    [
+      builtin(['input', 'pattern', 'replacement'], ([input, pattern, replacement]) =>
+        isString(input) && isString(pattern) && isString(replacement)
+          ? replace(input, pattern, replacement)
+          : undefined
+      ),
+      builtin(
+        ['input', 'pattern', 'replacement', 'flags'],
+        ([input, pattern, replacement, flags]) =>
+          isString(input) && isString(pattern) && isString(replacement) && isString(flags)
+            ? replace(input, pattern, replacement, flags)
+            : undefined
+      ),
+    ],
+  ],
+  [
+    'contains',
+    [
+      builtin(['string', 'match'], ([text, match]) =>
+        isString(text) && isString(match) ? text.includes(match) : undefined
+      ),
+    ],
+  ],
+  [
+    'starts with',
+    [
+      builtin(['string', 'match'], ([text, match]) =>
+        isString(text) && isString(match) ? text.startsWith(match) : undefined
+      ),
+    ],
+  ],
+  [
+    'ends with',
+    [
+      builtin(['string', 'match'], ([text, match]) =>
+        isString(text) && isString(match) ? text.endsWith(match) : undefined
+      ),
+    ],
+  ],
+  [
+    'matches',
+    [
+      builtin(['input', 'pattern'], ([input, pattern]) =>
+        isString(input) && isString(pattern)
+          ? withPattern(pattern, '', (regex) => regex.test(input))
+          : undefined
+      ),
+      builtin(['input', 'pattern', 'flags'], ([input, pattern, flags]) =>
+        isString(input) && isString(pattern) && isString(flags)
+          ? withPattern(pattern, flags, (regex) => regex.test(input))
+          : undefined
+      ),
+    ],
+  ],
+  [
+    'split',
+    [
+      builtin(['string', 'delimiter'], ([text, delimiter]) => {
+        if (!isString(text) || !isString(delimiter)) return undefined;
+        const parts = withPattern(delimiter, '', (regex) => javaSplit(text, regex));
+        return parts instanceof FeelError
+          ? new FeelError(`Invalid pattern for delimiter '${delimiter}'`)
+          : parts;
+      }),
+    ],
+  ],
+  [
+    'extract',
+    [
+      builtin(['input', 'pattern'], ([input, pattern]) =>
+        isString(input) && isString(pattern)
+          ? withPattern(pattern, '', (regex) => [...input.matchAll(regex)].map((m) => m[0]))
+          : undefined
+      ),
+    ],
+  ],
+  ['trim', [builtin(['string'], ([text]) => (isString(text) ? javaTrim(text) : undefined))]],
+  ['uuid', [builtin([], () => uuid7())]],
+  [
+    'to base64',
+    [builtin(['value'], ([text]) => (isString(text) ? base64(utf8(text)) : undefined))],
+  ],
+  ['is blank', [builtin(['string'], ([text]) => (isString(text) ? isJavaBlank(text) : undefined))]],
 
   // ContextBuiltinFunctions
   [
-    'context put',
+    'get entries',
+    ['context', 'm'].map((param) =>
+      builtin([param], ([context]) => (isContext(context) ? entriesOf(context) : undefined))
+    ),
+  ],
+  ['get value', [getValue(['m', 'key']), getValue(['context', 'key']), getValueByKeys]],
+  ['context put', [contextPut, contextPutWithKeys]],
+  ['put', [contextPut]],
+  [
+    'context merge',
     [
-      builtin(['context', 'key', 'value'], ([context, key, value]) => {
-        if (isContext(context) && typeof key === 'string') return context.put(key, value as Val);
-        if (isContext(context) && isList(key))
-          return contextPutWithKeys.invoke([context, key, value as Val]);
-        return undefined;
+      builtin(
+        ['contexts'],
+        ([contexts]) =>
+          isList(contexts) && contexts.every(isContext)
+            ? contextOf(contexts.flatMap((c) => c.listed()))
+            : null,
+        true
+      ),
+    ],
+  ],
+  [
+    'put all',
+    [
+      builtin(
+        ['contexts'],
+        ([contexts]) =>
+          isList(contexts) && contexts.every(isContext)
+            ? contextOf(contexts.flatMap((c) => c.listed()))
+            : null,
+        true
+      ),
+    ],
+  ],
+  [
+    'context',
+    [
+      builtin(['entries'], ([entries]) => {
+        if (!isList(entries)) return null;
+        const pairs: [string, Val][] = [];
+        for (const entry of entries) {
+          if (!isContext(entry) || !entry.entries.has('value')) return null;
+          const key = entry.get('key');
+          if (!isString(key)) return null;
+          pairs.push([key, entry.get('value') as Val]);
+        }
+        return contextOf(pairs);
       }),
-      contextPutWithKeys,
     ],
   ],
 
@@ -307,7 +963,7 @@ const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, F
     'date',
     [
       builtin(['from'], ([from]) => {
-        if (typeof from === 'string') {
+        if (isString(from)) {
           return FeelDate.parse(from) ?? new FeelError(`Failed to parse date from '${from}'`);
         }
         if (isDate(from)) return from;
@@ -315,25 +971,66 @@ const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, F
       }),
       builtin(['year', 'month', 'day'], ([year, month, day]) => {
         if (!isDec(year) || !isDec(month) || !isDec(day)) return undefined;
-        const [y, m, d] = [year, month, day].map((n) => n.trunc().toNumber()) as [
-          number,
-          number,
-          number,
-        ];
         return (
-          FeelDate.of(y, m, d) ??
-          new FeelError(`Failed to parse date from: year=${year}, month=${month}, day=${day}`)
+          FeelDate.of(year.intValue(), month.intValue(), day.intValue()) ??
+          new FeelError(
+            `Failed to parse date from: year=${show(year)}, month=${show(month)}, day=${show(day)}`
+          )
         );
       }),
     ],
   ],
-
-  // NumericBuiltinFunctions
   [
-    'abs',
-    ['number', 'n'].map((param) => builtin([param], ([n]) => (isDec(n) ? n.abs() : undefined))),
+    'number',
+    [
+      builtin(['from'], ([from]) => (isString(from) ? parseNumber(from) : undefined)),
+      builtin(['from', 'grouping separator'], ([from, grouping]) => {
+        if (!isString(from) || !isString(grouping)) return undefined;
+        if (!GROUPING.includes(grouping)) {
+          return new FeelError("illegal argument for grouping. Must be one of ' ', ',' or '.'");
+        }
+        return parseNumber(from.replaceAll(grouping, ''));
+      }),
+      builtin(['from', 'grouping separator', 'decimal separator'], ([from, grouping, decimal]) => {
+        if (!isString(from)) return undefined;
+        if (isString(grouping) && isString(decimal)) {
+          if (GROUPING.includes(grouping) && DECIMAL.includes(decimal) && grouping !== decimal) {
+            return parseNumber(from.replaceAll(grouping, '').replaceAll(decimal, '.'));
+          }
+          return new FeelError(
+            "illegal arguments for grouping or decimal. Must be one of ' ' (grouping only), ',' or '.'"
+          );
+        }
+        if (grouping === null && isString(decimal) && DECIMAL.includes(decimal)) {
+          return parseNumber(from.replaceAll(decimal, '.'));
+        }
+        if (isString(grouping) && decimal === null && GROUPING.includes(grouping)) {
+          return parseNumber(from.replaceAll(grouping, ''));
+        }
+        return undefined;
+      }),
+    ],
   ],
-  ['round half up', [rounding(Dec.ROUND_HALF_UP)]],
+  [
+    'string',
+    [
+      builtin(['from'], ([from]) => {
+        if (from === null) return null;
+        return isString(from) ? from : toFeelString(from as Val);
+      }),
+    ],
+  ],
+  [
+    'from json',
+    [
+      builtin(['json'], ([json]) => {
+        if (json === null) return null;
+        if (!isString(json)) return undefined;
+        return fromJson(json) ?? new FeelError(`Failed to parse JSON from '${json}'`);
+      }),
+    ],
+  ],
+  ['to json', [builtin(['value'], ([value]) => toJson(value as Val))]],
 ]);
 
 /** The built-ins with this name; throws for a feel-scala built-in not implemented here yet. */

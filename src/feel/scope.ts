@@ -22,6 +22,7 @@ export type FailureType =
   | 'FUNCTION_INVOCATION_FAILURE'
   | 'INVALID_TYPE'
   | 'NOT_COMPARABLE'
+  | 'ASSERT_FAILURE'
   | 'UNKNOWN';
 
 /** The state of one evaluation, shared by every scope in it. */

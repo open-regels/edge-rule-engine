@@ -56,7 +56,6 @@
   },
   "dependencies": {
     "@bpmn-io/lezer-feel": "^3.0.1",
-    "@lezer/common": "^1.5.7",
-    "decimal.js": "^10.6.0"
+    "@lezer/common": "^1.5.7"
   }
 }

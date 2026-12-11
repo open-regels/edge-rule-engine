@@ -1,8 +1,8 @@
 // What happens to a value on its way through Operaton's Java side: a decision's result leaves
 // FEEL as a Java object (feel-scala's JavaValueMapper), is converted by the decision's typeRef
 // (Operaton's DmnDataTypeTransformers), and enters FEEL again when another decision requires it.
-import { UnsupportedError } from '../feel/compile.ts';
-import { Dec, isDec } from '../feel/decimal.ts';
+import { UnsupportedError } from '../feel/errors.ts';
+import { Dec, isDec, javaDoubleString } from '../feel/decimal.ts';
 import { FeelContext, isContext, isDate, isFunction, isList, type Val } from '../feel/values.ts';
 
 /** The Java type a typed value has, as Operaton's REST API names it. */
@@ -30,12 +30,11 @@ const LONG_MAX = 2n ** 63n - 1n;
 const INT_MIN = -(2n ** 31n);
 const INT_MAX = 2n ** 31n - 1n;
 
-const isLong = (n: Dec) => n.isInteger() && inRange(BigInt(n.toFixed()), LONG_MIN, LONG_MAX);
 const inRange = (n: bigint, min: bigint, max: bigint) => n >= min && n <= max;
 
 /** A double entering FEEL: the decimal of its text, as Scala's `BigDecimal(d)`. */
 function fromDouble(d: number): Val {
-  return Number.isFinite(d) ? new Dec(String(d)) : null;
+  return Number.isFinite(d) ? Dec.fromDouble(d) : null;
 }
 
 /**
@@ -43,7 +42,7 @@ function fromDouble(d: number): Val {
  * number becomes the nearest double; a context keeps its entries but loses its functions.
  */
 export function throughJava(value: Val): Val {
-  if (isDec(value)) return isLong(value) ? value : fromDouble(value.toNumber());
+  if (isDec(value)) return value.isValidLong() ? value.trunc() : fromDouble(value.toNumber());
   if (isList(value)) return value.map(throughJava);
   if (isContext(value)) {
     return new FeelContext(new Map([...value.entries].map(([k, v]) => [k, throughJava(v)])));
@@ -95,13 +94,13 @@ function convert(transform: Transform, value: Val): TypedValue {
         if (!/^[+-]?\d+$/.test(value)) throw invalid();
         const n = BigInt(value);
         if (!inRange(n, min, max)) throw invalid();
-        return { type, value: new Dec(n.toString()) };
+        return { type, value: new Dec(n) };
       }
       if (!isDec(value)) throw invalid();
       // Operaton checks `d == (int) d` (or `(long) d`) on the number's double value, so a
       // number outside the range fails, and a whole long passes with its exact value.
-      if (isLong(value)) {
-        const n = BigInt(value.toFixed());
+      if (value.isValidLong()) {
+        const n = value.toBigInt();
         if (inRange(n, min, max)) return { type, value };
         if (transform === 'long') return { type, value };
         throw invalid();
@@ -111,7 +110,7 @@ function convert(transform: Transform, value: Val): TypedValue {
       const n = BigInt(d);
       const saturated = n < min ? min : n > max ? max : n;
       if (Number(saturated) !== d) throw invalid();
-      return { type, value: new Dec(saturated.toString()) };
+      return { type, value: new Dec(saturated) };
     }
     case 'double': {
       if (isDec(value)) return { type: 'Double', value: fromDouble(value.toNumber()) };
@@ -156,7 +155,9 @@ export function javaString(value: Val): string {
   if (value === null) return 'null';
   if (typeof value === 'string') return value;
   if (typeof value === 'boolean') return String(value);
-  if (isDec(value)) return isLong(value) ? value.toFixed() : javaDoubleString(value.toNumber());
+  if (isDec(value)) {
+    return value.isValidLong() ? value.toBigInt().toString() : javaDoubleString(value.toNumber());
+  }
   if (isDate(value)) return value.toString();
   if (isList(value)) return `[${value.map(javaString).join(', ')}]`;
   if (isContext(value) || isFunction(value)) {
@@ -165,24 +166,4 @@ export function javaString(value: Val): string {
     );
   }
   throw new UnsupportedError('Converting this value to a string is not supported');
-}
-
-/**
- * `Double.toString`: plain between 10^-3 and 10^7, otherwise `d.dddE±n`, always with a decimal
- * point. It takes the shortest digits that identify the double, as Java does since JDK 19; Java
- * 17, which Operaton 2.1.5's image runs, prints more digits for a few rare doubles.
- */
-export function javaDoubleString(d: number): string {
-  if (Number.isNaN(d)) return 'NaN';
-  if (!Number.isFinite(d)) return d > 0 ? 'Infinity' : '-Infinity';
-  if (d === 0) return Object.is(d, -0) ? '-0.0' : '0.0';
-  const sign = d < 0 ? '-' : '';
-  const abs = Math.abs(d);
-  if (abs >= 1e-3 && abs < 1e7) {
-    const plain = String(abs);
-    return sign + (plain.includes('.') ? plain : `${plain}.0`);
-  }
-  const [mantissa = '', exponent = '0'] = abs.toExponential().split('e');
-  const digits = mantissa.replace('.', '');
-  return `${sign}${digits[0] ?? ''}.${digits.slice(1) || '0'}E${Number(exponent)}`;
 }

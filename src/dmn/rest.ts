@@ -1,9 +1,9 @@
 // The engine behind the request and response of Operaton's REST API
 // (`POST /engine-rest/decision-definition/key/{key}/evaluate`), so a caller can switch between
 // evaluating on the server and here without changing anything else.
-import { UnsupportedError } from '../feel/compile.ts';
+import { UnsupportedError } from '../feel/errors.ts';
 import { fromJs, toJs } from '../feel/convert.ts';
-import { isDec } from '../feel/decimal.ts';
+import { Dec } from '../feel/decimal.ts';
 import type { Val } from '../feel/values.ts';
 import type { JavaType } from './java.ts';
 import { fromJsonText } from './json.ts';
@@ -109,12 +109,10 @@ function fromRest(name: string, variable: RestVariable): Val {
     case 'integer':
     case 'long':
     case 'double': {
-      if (typeof value !== 'number') throw invalid('a number');
-      const number = fromJs(value);
-      if (typeName !== 'double' && !(isDec(number) && number.isInteger())) {
-        throw invalid('a whole number');
-      }
-      return number;
+      if (typeof value !== 'number' || !Number.isFinite(value)) throw invalid('a number');
+      if (typeName === 'double') return Dec.fromDouble(value);
+      if (!Number.isInteger(value)) throw invalid('a whole number');
+      return new Dec(BigInt(value));
     }
     default:
       if (typeName && KNOWN_TYPES.has(typeName)) {

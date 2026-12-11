@@ -9,6 +9,15 @@
 
 export const TEST_SUFFIX = '_ere';
 
+/**
+ * The suffix for the copy of one model. Decision keys are global in Operaton, and generated
+ * models share theirs (s001, s002, … in every snippet model): with one suffix for all, a key
+ * would evaluate whichever model was deployed last.
+ */
+export function modelSuffix(model: string): string {
+  return `${TEST_SUFFIX}_${model.replace(/\.dmn$/, '').replace(/[^\w-]/g, '_')}`;
+}
+
 const DECISION = /<((?:[\w-]+:)?decision)(\s[^>]*?)?\sid="([^"]+)"/g;
 const DEFINITIONS = /<((?:[\w-]+:)?definitions)(\s[^>]*?)?\sid="([^"]+)"/;
 
@@ -46,13 +55,15 @@ export function withoutSuffix(text: string, ids: string[], suffix: string = TEST
   return result;
 }
 
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
 /**
  * The engine's text without what differs between deployments: a decision definition id
  * `key:version:uuid` becomes the key, so a message recorded on one engine matches another's.
+ * Where that id would pass 64 characters Operaton uses the bare uuid; that becomes `key`, the
+ * key of the decision evaluated.
  */
-export function withoutDefinitionIds(text: string): string {
-  return text.replace(
-    /\b([\w-]+):\d+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g,
-    '$1'
-  );
+export function withoutDefinitionIds(text: string, key?: string): string {
+  const keyed = text.replace(new RegExp(`\\b([\\w-]+):\\d+:${UUID}\\b`, 'g'), '$1');
+  return key === undefined ? keyed : keyed.replace(new RegExp(`\\b${UUID}\\b`, 'g'), () => key);
 }

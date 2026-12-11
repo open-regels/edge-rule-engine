@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { readModel } from './fixture.ts';
-import { decisionIds, testCopy, withoutDefinitionIds, withoutSuffix } from './test-copy.ts';
+import {
+  decisionIds,
+  modelSuffix,
+  testCopy,
+  withoutDefinitionIds,
+  withoutSuffix,
+} from './test-copy.ts';
 
 const MINI = `<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="defs" name="d">
   <decision id="a" name="a"><variable name="a" /></decision>
@@ -60,6 +66,22 @@ describe('withoutDefinitionIds', () => {
         'Cannot evaluate decision s095_ere:1:332eb4b5-f555-11f1-a945-0242ac120002: Exception'
       )
     ).toBe('Cannot evaluate decision s095_ere: Exception');
+  });
+
+  it('names a bare definition id by the key of the decision evaluated', () => {
+    expect(
+      withoutDefinitionIds(
+        'Cannot evaluate decision 22ca2c2c-f55b-11f1-a945-0242ac120002: Exception',
+        'asBooleanNumber_ere_dmn-core'
+      )
+    ).toBe('Cannot evaluate decision asBooleanNumber_ere_dmn-core: Exception');
+  });
+});
+
+describe('modelSuffix', () => {
+  it('differs per model, as decision keys are global in Operaton', () => {
+    expect(modelSuffix('feel-core.dmn')).not.toBe(modelSuffix('feel-builtins.dmn'));
+    expect(modelSuffix('feel-core.dmn')).toBe('_ere_feel-core');
   });
 });
 

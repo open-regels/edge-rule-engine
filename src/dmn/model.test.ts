@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { UnsupportedError } from '../feel/compile.ts';
-import { FeelSyntaxError } from '../feel/index.ts';
 import {
   DecisionEvaluationError,
   DecisionNotFoundError,
@@ -213,7 +212,7 @@ describe('evaluateDecision', () => {
     );
   });
 
-  it('compiles an expression when it is first evaluated, as Operaton parses it', () => {
+  it('compiles an expression when it is first evaluated, failing it as Operaton does', () => {
     const dmn = parseDmn(
       model([
         { id: 'good', text: '1' },
@@ -221,6 +220,7 @@ describe('evaluateDecision', () => {
       ])
     );
     expect(dmn.evaluateDecision('good').singleEntry()).toBe(1);
-    expect(() => dmn.evaluateDecision('bad')).toThrow(FeelSyntaxError);
+    expect(() => dmn.evaluateDecision('bad')).toThrow(DecisionEvaluationError);
+    expect(() => dmn.evaluateDecision('bad')).toThrow(/Invalid FEEL/);
   });
 });

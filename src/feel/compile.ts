@@ -5,6 +5,7 @@
 import type { SyntaxNode } from '@lezer/common';
 
 import { Dec, isDec } from './decimal.ts';
+import { UnsupportedError } from './errors.ts';
 import type { FailureType, Scope } from './scope.ts';
 import {
   compareValues,
@@ -27,9 +28,7 @@ import {
 export type Evaluator = (scope: Scope) => Result;
 
 /** An expression uses FEEL this engine does not support (yet). */
-export class UnsupportedError extends Error {
-  override readonly name = 'UnsupportedError';
-}
+export { UnsupportedError } from './errors.ts';
 
 // ======== helpers, as feel-scala's ========
 
@@ -223,6 +222,12 @@ function invokeFunction(scope: Scope, fn: FeelFunction, args: Arguments): Result
 
 /** FunctionInvocation's handling of the result: a failure becomes null. */
 function invocationResult(scope: Scope, name: string, result: Result): Val {
+  // A function named assert that fails records an assertion failure, which fails the whole
+  // evaluation once it ends (FeelEngine.containsAssertionError).
+  if (isError(result) && name === 'assert') {
+    scope.state.fail('ASSERT_FAILURE', result.message);
+    return null;
+  }
   if (isError(result)) {
     scope.state.fail(
       'FUNCTION_INVOCATION_FAILURE',
@@ -764,7 +769,9 @@ const ARITHMETIC: Record<string, Arithmetic> = {
   '**': (scope, x, y) => {
     if (!isDec(x)) return expected(scope, 'number', x);
     if (!isDec(y)) return expected(scope, 'number', y);
-    // A whole exponent in decimals; any other through doubles, as feel-scala's math.pow.
-    return y.isInteger() ? x.pow(y) : new Dec(String(Math.pow(x.toNumber(), y.toNumber())));
+    // A whole exponent in decimals (y.toInt); any other through doubles, as feel-scala's math.pow.
+    return y.isInteger()
+      ? x.pow(y.intValue())
+      : Dec.fromDouble(Math.pow(x.toNumber(), y.toNumber()));
   },
 };
