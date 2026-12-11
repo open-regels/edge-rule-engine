@@ -1,0 +1,61 @@
+{
+  "description": "DMN TCK compliance-level-3/0020-vacation-days, 0020-vacation-days-test-01.xml, test case 005.",
+  "origin": "https://github.com/dmn-tck/tck/blob/ce9dbb4fd378cd5e07f38282dd32ad253b22d940/TestCases/compliance-level-3/0020-vacation-days/0020-vacation-days-test-01.xml",
+  "model": "tck-0020-vacation-days.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "Age": {
+      "type": "Integer",
+      "value": 50
+    },
+    "Years of Service": {
+      "type": "Integer",
+      "value": 20
+    }
+  },
+  "expected": {
+    "d_Base_Vacation_Days": {
+      "result": [
+        {
+          "Base Vacation Days": {
+            "type": null,
+            "value": 22,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "d_Extra_days_case_1": {
+      "error": {
+        "message": "Cannot evaluate decision d_Extra_days_case_1: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "d_Extra_days_case_2": {
+      "error": {
+        "message": "Cannot evaluate decision d_Extra_days_case_2: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "d_Extra_days_case_3": {
+      "error": {
+        "message": "Cannot evaluate decision d_Extra_days_case_3: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "d_Total_Vacation_Days": {
+      "error": {
+        "message": "Cannot evaluate decision d_Total_Vacation_Days: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

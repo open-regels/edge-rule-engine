@@ -62,6 +62,11 @@ export interface FeelUnaryTests {
    * it, as `?`. The value is true when a test is met; null when a test cannot decide.
    */
   evaluate(input: unknown, variables?: Variables): Evaluation;
+  /**
+   * Tests with these variables only, as a decision table evaluates an input entry: the input
+   * value is the variable that `inputVariableName` names, else `cellInput`.
+   */
+  evaluateIn(variables: Variables): Evaluation;
 }
 
 // feel-scala reads five built-in names that contain a reserved word as function names. The three
@@ -197,7 +202,8 @@ const BELOW_ARITHMETIC = new Set([
 ]);
 
 /**
- * What lezer-feel accepts and feel-scala's grammar does not: an operand above the arithmetic level
+ * What lezer-feel accepts and feel-scala's grammar does not: a variable named with spaces
+ * (`Years of Service`), an operand above the arithmetic level
  * (`1 < 2 = true`, `x in [1..5] = true`, `1 + if a then 1 else 2`), invoking anything but a
  * (qualified) name (`(function(x) x)(1)`), and lezer-feel's own type names.
  */
@@ -205,8 +211,22 @@ function feelScalaAccepts(node: SyntaxNode, source: string): boolean {
   // A reserved word is no name, except of a function: `and(…)`, `or(…)`.
   const invoked =
     node.parent?.name === 'FunctionInvocation' && node.parent.firstChild?.from === node.from;
-  if (NAMES.has(node.name) && !invoked) {
-    if (RESERVED_WORDS.has(source.slice(node.from, node.to).trim())) return false;
+  // The variable of `for`, `some` and `every` is a name as a variable is.
+  const iterated = node.name === 'Name' && node.parent?.name === 'InExpression';
+  if ((NAMES.has(node.name) || iterated) && !invoked) {
+    const name = source.slice(node.from, node.to).trim();
+    if (RESERVED_WORDS.has(name)) return false;
+    // A name with spaces is a function's, a context key or a parameter: a variable or a path
+    // has one word, is escaped (`a b`), or is `time offset` (feel-scala's valueProperty).
+    if (
+      node.name !== 'ParameterName' &&
+      !name.startsWith('`') &&
+      !inType(node) &&
+      /\s/.test(name) &&
+      name.replace(/\s+/g, ' ') !== 'time offset'
+    ) {
+      return false;
+    }
   }
   if (ARITHMETIC_OPERANDS.has(node.name)) {
     for (let child = node.firstChild; child; child = child.nextSibling) {
@@ -235,6 +255,12 @@ function feelScalaAccepts(node: SyntaxNode, source: string): boolean {
     return callee !== null && isQualifiedName(callee);
   }
   return true;
+}
+
+/** Whether a node is part of a type name, which `Type` checks as a whole. */
+function inType(node: SyntaxNode): boolean {
+  for (let at = node.parent; at; at = at.parent) if (at.name === 'Type') return true;
+  return false;
 }
 
 /** Parses `source`; throws FeelSyntaxError when it is not valid FEEL. */
@@ -333,5 +359,6 @@ export function parseUnaryTests(source: string): FeelUnaryTests {
     source,
     evaluate: (input, variables = {}) =>
       run(source, evaluator, [...entriesOf(variables), ['cellInput', input]]),
+    evaluateIn: (variables) => run(source, evaluator, entriesOf(variables)),
   };
 }

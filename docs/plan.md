@@ -1,7 +1,7 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
-Status: phases 0 to 4 done (milestone M1, then the rest of FEEL); phase 5 (decision tables)
-next. Drafted 11 December 2026.
+Status: phases 0 to 5 done (milestone M1, the rest of FEEL, decision tables); phase 6
+(browser packaging) next. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -124,9 +124,15 @@ before it is merged.
      tests (`parseUnaryTests`); feel-scala's grammar where lezer-feel's is wider (escaped and
      reserved names, operator precedence); the port of feel-scala's test suite
      (`test/feel-scala`), all 1720 cases of which pass.
-5. **Decision tables.** Operaton's hit policies and aggregations, unary-test input entries,
+5. **Decision tables** (done). Operaton's hit policies and aggregations, unary-test input entries,
    `typeRef` conversions and `inputVariable`; fixtures recorded from Operaton, plus the relevant
-   part of the DMN TCK.
+   part of the DMN TCK. Done as Operaton's DecisionTableEvaluationHandler and hit policy handlers
+   do it: inputs narrow the rules one by one, the outputs of every matching rule are evaluated
+   before the hit policy picks, aggregations work on Java's Integer, Long and Double in turn, and
+   a required table's result reaches the next decision as DefaultDmnDecisionContext passes it.
+   `test/fixtures/models/dmn-tables.dmn` holds 65 tables recorded on Operaton with four sets of
+   inputs; 15 models of the DMN TCK (`scripts/port-dmn-tck.mjs`) give 55 more cases, recorded on
+   Operaton too, which showed that feel-scala reads no variable name with spaces.
 6. **Browser packaging.** A size budget (under 100 kB gzipped), a Web Worker helper and a demo
    page: load a model and input JSON, see the result and the warnings.
 7. **Hardening.** Differential testing (random PA inputs, recorded on Operaton, replayed here),

@@ -3,11 +3,14 @@
 An Operaton-compatible DMN 1.3 engine that evaluates decisions client side: in the browser, in
 a Web Worker or in Node, with the results Operaton gives on the server.
 
-**Status:** decisions with FEEL literal expressions evaluate as Operaton 2.1.5 evaluates them,
-`pa_prognose_2026.dmn` included (milestone M1). FEEL is complete: every built-in of feel-scala,
-the FEEL engine of Operaton, its dates, times, durations and time zones, ranges and unary tests.
-Each of the 1720 assertions ported from feel-scala's own test suite gives feel-scala's answer.
-Decision tables follow. See
+**Status:** decisions with FEEL literal expressions and decision tables evaluate as Operaton
+2.1.5 evaluates them, `pa_prognose_2026.dmn` included (milestone M1). Decision tables have
+Operaton's hit policies (UNIQUE, FIRST, ANY, RULE ORDER, COLLECT and its SUM, MIN, MAX and COUNT;
+PRIORITY and OUTPUT ORDER Operaton refuses to deploy), its `inputVariable` and its `typeRef`
+conversions. FEEL is complete: every built-in of feel-scala, the FEEL engine of Operaton, its
+dates, times, durations and time zones, ranges and unary tests. Each of the 1720 assertions
+ported from feel-scala's own test suite gives feel-scala's answer, and each of the 55 decision
+table cases ported from the DMN TCK gives Operaton's. Browser packaging follows. See
 [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 
 **Known differences from Operaton:**
@@ -48,7 +51,10 @@ evaluateRest(model, 'pa_prognose_2026', { bronnen: { type: 'Json', value: '[…]
 ```
 
 Between decisions a result passes as Operaton passes it, through Java: a whole number stays
-exact, any other number becomes a double, and a context loses its functions.
+exact, any other number becomes a double, and a context loses its functions. A decision table's
+result has an entry per rule its hit policy keeps (`result.resultList`), each with the table's
+outputs by name; a decision that requires it sees a single entry's outputs as variables, and
+otherwise, or for a COLLECT or RULE ORDER table, each output as the list of its values.
 
 FEEL on its own:
 

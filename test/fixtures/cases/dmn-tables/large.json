@@ -1,0 +1,692 @@
+{
+  "description": "Every decision of dmn-tables.dmn with n is 12, s is \"z\".",
+  "origin": "Written for phase 5 (docs/plan.md): decision tables.",
+  "model": "dmn-tables.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "n": {
+      "type": "Integer",
+      "value": 12
+    },
+    "s": {
+      "type": "String",
+      "value": "z"
+    },
+    "limit": {
+      "type": "Integer",
+      "value": 7
+    }
+  },
+  "expected": {
+    "any_different": {
+      "result": [
+        {
+          "size": {
+            "type": null,
+            "value": "medium",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "any_equal": {
+      "result": [
+        {
+          "size": {
+            "type": null,
+            "value": "small",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "any_lists": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": [1, 2],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "any_number_types": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "any_typed_untyped": {
+      "result": [
+        {
+          "v": {
+            "type": "Integer",
+            "value": 1,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "blank_entries": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        },
+        {
+          "v": {
+            "type": null,
+            "value": 2,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "blank_output": {
+      "result": [
+        {
+          "a": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        },
+        {}
+      ]
+    },
+    "collect": {
+      "result": [
+        {
+          "size": {
+            "type": null,
+            "value": "medium",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "collect_list_outputs": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": [1, "a", null],
+            "valueInfo": null
+          }
+        },
+        {
+          "v": {
+            "type": null,
+            "value": {
+              "a": 1.5
+            },
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "compound": {
+      "result": [
+        {
+          "double": {
+            "type": "Integer",
+            "value": 24,
+            "valueInfo": {}
+          },
+          "size": {
+            "type": null,
+            "value": "any",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "count": {
+      "result": [
+        {
+          "v": {
+            "type": "Integer",
+            "value": 2,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "count_blank": {
+      "error": {
+        "message": "",
+        "status": 400,
+        "type": "InvalidRequestException"
+      }
+    },
+    "count_none": {
+      "error": {
+        "message": "",
+        "status": 400,
+        "type": "InvalidRequestException"
+      }
+    },
+    "first": {
+      "result": [
+        {
+          "size": {
+            "type": null,
+            "value": "medium",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "input_entry_error": {
+      "error": {
+        "message": "Cannot evaluate decision input_entry_error: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "input_entry_error_skipped": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": 2,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "input_entry_variables": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": "not below",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "input_no_text": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": "null",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "input_no_text_global": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": "null",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "input_shadows_global": {
+      "result": []
+    },
+    "input_typeref": {
+      "result": [
+        {
+          "v": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "input_typeref_invalid": {
+      "error": {
+        "message": "Cannot evaluate decision input_typeref_invalid: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "input_variable": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": "large",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "input_variable_operaton": {
+      "result": []
+    },
+    "list_input": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": "two items",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "lit_n": {
+      "result": [
+        {
+          "lit_n": {
+            "type": null,
+            "value": 24,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "max_double": {
+      "result": [
+        {
+          "v": {
+            "type": "Double",
+            "value": 7.25,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "min": {
+      "result": [
+        {
+          "v": {
+            "type": "Long",
+            "value": -2,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "min_typed_long": {
+      "result": [
+        {
+          "v": {
+            "type": "Long",
+            "value": 9007199254740992,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "output_error_later_rule": {
+      "error": {
+        "message": "Cannot evaluate decision output_error_later_rule: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "output_invalid": {
+      "error": {
+        "message": "Cannot evaluate decision output_invalid: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "output_types": {
+      "result": [
+        {
+          "b": {
+            "type": "Boolean",
+            "value": true,
+            "valueInfo": {}
+          },
+          "d": {
+            "type": "Double",
+            "value": 1,
+            "valueInfo": {}
+          },
+          "l": {
+            "type": "Long",
+            "value": 5,
+            "valueInfo": {}
+          },
+          "s": {
+            "type": "String",
+            "value": "12",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "output_unknown_typeref": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": 12,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "output_uses_inputs": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": [12, null],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_blank": {
+      "result": [
+        {
+          "pass_blank": {
+            "type": null,
+            "value": {
+              "a": [1],
+              "b": "undefined"
+            },
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_collect": {
+      "result": [
+        {
+          "pass_collect": {
+            "type": null,
+            "value": ["medium"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_count_none": {
+      "result": [
+        {
+          "pass_count_none": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "pass_first": {
+      "result": [
+        {
+          "pass_first": {
+            "type": null,
+            "value": "medium",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_none": {
+      "result": [
+        {
+          "pass_none": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_rule_order": {
+      "result": [
+        {
+          "pass_rule_order": {
+            "type": null,
+            "value": ["medium"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_single": {
+      "result": [
+        {
+          "pass_single": {
+            "type": null,
+            "value": {
+              "double": 24,
+              "size": "any"
+            },
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_sum": {
+      "result": [
+        {
+          "pass_sum": {
+            "type": null,
+            "value": 3,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "pass_unnamed": {
+      "result": [
+        {
+          "pass_unnamed": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "question_mark": {
+      "result": []
+    },
+    "rule_order": {
+      "result": [
+        {
+          "size": {
+            "type": null,
+            "value": "medium",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "sum_blank": {
+      "result": [{}]
+    },
+    "sum_compound": {
+      "error": {
+        "message": "Cannot evaluate decision sum_compound: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "sum_double": {
+      "result": [
+        {
+          "v": {
+            "type": "Double",
+            "value": 3,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "sum_integer": {
+      "result": [
+        {
+          "v": {
+            "type": "Integer",
+            "value": -2147483648,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "sum_long": {
+      "result": [
+        {
+          "v": {
+            "type": "Long",
+            "value": 2147483648,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "sum_mixed": {
+      "result": [
+        {
+          "v": {
+            "type": "Double",
+            "value": 3.6,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "sum_mixed_types": {
+      "result": [
+        {
+          "v": {
+            "type": "Integer",
+            "value": 7,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "sum_none": {
+      "result": []
+    },
+    "sum_null": {
+      "error": {
+        "message": "Cannot evaluate decision sum_null: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "sum_string_decimal": {
+      "result": [
+        {
+          "v": {
+            "type": "Double",
+            "value": 1004,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "sum_strings": {
+      "result": [
+        {
+          "v": {
+            "type": "Long",
+            "value": 7,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "sum_text": {
+      "error": {
+        "message": "Cannot evaluate decision sum_text: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "sum_typed_string": {
+      "error": {
+        "message": "Cannot evaluate decision sum_typed_string: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "sum_untyped": {
+      "result": [
+        {
+          "v": {
+            "type": "Long",
+            "value": 3,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "table_on_literal": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": "20 or more",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "two_inputs": {
+      "result": [
+        {
+          "v": {
+            "type": null,
+            "value": "large",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "unique": {
+      "result": [
+        {
+          "size": {
+            "type": null,
+            "value": "large",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "unique_none": {
+      "result": []
+    },
+    "unique_two": {
+      "result": [
+        {
+          "size": {
+            "type": null,
+            "value": "medium",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "unnamed_output": {
+      "error": {
+        "message": "",
+        "status": 400,
+        "type": "InvalidRequestException"
+      }
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

@@ -308,6 +308,87 @@
           }
         }
       ]
+    },
+    "s029": {
+      "error": {
+        "message": "Cannot evaluate decision s029: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s030": {
+      "error": {
+        "message": "Cannot evaluate decision s030: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s031": {
+      "result": [
+        {
+          "s031": {
+            "type": null,
+            "value": {
+              "a b": 1
+            },
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s032": {
+      "error": {
+        "message": "Cannot evaluate decision s032: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s033": {
+      "result": [
+        {
+          "s033": {
+            "type": null,
+            "value": "a-b",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s034": {
+      "result": [
+        {
+          "s034": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s035": {
+      "error": {
+        "message": "Cannot evaluate decision s035: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s036": {
+      "error": {
+        "message": "Cannot evaluate decision s036: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s037": {
+      "result": [
+        {
+          "s037": {
+            "type": null,
+            "value": [1],
+            "valueInfo": null
+          }
+        }
+      ]
     }
   },
   "recorded": {

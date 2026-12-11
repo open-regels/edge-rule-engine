@@ -8,7 +8,8 @@ import type { FeelLocalDateTime } from '../feel/temporal.ts';
 import type { Val } from '../feel/values.ts';
 import { fromRestDate, type JavaType, restDateString } from './java.ts';
 import { fromJsonText } from './json.ts';
-import { DecisionEvaluationError, DecisionNotFoundError, type DmnModel } from './model.ts';
+import { DecisionEvaluationError, DecisionNotFoundError } from './errors.ts';
+import type { DmnModel } from './model.ts';
 
 /** A variable as the REST API takes it. */
 export interface RestVariable {
@@ -55,6 +56,10 @@ export function evaluateRest(
   const scope = new Map(Object.entries(variables).map(([name, v]) => [name, fromRest(name, v)]));
   try {
     const result = model.evaluateDecision(key, scope);
+    // Operaton cannot write an output without a name as JSON: it answers 400, without a message.
+    if (result.typedResultList.some((entry) => entry.has(null))) {
+      throw new RestError(400, 'InvalidRequestException', '');
+    }
     return result.typedResultList.map((entry) =>
       Object.fromEntries(
         [...entry].map(([name, { type, value }]) => [

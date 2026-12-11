@@ -80,9 +80,18 @@ same way: for the built-ins and the numbers' scale; for temporal values; for ran
 `between` and `instance of`; and for where feel-scala reads FEEL other than lezer-feel does
 (escaped and reserved names, comments, precedence).
 
-Unary tests on their own (`parseUnaryTests`) have no recorded answers yet: Operaton evaluates them
-only in a decision table, which arrives in phase 5. Until then they are checked by `x in …`, which
-Operaton evaluates the same way, and by the port of feel-scala's own tests (`test/feel-scala`).
+Unary tests are recorded as decision tables' input entries: `models/dmn-tables.dmn` holds tables
+for every hit policy and aggregation, the inputs and outputs of a table and how a table's result
+reaches the decisions that require it, with the cases `cases/dmn-tables/`. Its generator is not
+kept; change the model by hand and record again.
+
+`cases/tck/` holds the decision-table test cases of the [DMN TCK](https://github.com/dmn-tck/tck)
+whose models hold only what Operaton evaluates, with those models as `models/tck-*.dmn`. They are
+ported by `scripts/port-dmn-tck.mjs` (the commit and the command are at its top) and get
+Operaton's answers when recorded, not the TCK's own: the TCK states what the DMN specification
+gives, and Operaton departs from it. The TCK is licensed under the Apache License 2.0
+(`LICENSE-dmn-tck.txt`); the models are changed in one way, which each states in its first
+comment: every decision gets `camunda:historyTimeToLive`, without which Operaton refuses it.
 
 The tests run in UTC (`vitest.config.ts`), the time zone of Operaton's container, as `now()`,
 `today()` and `Date` values depend on it.

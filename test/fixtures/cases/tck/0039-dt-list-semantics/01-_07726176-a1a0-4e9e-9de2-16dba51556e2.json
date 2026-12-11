@@ -1,0 +1,29 @@
+{
+  "description": "DMN TCK compliance-level-3/0039-dt-list-semantics, 0039-dt-list-semantics-test-01.xml, test case _07726176-a1a0-4e9e-9de2-16dba51556e2: select 2",
+  "origin": "https://github.com/dmn-tck/tck/blob/ce9dbb4fd378cd5e07f38282dd32ad253b22d940/TestCases/compliance-level-3/0039-dt-list-semantics/0039-dt-list-semantics-test-01.xml",
+  "model": "tck-0039-dt-list-semantics.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "Flu Symtoms": {
+      "type": "Json",
+      "value": ["fever", "cough", "sore throat", "runny nose"]
+    },
+    "Symptom": {
+      "type": "String",
+      "value": "fever"
+    }
+  },
+  "expected": {
+    "_531cd585-b1f9-4f12-abda-6d152fc324af": {
+      "error": {
+        "message": "Cannot evaluate decision _531cd585-b1f9-4f12-abda-6d152fc324af: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

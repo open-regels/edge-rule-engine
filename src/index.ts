@@ -1,7 +1,7 @@
 /**
  * edge-rule-engine: an Operaton-compatible DMN 1.3 engine that evaluates decisions client side.
  *
- * Decisions with literal expressions (docs/plan.md, phase 3), and FEEL expressions on their own,
+ * Decisions with literal expressions and decision tables, and FEEL expressions on their own,
  * evaluated as Operaton 2.1.5 and its FEEL engine feel-scala 1.21.1 evaluate them.
  */
 export * from './dmn/index.ts';
