@@ -1,0 +1,25 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+node_modules
+dist
+coverage
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
+
+# Semgrep exports
+.semgrep/
+
+# Handoff folders: input for a build session, never committed (CLAUDE.md).
+docs/*-handoff/
+
+# Superpowers scratch state, never committed.
+.superpowers/
