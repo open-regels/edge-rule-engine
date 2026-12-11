@@ -1,0 +1,252 @@
+{
+  "description": "Every decision of dmn-temporal.dmn, with a REST Date input.",
+  "origin": "Written for edge-rule-engine.",
+  "model": "dmn-temporal.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "dt": {
+      "type": "Date",
+      "value": "2020-01-31T23:30:00.000+0100"
+    }
+  },
+  "expected": {
+    "dateAgain": {
+      "result": [
+        {
+          "dateAgain": {
+            "type": null,
+            "value": "2020-02-01",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "dateAsDate": {
+      "error": {
+        "message": "Cannot evaluate decision dateAsDate: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "dateAsString": {
+      "result": [
+        {
+          "dateAsString": {
+            "type": "String",
+            "value": "2020-01-01",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "dateTimeAsDate": {
+      "result": [
+        {
+          "dateTimeAsDate": {
+            "type": "Date",
+            "value": "2020-01-01T10:30:00.000+0000",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "dateTimeAsString": {
+      "result": [
+        {
+          "dateTimeAsString": {
+            "type": "String",
+            "value": "2020-01-01T10:30+01:00[Europe/Paris]",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "durationAgain": {
+      "result": [
+        {
+          "durationAgain": {
+            "type": null,
+            "value": "PT3H",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "durationAsLong": {
+      "error": {
+        "message": "Cannot evaluate decision durationAsLong: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "durationAsString": {
+      "result": [
+        {
+          "durationAsString": {
+            "type": "String",
+            "value": "PT24H1.5S",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "inputDate": {
+      "result": [
+        {
+          "inputDate": {
+            "type": null,
+            "value": "2020-01-31T22:30:00",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "inputDateMonth": {
+      "result": [
+        {
+          "inputDateMonth": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "inputDateValue": {
+      "result": [
+        {
+          "inputDateValue": {
+            "type": null,
+            "value": "2020-01-31T22:30:00",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "localDateTimeAsString": {
+      "result": [
+        {
+          "localDateTimeAsString": {
+            "type": "String",
+            "value": "2020-01-01T10:30",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "localTimeAsString": {
+      "result": [
+        {
+          "localTimeAsString": {
+            "type": "String",
+            "value": "10:30",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "periodAsString": {
+      "result": [
+        {
+          "periodAsString": {
+            "type": "String",
+            "value": "P1Y2M",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "someDate": {
+      "result": [
+        {
+          "someDate": {
+            "type": null,
+            "value": "2020-01-01",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "someDuration": {
+      "result": [
+        {
+          "someDuration": {
+            "type": null,
+            "value": 5400,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "textAsDate": {
+      "result": [
+        {
+          "textAsDate": {
+            "type": "Date",
+            "value": "2020-01-01T10:30:00.000+0000",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "timeAsString": {
+      "result": [
+        {
+          "timeAsString": {
+            "type": "String",
+            "value": "10:30+01:00",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "zonedDateTime": {
+      "result": [
+        {
+          "zonedDateTime": {
+            "type": null,
+            "value": "2020-07-01T10:30:00+02:00",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "zonedDateTimeAgain": {
+      "result": [
+        {
+          "zonedDateTimeAgain": {
+            "type": null,
+            "value": "2020-07-01T10:30:00@Europe/Paris",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "zonedTime": {
+      "result": [
+        {
+          "zonedTime": {
+            "type": null,
+            "value": "10:30+01:00",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "zonedTimeAgain": {
+      "result": [
+        {
+          "zonedTimeAgain": {
+            "type": null,
+            "value": "10:30:00+01:00",
+            "valueInfo": null
+          }
+        }
+      ]
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

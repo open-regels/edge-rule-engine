@@ -2,7 +2,20 @@
 // stays exact (int, long or BigInteger), any other number is read as a double; written, a number
 // keeps BigDecimal's text and a context lists its entries as feel-scala does.
 import { Dec, isDec } from './decimal.ts';
-import { FeelContext, isContext, isDate, isFunction, isList, type Val } from './values.ts';
+import {
+  FeelContext,
+  isContext,
+  isDate,
+  isDateTime,
+  isDaysTime,
+  isFunction,
+  isList,
+  isLocalDateTime,
+  isLocalTime,
+  isTime,
+  isYearsMonths,
+  type Val,
+} from './values.ts';
 
 /** The third argument JSON.parse gives a reviver where the engine supports source text access. */
 interface ReviverContext {
@@ -71,7 +84,12 @@ export function toJson(value: Val): string {
   if (typeof value === 'string') return jsonString(value);
   if (typeof value === 'boolean') return String(value);
   if (isDec(value)) return value.toString();
-  if (isDate(value)) return jsonString(value.toString());
+  if (isDate(value) || isLocalTime(value) || isLocalDateTime(value)) {
+    return jsonString(value.toString());
+  }
+  if (isTime(value)) return jsonString(value.isoString());
+  if (isDateTime(value)) return jsonString(value.zonedString());
+  if (isYearsMonths(value) || isDaysTime(value)) return jsonString(value.toJavaString());
   if (isList(value)) return `[${value.map(toJson).join(',')}]`;
   if (isContext(value)) {
     return `{${value

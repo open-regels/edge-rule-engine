@@ -32,11 +32,72 @@ export class FeelDate {
     return FeelDate.of(Number(match[1]), Number(match[2]), Number(match[3]));
   }
 
+  /** The date this many days from 1970-01-01 (LocalDate.ofEpochDay). */
+  static ofEpochDay(days: number): FeelDate {
+    // Howard Hinnant's civil_from_days.
+    const z = days + 719468;
+    const era = Math.floor(z / 146097);
+    const doe = z - era * 146097;
+    const yoe = Math.floor(
+      (doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365
+    );
+    const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    const mp = Math.floor((5 * doy + 2) / 153);
+    const day = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    const month = mp < 10 ? mp + 3 : mp - 9;
+    return new FeelDate(yoe + era * 400 + (month <= 2 ? 1 : 0), month, day);
+  }
+
+  /** Days from 1970-01-01. */
+  get epochDay(): number {
+    return epochDay(this.year, this.month, this.day);
+  }
+
   /** ISO weekday: Monday 1 to Sunday 7. */
   get weekday(): number {
-    // Days since 1970-01-01, which was a Thursday (4).
-    const days = epochDay(this.year, this.month, this.day);
-    return ((((days + 3) % 7) + 7) % 7) + 1;
+    // 1970-01-01 was a Thursday (4).
+    return ((((this.epochDay + 3) % 7) + 7) % 7) + 1;
+  }
+
+  /** Day of the year, from 1. */
+  get dayOfYear(): number {
+    return this.epochDay - epochDay(this.year, 1, 1) + 1;
+  }
+
+  /** The week of the week-based year, as ISO 8601 numbers it (WeekFields.ISO). */
+  get weekOfYear(): number {
+    const thursday = FeelDate.ofEpochDay(this.epochDay - this.weekday + 4);
+    return Math.floor((thursday.dayOfYear - 1) / 7) + 1;
+  }
+
+  get lengthOfMonth(): number {
+    return daysInMonth(this.year, this.month);
+  }
+
+  /** LocalDate.plusMonths: a day the month does not have becomes its last day. */
+  plusMonths(months: number): FeelDate {
+    if (months === 0) return this;
+    const total = this.year * 12 + (this.month - 1) + months;
+    const year = Math.floor(total / 12);
+    const month = total - year * 12 + 1;
+    return new FeelDate(year, month, Math.min(this.day, daysInMonth(year, month)));
+  }
+
+  plusDays(days: number): FeelDate {
+    return days === 0 ? this : FeelDate.ofEpochDay(this.epochDay + days);
+  }
+
+  withLastDayOfMonth(): FeelDate {
+    return new FeelDate(this.year, this.month, this.lengthOfMonth);
+  }
+
+  /** The whole months of Period.between(this, end), its days dropped. */
+  monthsUntil(end: FeelDate): number {
+    let months = end.year * 12 + end.month - (this.year * 12 + this.month);
+    const days = end.day - this.day;
+    if (months > 0 && days < 0) months--;
+    else if (months < 0 && days > 0) months++;
+    return months;
   }
 
   equals(other: FeelDate): boolean {

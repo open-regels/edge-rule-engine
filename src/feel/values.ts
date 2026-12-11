@@ -3,12 +3,21 @@
 import { compareDates, FeelDate } from './date.ts';
 import { type Dec, isDec } from './decimal.ts';
 import { scalaMapOrder } from './scala-map.ts';
+import {
+  DaysTimeDuration,
+  FeelDateTime,
+  FeelLocalDateTime,
+  FeelLocalTime,
+  FeelTime,
+  type Temporal,
+  YearsMonthsDuration,
+} from './temporal.ts';
 
 /**
- * A FEEL value. Lists are arrays; a context keeps its entries in order. Temporal values other
- * than dates, durations and ranges arrive with the rest of FEEL (docs/plan.md, phase 4).
+ * A FEEL value. Lists are arrays; a context keeps its entries in order. Ranges arrive with the
+ * rest of FEEL (docs/plan.md, phase 4c).
  */
-export type Val = null | Dec | string | boolean | FeelDate | Val[] | FeelContext | FeelFunction;
+export type Val = null | Dec | string | boolean | Temporal | Val[] | FeelContext | FeelFunction;
 
 /**
  * A failed evaluation, feel-scala's `ValError`. Most operations turn it into `null` and record
@@ -82,6 +91,29 @@ export const isList = (value: unknown): value is Val[] => Array.isArray(value);
 export const isContext = (value: unknown): value is FeelContext => value instanceof FeelContext;
 export const isFunction = (value: unknown): value is FeelFunction => value instanceof FeelFunction;
 export const isDate = (value: unknown): value is FeelDate => value instanceof FeelDate;
+export const isLocalTime = (value: unknown): value is FeelLocalTime =>
+  value instanceof FeelLocalTime;
+export const isTime = (value: unknown): value is FeelTime => value instanceof FeelTime;
+export const isLocalDateTime = (value: unknown): value is FeelLocalDateTime =>
+  value instanceof FeelLocalDateTime;
+export const isDateTime = (value: unknown): value is FeelDateTime => value instanceof FeelDateTime;
+export const isYearsMonths = (value: unknown): value is YearsMonthsDuration =>
+  value instanceof YearsMonthsDuration;
+export const isDaysTime = (value: unknown): value is DaysTimeDuration =>
+  value instanceof DaysTimeDuration;
+
+const TEMPORAL_CLASSES = [
+  FeelDate,
+  FeelLocalTime,
+  FeelTime,
+  FeelLocalDateTime,
+  FeelDateTime,
+  YearsMonthsDuration,
+  DaysTimeDuration,
+];
+
+export const isTemporal = (value: unknown): value is Temporal =>
+  TEMPORAL_CLASSES.some((type) => value instanceof type);
 
 /** The type name feel-scala uses in messages and `instance of`. */
 export function typeName(value: Result): string {
@@ -90,6 +122,10 @@ export function typeName(value: Result): string {
   if (typeof value === 'boolean') return 'boolean';
   if (typeof value === 'string') return 'string';
   if (isDate(value)) return 'date';
+  if (isLocalTime(value) || isTime(value)) return 'time';
+  if (isLocalDateTime(value) || isDateTime(value)) return 'date time';
+  if (isYearsMonths(value)) return 'years and months duration';
+  if (isDaysTime(value)) return 'days and time duration';
   if (isList(value)) return 'list';
   if (isContext(value)) return 'context';
   if (isFunction(value)) return 'function';
@@ -103,7 +139,7 @@ export function show(value: Result | undefined): string {
   if (isDec(value)) return value.toString();
   if (typeof value === 'string') return `"${value}"`;
   if (typeof value === 'boolean') return String(value);
-  if (isDate(value)) return value.toString();
+  if (isTemporal(value)) return value.toString();
   if (isList(value)) return `[${value.map(show).join(', ')}]`;
   if (isContext(value)) {
     return `{${[...value.entries].map(([k, v]) => `${k}:${show(v)}`).join(', ')}}`;
@@ -114,12 +150,14 @@ export function show(value: Result | undefined): string {
 
 /** Same kind of value, as feel-scala's `hasSameType` compares classes. */
 export function sameType(x: Val, y: Val): boolean {
+  if (isTemporal(x) || isTemporal(y))
+    return x !== null && y !== null && x.constructor === y.constructor;
   return typeName(x) === typeName(y);
 }
 
 /** feel-scala's `isComparable`: what `<`, `>`, `min` and `max` accept. */
 export function isComparable(value: Val): boolean {
-  if (isDec(value) || typeof value === 'string' || isDate(value)) return true;
+  if (isDec(value) || typeof value === 'string' || isTemporal(value)) return true;
   if (isList(value)) {
     const [head] = value;
     return head !== undefined && isComparable(head) && value.every((v) => sameType(v, head));
@@ -132,6 +170,9 @@ export function compareValues(x: Val, y: Val): number {
   if (isDec(x) && isDec(y)) return x.comparedTo(y);
   if (typeof x === 'string' && typeof y === 'string') return x < y ? -1 : x > y ? 1 : 0;
   if (isDate(x) && isDate(y)) return compareDates(x, y);
+  if (isTemporal(x) && isTemporal(y) && sameType(x, y)) {
+    return (x as { compareTo(other: Temporal): number }).compareTo(y);
+  }
   throw new Error(`${show(x)} can not be compared to ${show(y)}`);
 }
 
@@ -144,7 +185,9 @@ export function feelEquals(x: Val, y: Val): boolean | FeelError {
   if (isDec(x) && isDec(y)) return x.eq(y);
   if (typeof x === 'boolean' && typeof y === 'boolean') return x === y;
   if (typeof x === 'string' && typeof y === 'string') return x === y;
-  if (isDate(x) && isDate(y)) return x.equals(y);
+  if (isTemporal(x) && isTemporal(y) && sameType(x, y)) {
+    return (x as { equals(other: Temporal): boolean }).equals(y);
+  }
   if (isList(x) && isList(y)) {
     return x.length === y.length && x.every((item, i) => feelEquals(item, y[i] as Val) === true);
   }

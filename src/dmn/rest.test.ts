@@ -54,9 +54,14 @@ describe('evaluateRest', () => {
   });
 
   it('refuses the value types it cannot read yet', () => {
-    expect(() => rest({ type: 'Date', value: '2026-01-01T00:00:00.000+0100' })).toThrow(
-      UnsupportedError
-    );
+    expect(() => rest({ type: 'Bytes', value: 'AQI=' })).toThrow(UnsupportedError);
+  });
+
+  it('reads a Date as the local date-time at the zone the engine runs in', () => {
+    expect(rest({ type: 'Date', value: '2026-01-01T00:30:00.000+0100' })).toEqual([
+      { out: { type: null, value: '2025-12-31T23:30:00', valueInfo: null } },
+    ]);
+    expect(() => rest({ type: 'Date', value: '2026-01-01' })).toThrow(RestError);
   });
 
   it('answers 500 when the decision fails', () => {

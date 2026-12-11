@@ -6,7 +6,7 @@ import { fromJs, toJs } from '../feel/convert.ts';
 import { FeelSyntaxError, parseExpression, type FeelExpression } from '../feel/index.ts';
 import type { Failure } from '../feel/scope.ts';
 import type { Val } from '../feel/values.ts';
-import { checkTypeRef, type TypedValue, typed } from './java.ts';
+import { type TypedValue, typed } from './java.ts';
 import { parseXml, type XmlElement } from './xml.ts';
 
 /** The DMN namespaces Operaton reads: 1.1 (and its alternative), 1.2, 1.3 (and its alternative), 1.4, 1.5. */
@@ -340,7 +340,6 @@ function readDecision(
     throw new DmnModelError(`Decision '${key}' has a literal expression but no variable name`);
   }
   const typeRef = variable.attributes.get('typeRef');
-  checkTypeRef(typeRef);
 
   const language =
     logic.attributes.get('expressionLanguage') ??

@@ -4,8 +4,9 @@
 import { UnsupportedError } from '../feel/errors.ts';
 import { fromJs, toJs } from '../feel/convert.ts';
 import { Dec } from '../feel/decimal.ts';
+import type { FeelLocalDateTime } from '../feel/temporal.ts';
 import type { Val } from '../feel/values.ts';
-import type { JavaType } from './java.ts';
+import { fromRestDate, type JavaType, restDateString } from './java.ts';
 import { fromJsonText } from './json.ts';
 import { DecisionEvaluationError, DecisionNotFoundError, type DmnModel } from './model.ts';
 
@@ -58,7 +59,11 @@ export function evaluateRest(
       Object.fromEntries(
         [...entry].map(([name, { type, value }]) => [
           name,
-          { type, value: toJs(value), valueInfo: type === null ? null : {} },
+          {
+            type,
+            value: type === 'Date' ? restDateString(value as FeelLocalDateTime) : toJs(value),
+            valueInfo: type === null ? null : {},
+          },
         ])
       )
     );
@@ -102,6 +107,11 @@ function fromRest(name: string, variable: RestVariable): Val {
     case 'string':
       if (typeof value !== 'string') throw invalid('a string');
       return value;
+    case 'date': {
+      const date = typeof value === 'string' ? fromRestDate(value) : undefined;
+      if (!date) throw invalid("a date as yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+      return date;
+    }
     case 'boolean':
       if (typeof value !== 'boolean') throw invalid('a boolean');
       return value;
