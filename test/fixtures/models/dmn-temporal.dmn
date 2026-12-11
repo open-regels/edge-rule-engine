@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:camunda="http://camunda.org/schema/1.0/dmn" id="dmn_temporal" name="DMN temporal" namespace="https://open-regels.nl/edge-rule-engine/test/dmn-temporal">
+  <description>Written for the tests of edge-rule-engine: how Operaton passes temporal values between decisions, converts them by typeRef and reads a REST Date input.</description>
+  <decision id="zonedTime" name="zonedTime" camunda:historyTimeToLive="1">
+    <description>a time with a zone</description>
+    <variable id="Variable_zonedTime" name="zonedTime" />
+    <literalExpression id="LiteralExpression_zonedTime">
+      <text>time(&quot;10:30:00@Europe/Paris&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="zonedTimeAgain" name="zonedTimeAgain" camunda:historyTimeToLive="1">
+    <description>the time of zonedTime reaches this decision as a Java OffsetTime</description>
+    <variable id="Variable_zonedTimeAgain" name="zonedTimeAgain" />
+    <informationRequirement id="Requirement_zonedTimeAgain_zonedTime">
+      <requiredDecision href="#zonedTime" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_zonedTimeAgain">
+      <text>string(zonedTime)</text>
+    </literalExpression>
+  </decision>
+  <decision id="zonedDateTime" name="zonedDateTime" camunda:historyTimeToLive="1">
+    <description>a date-time with a zone</description>
+    <variable id="Variable_zonedDateTime" name="zonedDateTime" />
+    <literalExpression id="LiteralExpression_zonedDateTime">
+      <text>date and time(&quot;2020-07-01T10:30:00@Europe/Paris&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="zonedDateTimeAgain" name="zonedDateTimeAgain" camunda:historyTimeToLive="1">
+    <description>a ZonedDateTime keeps its zone</description>
+    <variable id="Variable_zonedDateTimeAgain" name="zonedDateTimeAgain" />
+    <informationRequirement id="Requirement_zonedDateTimeAgain_zonedDateTime">
+      <requiredDecision href="#zonedDateTime" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_zonedDateTimeAgain">
+      <text>string(zonedDateTime)</text>
+    </literalExpression>
+  </decision>
+  <decision id="someDuration" name="someDuration" camunda:historyTimeToLive="1">
+    <description>a days-and-time duration</description>
+    <variable id="Variable_someDuration" name="someDuration" />
+    <literalExpression id="LiteralExpression_someDuration">
+      <text>duration(&quot;PT1H30M&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="durationAgain" name="durationAgain" camunda:historyTimeToLive="1">
+    <description>a Duration passes unchanged</description>
+    <variable id="Variable_durationAgain" name="durationAgain" />
+    <informationRequirement id="Requirement_durationAgain_someDuration">
+      <requiredDecision href="#someDuration" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_durationAgain">
+      <text>string(someDuration * 2)</text>
+    </literalExpression>
+  </decision>
+  <decision id="someDate" name="someDate" camunda:historyTimeToLive="1">
+    <description>a date</description>
+    <variable id="Variable_someDate" name="someDate" />
+    <literalExpression id="LiteralExpression_someDate">
+      <text>date(&quot;2020-01-01&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="dateAgain" name="dateAgain" camunda:historyTimeToLive="1">
+    <description>a LocalDate passes unchanged</description>
+    <variable id="Variable_dateAgain" name="dateAgain" />
+    <informationRequirement id="Requirement_dateAgain_someDate">
+      <requiredDecision href="#someDate" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_dateAgain">
+      <text>string(someDate + duration(&quot;P1M&quot;))</text>
+    </literalExpression>
+  </decision>
+  <decision id="dateAsString" name="dateAsString" camunda:historyTimeToLive="1">
+    <description>typeRef string of a date: LocalDate.toString</description>
+    <variable id="Variable_dateAsString" name="dateAsString" typeRef="string" />
+    <literalExpression id="LiteralExpression_dateAsString">
+      <text>date(&quot;2020-01-01&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="localTimeAsString" name="localTimeAsString" camunda:historyTimeToLive="1">
+    <description>typeRef string of a local time: LocalTime.toString</description>
+    <variable id="Variable_localTimeAsString" name="localTimeAsString" typeRef="string" />
+    <literalExpression id="LiteralExpression_localTimeAsString">
+      <text>time(&quot;10:30:00&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="timeAsString" name="timeAsString" camunda:historyTimeToLive="1">
+    <description>typeRef string of a time: OffsetTime.toString</description>
+    <variable id="Variable_timeAsString" name="timeAsString" typeRef="string" />
+    <literalExpression id="LiteralExpression_timeAsString">
+      <text>time(&quot;10:30:00@Europe/Paris&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="localDateTimeAsString" name="localDateTimeAsString" camunda:historyTimeToLive="1">
+    <description>typeRef string of a local date-time</description>
+    <variable id="Variable_localDateTimeAsString" name="localDateTimeAsString" typeRef="string" />
+    <literalExpression id="LiteralExpression_localDateTimeAsString">
+      <text>date and time(&quot;2020-01-01T10:30:00&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="dateTimeAsString" name="dateTimeAsString" camunda:historyTimeToLive="1">
+    <description>typeRef string of a date-time: ZonedDateTime.toString</description>
+    <variable id="Variable_dateTimeAsString" name="dateTimeAsString" typeRef="string" />
+    <literalExpression id="LiteralExpression_dateTimeAsString">
+      <text>date and time(&quot;2020-01-01T10:30:00@Europe/Paris&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="periodAsString" name="periodAsString" camunda:historyTimeToLive="1">
+    <description>typeRef string of a years-and-months duration</description>
+    <variable id="Variable_periodAsString" name="periodAsString" typeRef="string" />
+    <literalExpression id="LiteralExpression_periodAsString">
+      <text>duration(&quot;P14M&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="durationAsString" name="durationAsString" camunda:historyTimeToLive="1">
+    <description>typeRef string of a days-and-time duration</description>
+    <variable id="Variable_durationAsString" name="durationAsString" typeRef="string" />
+    <literalExpression id="LiteralExpression_durationAsString">
+      <text>duration(&quot;P1DT1.5S&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="dateAsDate" name="dateAsDate" camunda:historyTimeToLive="1">
+    <description>typeRef date of a date</description>
+    <variable id="Variable_dateAsDate" name="dateAsDate" typeRef="date" />
+    <literalExpression id="LiteralExpression_dateAsDate">
+      <text>date(&quot;2020-01-01&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="textAsDate" name="textAsDate" camunda:historyTimeToLive="1">
+    <description>typeRef date of a text</description>
+    <variable id="Variable_textAsDate" name="textAsDate" typeRef="date" />
+    <literalExpression id="LiteralExpression_textAsDate">
+      <text>&quot;2020-01-01T10:30:00&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="dateTimeAsDate" name="dateTimeAsDate" camunda:historyTimeToLive="1">
+    <description>typeRef date of a local date-time</description>
+    <variable id="Variable_dateTimeAsDate" name="dateTimeAsDate" typeRef="date" />
+    <literalExpression id="LiteralExpression_dateTimeAsDate">
+      <text>date and time(&quot;2020-01-01T10:30:00&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="durationAsLong" name="durationAsLong" camunda:historyTimeToLive="1">
+    <description>typeRef long of a duration</description>
+    <variable id="Variable_durationAsLong" name="durationAsLong" typeRef="long" />
+    <literalExpression id="LiteralExpression_durationAsLong">
+      <text>duration(&quot;PT1H&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="inputDate" name="inputDate" camunda:historyTimeToLive="1">
+    <description>a REST Date input, as FEEL sees it</description>
+    <variable id="Variable_inputDate" name="inputDate" />
+    <literalExpression id="LiteralExpression_inputDate">
+      <text>string(dt)</text>
+    </literalExpression>
+  </decision>
+  <decision id="inputDateValue" name="inputDateValue" camunda:historyTimeToLive="1">
+    <description>a REST Date input as result</description>
+    <variable id="Variable_inputDateValue" name="inputDateValue" />
+    <literalExpression id="LiteralExpression_inputDateValue">
+      <text>dt</text>
+    </literalExpression>
+  </decision>
+  <decision id="inputDateMonth" name="inputDateMonth" camunda:historyTimeToLive="1">
+    <description>a property of a REST Date input</description>
+    <variable id="Variable_inputDateMonth" name="inputDateMonth" />
+    <literalExpression id="LiteralExpression_inputDateMonth">
+      <text>dt.month</text>
+    </literalExpression>
+  </decision>
+</definitions>

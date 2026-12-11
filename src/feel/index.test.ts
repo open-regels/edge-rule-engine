@@ -52,7 +52,7 @@ describe('evaluate', () => {
   });
 
   it('never answers null for a built-in it does not have yet', () => {
-    expect(() => parseExpression('now()').evaluate()).toThrow(NotImplementedError);
+    expect(() => parseExpression('before(1, 2)').evaluate()).toThrow(NotImplementedError);
   });
 
   it('lets a function of the expression shadow a built-in it does not have yet', () => {

@@ -15,6 +15,14 @@ export { fromJs, toJs } from './convert.ts';
 export { FeelDate } from './date.ts';
 export { ArithmeticError, Dec, JavaException, javaDoubleString } from './decimal.ts';
 export type { Failure, FailureType } from './scope.ts';
+export {
+  DaysTimeDuration,
+  FeelDateTime,
+  FeelLocalDateTime,
+  FeelLocalTime,
+  FeelTime,
+  YearsMonthsDuration,
+} from './temporal.ts';
 export { FeelContext, FeelFunction, type Val } from './values.ts';
 
 /** The expression is not valid FEEL. */

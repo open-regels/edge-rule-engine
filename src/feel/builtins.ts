@@ -8,6 +8,17 @@
 // null: Operaton answers null only for a name it does not know at all.
 import { FeelDate } from './date.ts';
 import {
+  FeelDateTime,
+  FeelLocalDateTime,
+  FeelLocalTime,
+  FeelTime,
+  parseDateTime,
+  parseFeelDuration,
+  parseTime,
+  YearsMonthsDuration,
+} from './temporal.ts';
+import { parseZone, systemZone } from './zones.ts';
+import {
   ArithmeticError,
   Dec,
   isDec,
@@ -26,6 +37,11 @@ import {
   isComparable,
   isContext,
   isDate,
+  isDateTime,
+  isDaysTime,
+  isLocalDateTime,
+  isLocalTime,
+  isTime,
   isFunction,
   isList,
   type Result,
@@ -495,6 +511,173 @@ function parseNumber(text: string): Val | FeelError {
   return Dec.parse(text) ?? new FeelError(`Can't parse '${text}' as a number`);
 }
 
+// temporal values (ConversionBuiltinFunctions and TemporalBuiltinFunctions)
+
+/** The date of a date, local date-time or date-time; undefined for any other value. */
+function dateOf(value: Val | undefined): FeelDate | undefined {
+  if (isDate(value)) return value;
+  if (isLocalDateTime(value)) return value.date;
+  if (isDateTime(value)) return value.local.date;
+  return undefined;
+}
+
+/** ZoneId.of, which throws a DateTimeException that feel-scala does not catch. */
+function javaZone(text: string) {
+  const zone = parseZone(text);
+  if (!zone)
+    throw new JavaException(`Invalid ID for region-based ZoneId: ${text} (DateTimeException)`);
+  return zone;
+}
+
+/** LocalTime.of from FEEL numbers: the second's fraction in nanoseconds. */
+function localTimeOf(
+  hour: Dec,
+  minute: Dec,
+  second: Dec,
+  withNanos = true
+): FeelLocalTime | undefined {
+  const nano = withNanos ? second.rem(new Dec(1)).times(new Dec(1_000_000_000)).intValue() : 0;
+  return FeelLocalTime.of(hour.intValue(), minute.intValue(), second.intValue(), nano);
+}
+
+/** A date-time of a date and a time: zoned if the time is, else local (dateTime2). */
+function dateAndTime(date: FeelDate, time: Val): Val | undefined {
+  if (isLocalTime(time)) return new FeelLocalDateTime(date, time);
+  if (!isTime(time)) return undefined;
+  const local = new FeelLocalDateTime(date, time.local);
+  return time.zone
+    ? FeelDateTime.ofLocal(local, time.zone)
+    : new FeelDateTime(local, time.offset, { offset: time.offset });
+}
+
+function onDate(f: (date: FeelDate) => Val) {
+  return builtin(['date'], ([value]) => {
+    const date = dateOf(value);
+    return date ? f(date) : undefined;
+  });
+}
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const TEMPORAL_BUILTINS: [string, FeelFunction[]][] = [
+  [
+    'date',
+    [
+      builtin(['from'], ([from]) => {
+        if (isString(from)) {
+          return FeelDate.parse(from) ?? new FeelError(`Failed to parse date from '${from}'`);
+        }
+        return dateOf(from);
+      }),
+      builtin(['year', 'month', 'day'], ([year, month, day]) => {
+        if (!isDec(year) || !isDec(month) || !isDec(day)) return undefined;
+        return (
+          FeelDate.of(year.intValue(), month.intValue(), day.intValue()) ??
+          new FeelError(
+            `Failed to parse date from: year=${show(year)}, month=${show(month)}, day=${show(day)}`
+          )
+        );
+      }),
+    ],
+  ],
+  [
+    'time',
+    [
+      builtin(['from'], ([from]) => {
+        if (isString(from)) {
+          return parseTime(from) ?? new FeelError(`Failed to parse time from '${from}'`);
+        }
+        if (isLocalDateTime(from)) return from.time;
+        if (isDateTime(from)) {
+          return new FeelTime(from.local.time, from.offset, from.hasZone ? from.zone : null);
+        }
+        if (isDate(from)) return new FeelTime(new FeelLocalTime(0), 0);
+        return undefined;
+      }),
+      builtin(['hour', 'minute', 'second'], ([hour, minute, second]) => {
+        if (!isDec(hour) || !isDec(minute) || !isDec(second)) return undefined;
+        return (
+          localTimeOf(hour, minute, second) ??
+          new FeelError(
+            `Failed to parse local-time from: hour=${show(hour)}, minute=${show(minute)}, second=${show(second)}`
+          )
+        );
+      }),
+      builtin(['hour', 'minute', 'second', 'offset'], ([hour, minute, second, offset]) => {
+        if (!isDec(hour) || !isDec(minute) || !isDec(second)) return undefined;
+        const failed = () =>
+          new FeelError(
+            `Failed to parse time from: hour=${show(hour)}, minute=${show(minute)}, second=${show(second)}, offset=${show(offset as Val)}`
+          );
+        if (offset === null) return localTimeOf(hour, minute, second, false) ?? failed();
+        if (!isDaysTime(offset)) return undefined;
+        const local = localTimeOf(hour, minute, second);
+        // ZoneOffset.ofTotalSeconds(getSeconds.toInt): at most 18 hours either way.
+        const seconds = Number(BigInt.asIntN(32, offset.seconds));
+        if (!local || Math.abs(seconds) > 18 * 3600) return failed();
+        return new FeelTime(local, seconds);
+      }),
+    ],
+  ],
+  [
+    'date and time',
+    [
+      builtin(['from'], ([from]) =>
+        isString(from)
+          ? (parseDateTime(from) ?? new FeelError(`Failed to parse date-time from '${from}'`))
+          : undefined
+      ),
+      builtin(['date', 'time'], ([date, time]) => {
+        if (isString(time) && isLocalDateTime(date))
+          return FeelDateTime.ofLocal(date, javaZone(time));
+        if (isString(time) && isDateTime(date)) return date.withZoneSameInstant(javaZone(time));
+        const day = dateOf(date);
+        return day ? dateAndTime(day, time as Val) : undefined;
+      }),
+    ],
+  ],
+  [
+    'duration',
+    [
+      builtin(['from'], ([from]) =>
+        isString(from)
+          ? (parseFeelDuration(from) ?? new FeelError(`Failed to parse duration from '${from}'`))
+          : undefined
+      ),
+    ],
+  ],
+  [
+    'years and months duration',
+    [
+      builtin(['from', 'to'], ([from, to]) => {
+        const [start, end] = [dateOf(from), dateOf(to)];
+        return start && end ? new YearsMonthsDuration(start.monthsUntil(end)) : undefined;
+      }),
+    ],
+  ],
+  ['now', [builtin([], () => FeelDateTime.now(systemZone()))]],
+  ['today', [builtin([], () => FeelDateTime.now(systemZone()).local.date)]],
+  ['day of year', [onDate((date) => num(date.dayOfYear))]],
+  ['day of week', [onDate((date) => DAYS[date.weekday - 1] as string)]],
+  ['month of year', [onDate((date) => MONTHS[date.month - 1] as string)]],
+  ['week of year', [onDate((date) => num(date.weekOfYear))]],
+  ['last day of month', [onDate((date) => date.withLastDayOfMonth())]],
+];
+
 const GROUPING = [' ', ',', '.'];
 const DECIMAL = [',', '.'];
 
@@ -959,27 +1142,7 @@ const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, F
   ],
 
   // ConversionBuiltinFunctions
-  [
-    'date',
-    [
-      builtin(['from'], ([from]) => {
-        if (isString(from)) {
-          return FeelDate.parse(from) ?? new FeelError(`Failed to parse date from '${from}'`);
-        }
-        if (isDate(from)) return from;
-        return undefined;
-      }),
-      builtin(['year', 'month', 'day'], ([year, month, day]) => {
-        if (!isDec(year) || !isDec(month) || !isDec(day)) return undefined;
-        return (
-          FeelDate.of(year.intValue(), month.intValue(), day.intValue()) ??
-          new FeelError(
-            `Failed to parse date from: year=${show(year)}, month=${show(month)}, day=${show(day)}`
-          )
-        );
-      }),
-    ],
-  ],
+  ...TEMPORAL_BUILTINS,
   [
     'number',
     [

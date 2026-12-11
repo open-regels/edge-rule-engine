@@ -1,0 +1,894 @@
+[
+  {
+    "expression": "string(date(\"2020-01-01\"))",
+    "note": "a date"
+  },
+  {
+    "expression": "string(@\"2020-01-01\")",
+    "note": "a date literal"
+  },
+  {
+    "expression": "string(date(\"10000-01-01\"))",
+    "note": "a year beyond 9999 prints with a sign"
+  },
+  {
+    "expression": "string(date(\"-0001-01-01\"))",
+    "note": "a negative year"
+  },
+  {
+    "expression": "date(\"2020-02-30\")",
+    "note": "no such date"
+  },
+  {
+    "expression": "date(\"2020-1-01\")",
+    "note": "a month of one digit"
+  },
+  {
+    "expression": "date(x)",
+    "note": "date of an unknown variable"
+  },
+  {
+    "expression": "string(date(2020, 2, 29))",
+    "note": "date from fields"
+  },
+  {
+    "expression": "date(2021, 2, 29)",
+    "note": "date from fields that name no date"
+  },
+  {
+    "expression": "string(date(2020.9, 2.9, 29.9))",
+    "note": "date from fractions"
+  },
+  {
+    "expression": "string(date(date and time(\"2020-01-01T23:59:59+05:00\")))",
+    "note": "date of a date-time"
+  },
+  {
+    "expression": "string(date(date and time(\"2020-01-01T10:00:00\")))",
+    "note": "date of a local date-time"
+  },
+  {
+    "expression": "string(time(\"10:30:00\"))",
+    "note": "a local time"
+  },
+  {
+    "expression": "string(time(\"10:30\"))",
+    "note": "a local time without seconds"
+  },
+  {
+    "expression": "string(time(\"10:30:00.5\"))",
+    "note": "a fraction of a second"
+  },
+  {
+    "expression": "string(time(\"10:30:00.123456789\"))",
+    "note": "nanoseconds"
+  },
+  {
+    "expression": "string(time(\"10:30:00.500\"))",
+    "note": "trailing zeros of a fraction"
+  },
+  {
+    "expression": "string(time(\"T10:30:00\"))",
+    "note": "a time with the prefix T"
+  },
+  {
+    "expression": "string(time(\"10:30:00Z\"))",
+    "note": "a time in UTC"
+  },
+  {
+    "expression": "string(time(\"10:30:00+01:00\"))",
+    "note": "a time with an offset"
+  },
+  {
+    "expression": "string(time(\"10:30:00-00:00\"))",
+    "note": "the offset -00:00"
+  },
+  {
+    "expression": "string(time(\"10:30:00@Europe/Paris\"))",
+    "note": "a time with a zone"
+  },
+  {
+    "expression": "string(time(\"10:30:00@UTC\"))",
+    "note": "a time in the zone UTC"
+  },
+  {
+    "expression": "time(\"10:30:00+01:00[Europe/Paris]\")",
+    "note": "a time with offset and zone"
+  },
+  {
+    "expression": "time(\"24:00:00\")",
+    "note": "hour 24"
+  },
+  {
+    "expression": "time(\"10:30:60\")",
+    "note": "second 60"
+  },
+  {
+    "expression": "time(\"10:30:00@Mars/Base\")",
+    "note": "an unknown zone"
+  },
+  {
+    "expression": "string(@\"10:30:00\")",
+    "note": "a time literal"
+  },
+  {
+    "expression": "string(@\"10:30:00+01:00\")",
+    "note": "a time literal with an offset"
+  },
+  {
+    "expression": "string(time(10, 30, 15))",
+    "note": "time from fields"
+  },
+  {
+    "expression": "string(time(10, 30, 15.25))",
+    "note": "time from fields with a fraction"
+  },
+  {
+    "expression": "string(time(10, 30, 15, duration(\"PT1H\")))",
+    "note": "time from fields and an offset"
+  },
+  {
+    "expression": "string(time(10, 30, 15, duration(\"-PT5H30M\")))",
+    "note": "a negative offset"
+  },
+  {
+    "expression": "string(time(10, 30, 15, null))",
+    "note": "time from fields with no offset"
+  },
+  {
+    "expression": "time(25, 0, 0)",
+    "note": "time from fields that name no time"
+  },
+  {
+    "expression": "string(time(date and time(\"2020-01-01T10:30:00+01:00\")))",
+    "note": "time of a date-time"
+  },
+  {
+    "expression": "string(time(date and time(\"2020-01-01T10:30:00@Europe/Paris\")))",
+    "note": "time of a zoned date-time"
+  },
+  {
+    "expression": "string(time(date and time(\"2020-01-01T10:30:00\")))",
+    "note": "time of a local date-time"
+  },
+  {
+    "expression": "string(time(date(\"2020-01-01\")))",
+    "note": "time of a date"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00\"))",
+    "note": "a local date-time"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01\"))",
+    "note": "a date as date-time"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30\"))",
+    "note": "a date-time without seconds"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00Z\"))",
+    "note": "a date-time in UTC"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00+01:00\"))",
+    "note": "a date-time with an offset"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00.5+01:00\"))",
+    "note": "with a fraction"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00@Europe/Paris\"))",
+    "note": "with a zone"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00+01:00[Europe/Paris]\"))",
+    "note": "offset and zone"
+  },
+  {
+    "expression": "string(date and time(\"2020-07-01T10:30:00+01:00[Europe/Paris]\"))",
+    "note": "an offset the zone does not have"
+  },
+  {
+    "expression": "string(date and time(\"2020-03-29T02:30:00@Europe/Paris\"))",
+    "note": "a local time in a gap"
+  },
+  {
+    "expression": "string(date and time(\"2020-10-25T02:30:00@Europe/Paris\"))",
+    "note": "a local time in an overlap"
+  },
+  {
+    "expression": "string(date and time(\"2020-07-01T10:30:00@America/New_York\"))",
+    "note": "a zone west of UTC"
+  },
+  {
+    "expression": "string(date and time(\"2020-07-01T10:30:00@UTC\"))",
+    "note": "the zone UTC"
+  },
+  {
+    "expression": "string(date and time(\"2020-07-01T10:30:00@Etc/GMT+5\"))",
+    "note": "an Etc zone"
+  },
+  {
+    "expression": "date and time(\"2020-02-30T10:00:00\")",
+    "note": "no such date"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T24:00:00\")",
+    "note": "hour 24"
+  },
+  {
+    "expression": "date and time(\"2020-01-01 10:00:00\")",
+    "note": "a space for T"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:00:00@Mars/Base\")",
+    "note": "an unknown zone"
+  },
+  {
+    "expression": "string(@\"2020-01-01T10:30:00@Europe/Paris\")",
+    "note": "a date-time literal"
+  },
+  {
+    "expression": "string(date and time(date(\"2020-01-01\"), time(\"10:30:00\")))",
+    "note": "from a date and a local time"
+  },
+  {
+    "expression": "string(date and time(date(\"2020-01-01\"), time(\"10:30:00+01:00\")))",
+    "note": "from a date and a time"
+  },
+  {
+    "expression": "string(date and time(date(\"2020-07-01\"), time(\"10:30:00@Europe/Paris\")))",
+    "note": "from a date and a zoned time"
+  },
+  {
+    "expression": "string(date and time(date and time(\"2020-01-01T08:00:00\"), time(\"10:30:00\")))",
+    "note": "from a date-time and a time"
+  },
+  {
+    "expression": "string(date and time(date and time(\"2020-01-01T10:30:00\"), \"Europe/Paris\"))",
+    "note": "a local date-time in a zone"
+  },
+  {
+    "expression": "string(date and time(date and time(\"2020-01-01T10:30:00Z\"), \"Europe/Paris\"))",
+    "note": "the same instant in a zone"
+  },
+  {
+    "expression": "string(date and time(date and time(\"2020-01-01T10:30:00Z\"), \"+02:00\"))",
+    "note": "the same instant at an offset"
+  },
+  {
+    "expression": "date and time(date and time(\"2020-01-01T10:30:00\"), \"Mars/Base\")",
+    "note": "an unknown zone fails"
+  },
+  {
+    "expression": "string(duration(\"P1Y2M\"))",
+    "note": "a years-and-months duration"
+  },
+  {
+    "expression": "string(duration(\"P14M\"))",
+    "note": "normalised"
+  },
+  {
+    "expression": "string(duration(\"P1Y-2M\"))",
+    "note": "mixed signs"
+  },
+  {
+    "expression": "string(duration(\"-P1Y2M\"))",
+    "note": "negative"
+  },
+  {
+    "expression": "string(duration(\"P0Y\"))",
+    "note": "zero"
+  },
+  {
+    "expression": "string(duration(\"P1D\"))",
+    "note": "a days-and-time duration"
+  },
+  {
+    "expression": "string(duration(\"PT36H\"))",
+    "note": "hours become days"
+  },
+  {
+    "expression": "string(duration(\"PT1H30M\"))",
+    "note": "hours and minutes"
+  },
+  {
+    "expression": "string(duration(\"PT1.5S\"))",
+    "note": "a fraction of a second is not printed"
+  },
+  {
+    "expression": "string(duration(\"PT0.5S\"))",
+    "note": "only a fraction"
+  },
+  {
+    "expression": "string(duration(\"-P1D\"))",
+    "note": "negative"
+  },
+  {
+    "expression": "string(duration(\"PT-1H30M\"))",
+    "note": "mixed signs in time"
+  },
+  {
+    "expression": "string(duration(\"P1DT-1H\"))",
+    "note": "mixed signs across days"
+  },
+  {
+    "expression": "string(duration(\"PT90061S\"))",
+    "note": "seconds become days, hours, minutes"
+  },
+  {
+    "expression": "string(@\"P1D\")",
+    "note": "a duration literal"
+  },
+  {
+    "expression": "string(@\"P1Y\")",
+    "note": "a years-and-months literal"
+  },
+  {
+    "expression": "duration(\"P1W\")",
+    "note": "weeks"
+  },
+  {
+    "expression": "duration(\"P\")",
+    "note": "no fields"
+  },
+  {
+    "expression": "duration(\"PT\")",
+    "note": "no time fields"
+  },
+  {
+    "expression": "duration(\"1D\")",
+    "note": "no P"
+  },
+  {
+    "expression": "string(years and months duration(date(\"2020-01-31\"), date(\"2021-03-01\")))",
+    "note": "between dates"
+  },
+  {
+    "expression": "string(years and months duration(date(\"2021-03-01\"), date(\"2020-01-31\")))",
+    "note": "between dates, backwards"
+  },
+  {
+    "expression": "string(years and months duration(date and time(\"2020-01-01T23:00:00\"), date(\"2020-02-01\")))",
+    "note": "between a date-time and a date"
+  },
+  {
+    "expression": "years and months duration(date(\"2020-01-01\"), \"x\")",
+    "note": "not a date"
+  },
+  {
+    "expression": "[date(\"2020-01-01\").year, date(\"2020-01-01\").month, date(\"2020-01-01\").day, date(\"2020-01-01\").weekday]",
+    "note": "date properties"
+  },
+  {
+    "expression": "[time(\"10:30:15\").hour, time(\"10:30:15\").minute, time(\"10:30:15\").second, time(\"10:30:15\").time offset, time(\"10:30:15\").timezone]",
+    "note": "local time properties"
+  },
+  {
+    "expression": "string([time(\"10:30:15+01:00\").time offset, time(\"10:30:15@Europe/Paris\").timezone])",
+    "note": "time properties"
+  },
+  {
+    "expression": "string(date and time(\"2020-07-01T10:30:15@Europe/Paris\").time offset)",
+    "note": "date-time offset"
+  },
+  {
+    "expression": "[date and time(\"2020-07-01T10:30:15@Europe/Paris\").timezone, date and time(\"2020-07-01T10:30:15+02:00\").timezone]",
+    "note": "date-time zone"
+  },
+  {
+    "expression": "[date and time(\"2020-07-01T10:30:15\").weekday, date and time(\"2020-07-01T10:30:15\").second]",
+    "note": "local date-time properties"
+  },
+  {
+    "expression": "[duration(\"P1Y2M\").years, duration(\"P1Y2M\").months, duration(\"-P1Y2M\").years, duration(\"-P1Y2M\").months]",
+    "note": "years-and-months properties"
+  },
+  {
+    "expression": "[duration(\"P1DT2H3M4S\").days, duration(\"P1DT2H3M4S\").hours, duration(\"P1DT2H3M4S\").minutes, duration(\"P1DT2H3M4S\").seconds]",
+    "note": "days-and-time properties"
+  },
+  {
+    "expression": "[duration(\"-PT26H3M4S\").days, duration(\"-PT26H3M4S\").hours, duration(\"-PT26H3M4S\").seconds]",
+    "note": "negative days-and-time properties"
+  },
+  {
+    "expression": "date(\"2020-01-01\").hour",
+    "note": "a property a date does not have"
+  },
+  {
+    "expression": "[date(\"2020-01-01\"), date(\"2021-06-30\")].year",
+    "note": "a property of every item"
+  },
+  {
+    "expression": "string(date(\"2020-01-31\") + duration(\"P1M\"))",
+    "note": "a month later: the last day"
+  },
+  {
+    "expression": "string(date(\"2020-03-31\") - duration(\"P1M\"))",
+    "note": "a month earlier"
+  },
+  {
+    "expression": "string(duration(\"P1Y\") + date(\"2020-02-29\"))",
+    "note": "duration first"
+  },
+  {
+    "expression": "string(date(\"2020-01-01\") + duration(\"PT36H\"))",
+    "note": "a date plus hours"
+  },
+  {
+    "expression": "string(date(\"2020-01-01\") - duration(\"PT1S\"))",
+    "note": "a date minus a second"
+  },
+  {
+    "expression": "string(date(\"2021-01-01\") - date(\"2020-01-01\"))",
+    "note": "date minus date"
+  },
+  {
+    "expression": "string(date(\"2020-01-01\") - date(\"2021-01-01\"))",
+    "note": "date minus a later date"
+  },
+  {
+    "expression": "string(time(\"23:00:00\") + duration(\"PT2H\"))",
+    "note": "a local time wraps at midnight"
+  },
+  {
+    "expression": "string(time(\"10:00:00\") - time(\"08:30:00\"))",
+    "note": "local time minus local time"
+  },
+  {
+    "expression": "string(time(\"08:30:00\") - time(\"10:00:00\"))",
+    "note": "backwards"
+  },
+  {
+    "expression": "string(time(\"10:00:00+01:00\") - time(\"10:00:00Z\"))",
+    "note": "time minus time"
+  },
+  {
+    "expression": "string(time(\"10:00:00Z\") - time(\"10:00:00+01:00\"))",
+    "note": "time minus time, backwards"
+  },
+  {
+    "expression": "string(time(\"23:30:00+01:00\") + duration(\"PT1H\"))",
+    "note": "a time wraps at midnight"
+  },
+  {
+    "expression": "string(time(\"10:00:00\") + duration(\"P1D\"))",
+    "note": "a local time plus a day"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-31T10:00:00\") + duration(\"P1M\"))",
+    "note": "a local date-time plus a month"
+  },
+  {
+    "expression": "string(date and time(\"2020-03-28T10:00:00@Europe/Paris\") + duration(\"P1D\"))",
+    "note": "a day across DST"
+  },
+  {
+    "expression": "string(date and time(\"2020-03-28T10:00:00@Europe/Paris\") + duration(\"PT24H\"))",
+    "note": "24 hours across DST"
+  },
+  {
+    "expression": "string(date and time(\"2020-03-28T10:00:00+01:00\") + duration(\"PT24H\"))",
+    "note": "24 hours at an offset"
+  },
+  {
+    "expression": "string(date and time(\"2020-03-29T10:00:00@Europe/Paris\") - date and time(\"2020-03-28T10:00:00@Europe/Paris\"))",
+    "note": "date-time minus date-time across DST"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:00:00+01:00\") - date and time(\"2020-01-01T10:00:00Z\"))",
+    "note": "different offsets"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-02T10:00:00\") - date and time(\"2020-01-01T08:00:00\"))",
+    "note": "local date-times"
+  },
+  {
+    "expression": "date and time(\"2020-01-02T10:00:00\") - date and time(\"2020-01-01T08:00:00Z\")",
+    "note": "local minus zoned"
+  },
+  {
+    "expression": "date(\"2020-01-02\") - date and time(\"2020-01-01T08:00:00\")",
+    "note": "date minus date-time"
+  },
+  {
+    "expression": "string(duration(\"P1Y\") + duration(\"P2M\"))",
+    "note": "years-and-months plus"
+  },
+  {
+    "expression": "string(duration(\"P1Y\") - duration(\"P2M\"))",
+    "note": "years-and-months minus"
+  },
+  {
+    "expression": "string(duration(\"P1D\") + duration(\"PT1H\"))",
+    "note": "days-and-time plus"
+  },
+  {
+    "expression": "string(duration(\"PT1H\") - duration(\"P1D\"))",
+    "note": "days-and-time minus"
+  },
+  {
+    "expression": "duration(\"P1Y\") + duration(\"P1D\")",
+    "note": "different kinds of duration"
+  },
+  {
+    "expression": "string(duration(\"P1D\") * 2.5)",
+    "note": "multiplied by a fraction"
+  },
+  {
+    "expression": "string(2 * duration(\"P1Y\"))",
+    "note": "number times duration"
+  },
+  {
+    "expression": "string(duration(\"P1Y\") * -1)",
+    "note": "negated"
+  },
+  {
+    "expression": "string(duration(\"P1Y\") / 2)",
+    "note": "divided"
+  },
+  {
+    "expression": "string(duration(\"P1Y\") / 5)",
+    "note": "divided, not whole"
+  },
+  {
+    "expression": "string(duration(\"P1Y\") / duration(\"P5M\"))",
+    "note": "duration by duration"
+  },
+  {
+    "expression": "string(duration(\"PT1H\") / duration(\"PT25M\"))",
+    "note": "days-and-time by days-and-time"
+  },
+  {
+    "expression": "string(duration(\"PT1H\") / 7)",
+    "note": "days-and-time divided"
+  },
+  {
+    "expression": "duration(\"P1D\") / 0",
+    "note": "divided by zero"
+  },
+  {
+    "expression": "duration(\"P1D\") / duration(\"PT0S\")",
+    "note": "divided by a zero duration"
+  },
+  {
+    "expression": "date(\"2020-01-01\") + date(\"2020-01-01\")",
+    "note": "date plus date"
+  },
+  {
+    "expression": "date(\"2020-01-01\") + 1",
+    "note": "date plus number"
+  },
+  {
+    "expression": "-duration(\"P1D\")",
+    "note": "negation of a duration"
+  },
+  {
+    "expression": "date(\"2020-01-01\") < date(\"2020-01-02\")",
+    "note": "dates compare"
+  },
+  {
+    "expression": "date(\"2020-01-01\") = date and time(\"2020-01-01T00:00:00\")",
+    "note": "a date is no date-time"
+  },
+  {
+    "expression": "date(\"2020-01-01\") < date and time(\"2020-01-01T00:00:00\")",
+    "note": "a date does not compare with a date-time"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:00:00+01:00\") = date and time(\"2020-01-01T09:00:00Z\")",
+    "note": "the same instant at another offset"
+  },
+  {
+    "expression": "[date and time(\"2020-01-01T10:00:00+01:00\") < date and time(\"2020-01-01T09:00:00Z\"), date and time(\"2020-01-01T10:00:00+01:00\") <= date and time(\"2020-01-01T09:00:00Z\"), date and time(\"2020-01-01T10:00:00+01:00\") >= date and time(\"2020-01-01T09:00:00Z\")]",
+    "note": "ordering at the same instant"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:00:00@Europe/Paris\") = date and time(\"2020-01-01T10:00:00+01:00\")",
+    "note": "a zone and its offset"
+  },
+  {
+    "expression": "time(\"10:00:00+01:00\") = time(\"09:00:00Z\")",
+    "note": "times at the same instant"
+  },
+  {
+    "expression": "[time(\"10:00:00+01:00\") < time(\"09:30:00Z\"), time(\"10:00:00+01:00\") <= time(\"09:00:00Z\")]",
+    "note": "times order by instant"
+  },
+  {
+    "expression": "time(\"10:00:00\") < time(\"11:00:00+01:00\")",
+    "note": "local time and time"
+  },
+  {
+    "expression": "time(\"10:00:00\") = time(\"10:00:00.000\")",
+    "note": "local times"
+  },
+  {
+    "expression": "duration(\"P1Y\") = duration(\"P12M\")",
+    "note": "years-and-months equal"
+  },
+  {
+    "expression": "duration(\"P1D\") = duration(\"PT24H\")",
+    "note": "days-and-time equal"
+  },
+  {
+    "expression": "[duration(\"PT1H\") > duration(\"PT59M\"), duration(\"P1Y\") > duration(\"P11M\")]",
+    "note": "durations compare"
+  },
+  {
+    "expression": "duration(\"P1Y\") > duration(\"P1D\")",
+    "note": "different kinds of duration do not compare"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:00:00\") < date and time(\"2020-01-01T10:00:00Z\")",
+    "note": "local and zoned date-time"
+  },
+  {
+    "expression": "string(min([date(\"2020-03-01\"), date(\"2020-01-01\")]))",
+    "note": "min of dates"
+  },
+  {
+    "expression": "string(max([duration(\"PT1H\"), duration(\"P1D\")]))",
+    "note": "max of durations"
+  },
+  {
+    "expression": "string(sort([date(\"2020-03-01\"), date(\"2020-01-01\")], function(x, y) x < y))",
+    "note": "sorting dates"
+  },
+  {
+    "expression": "list contains([date(\"2020-01-01\")], date(\"2020-01-01\"))",
+    "note": "list contains a date"
+  },
+  {
+    "expression": "index of([duration(\"P1Y\"), duration(\"P12M\")], duration(\"P12M\"))",
+    "note": "index of a duration"
+  },
+  {
+    "expression": "distinct values([date and time(\"2020-01-01T10:00:00+01:00\"), date and time(\"2020-01-01T09:00:00Z\")])",
+    "note": "distinct date-times"
+  },
+  {
+    "expression": "[day of week(date(\"2020-01-01\")), day of week(date and time(\"2020-01-05T10:00:00\"))]",
+    "note": "day of week"
+  },
+  {
+    "expression": "[day of year(date(\"2020-12-31\")), day of year(date(\"2021-12-31\"))]",
+    "note": "day of year"
+  },
+  {
+    "expression": "[week of year(date(\"2021-01-01\")), week of year(date(\"2020-12-31\")), week of year(date(\"2019-12-30\"))]",
+    "note": "ISO week of year"
+  },
+  {
+    "expression": "[month of year(date(\"2020-01-01\")), month of year(date and time(\"2020-12-01T10:00:00Z\"))]",
+    "note": "month of year"
+  },
+  {
+    "expression": "string(last day of month(date(\"2020-02-10\")))",
+    "note": "last day of month"
+  },
+  {
+    "expression": "string(last day of month(date and time(\"2021-02-10T10:00:00\")))",
+    "note": "last day of month of a date-time"
+  },
+  {
+    "expression": "day of week(\"2020-01-01\")",
+    "note": "day of week of a string"
+  },
+  {
+    "expression": "today() = today()",
+    "note": "today is a date"
+  },
+  {
+    "expression": "now() = now()",
+    "note": "now"
+  },
+  {
+    "expression": "date(now()) = today()",
+    "note": "now is today"
+  },
+  {
+    "expression": "string(now().timezone)",
+    "note": "the zone of now"
+  },
+  {
+    "expression": "string([date(\"2020-01-01\"), time(\"10:00:00\"), duration(\"P1D\")])",
+    "note": "string of a list of temporal values"
+  },
+  {
+    "expression": "string({d: date(\"2020-01-01\")})",
+    "note": "string of a context with a date"
+  },
+  {
+    "expression": "to json(time(\"10:30:00\"))",
+    "note": "to json of a local time"
+  },
+  {
+    "expression": "to json(time(\"10:30:00@Europe/Paris\"))",
+    "note": "to json of a zoned time"
+  },
+  {
+    "expression": "to json(date and time(\"2020-01-01T10:30:00\"))",
+    "note": "to json of a local date-time"
+  },
+  {
+    "expression": "to json(date and time(\"2020-01-01T10:30:00@Europe/Paris\"))",
+    "note": "to json of a zoned date-time"
+  },
+  {
+    "expression": "to json(date and time(\"2020-01-01T10:30:00+01:00\"))",
+    "note": "to json of a date-time at an offset"
+  },
+  {
+    "expression": "to json([duration(\"P1D\"), duration(\"P14M\"), duration(\"PT1.5S\")])",
+    "note": "to json of durations"
+  },
+  {
+    "expression": "date(\"2020-01-01\")",
+    "note": "a date as result"
+  },
+  {
+    "expression": "time(\"10:30:00\")",
+    "note": "a local time as result"
+  },
+  {
+    "expression": "time(\"10:30:00+01:00\")",
+    "note": "a time as result"
+  },
+  {
+    "expression": "time(\"10:30:00@Europe/Paris\")",
+    "note": "a zoned time as result"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:30:00\")",
+    "note": "a local date-time as result"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:30:00+01:00\")",
+    "note": "a date-time as result"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:30:00@Europe/Paris\")",
+    "note": "a zoned date-time as result"
+  },
+  {
+    "expression": "duration(\"P1Y2M\")",
+    "note": "a years-and-months duration as result"
+  },
+  {
+    "expression": "duration(\"PT1H\")",
+    "note": "a days-and-time duration as result"
+  },
+  {
+    "expression": "[date(\"2020-01-01\")]",
+    "note": "a list with a date as result"
+  },
+  {
+    "expression": "{d: date(\"2020-01-01\"), t: time(\"10:30:00\")}",
+    "note": "a context with temporal values as result"
+  },
+  {
+    "expression": "time(\"10:30:15.5\")",
+    "note": "a local time with a fraction as result"
+  },
+  {
+    "expression": "time(\"10:30:00.000000001\")",
+    "note": "a local time with a nanosecond as result"
+  },
+  {
+    "expression": "time(\"10:30:15.5+01:00\")",
+    "note": "a time with a fraction as result"
+  },
+  {
+    "expression": "time(\"10:30:00Z\")",
+    "note": "a time in UTC as result"
+  },
+  {
+    "expression": "time(\"00:00:00@Europe/Paris\")",
+    "note": "midnight as result"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:30:00.5Z\")",
+    "note": "a date-time with a fraction as result"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:30:15.120@Europe/Paris\")",
+    "note": "trailing zeros of a fraction as result"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:30:00@UTC\")",
+    "note": "the zone UTC as result"
+  },
+  {
+    "expression": "date(\"10000-01-01\")",
+    "note": "a date beyond 9999 as result"
+  },
+  {
+    "expression": "date and time(\"10000-01-01T00:00:00\")",
+    "note": "a date-time beyond 9999 as result"
+  },
+  {
+    "expression": "duration(\"PT1.5S\")",
+    "note": "a duration with a fraction as result"
+  },
+  {
+    "expression": "duration(\"-PT1.5S\")",
+    "note": "a negative duration with a fraction as result"
+  },
+  {
+    "expression": "duration(\"-PT1H\")",
+    "note": "a negative duration as result"
+  },
+  {
+    "expression": "duration(\"PT0S\")",
+    "note": "a zero duration as result"
+  },
+  {
+    "expression": "duration(\"PT0.000000001S\")",
+    "note": "a nanosecond as result"
+  },
+  {
+    "expression": "duration(\"P0Y\")",
+    "note": "a zero years-and-months duration as result"
+  },
+  {
+    "expression": "duration(\"-P1Y2M\")",
+    "note": "a negative years-and-months duration as result"
+  },
+  {
+    "expression": "[duration(\"PT1H\"), duration(\"P1M\")]",
+    "note": "durations in a list as result"
+  },
+  {
+    "expression": "{d: duration(\"P1D\")}",
+    "note": "a duration in a context as result"
+  },
+  {
+    "expression": "string(time(\"10:30:00.5@Europe/Paris\"))",
+    "note": "a zoned time with a fraction"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00.000\"))",
+    "note": "a fraction of zeros"
+  },
+  {
+    "expression": "string(date and time(\"2020-06-01T10:30:00@Australia/Lord_Howe\"))",
+    "note": "a zone with a half-hour DST"
+  },
+  {
+    "expression": "string(date and time(\"1900-01-01T10:30:00@Europe/Amsterdam\"))",
+    "note": "local mean time"
+  },
+  {
+    "expression": "string(time(\"10:30:00@Europe/Amsterdam\").time offset)",
+    "note": "a zoned time takes the standard offset"
+  },
+  {
+    "expression": "string(date and time(\"2020-01-01T10:30:00+01:00[Europe/Paris]\").time offset)",
+    "note": "offset of a zoned date-time"
+  },
+  {
+    "expression": "date and time(\"2020-01-01T10:30:00+01:00[Europe/Paris]\") = date and time(\"2020-01-01T10:30:00@Europe/Paris\")",
+    "note": "offset and zone, or zone only"
+  },
+  {
+    "expression": "string(date and time(\"2020-10-25T02:30:00@Europe/Paris\").time offset)",
+    "note": "the earlier offset in an overlap"
+  },
+  {
+    "expression": "string(date and time(\"2020-10-25T01:30:00Z\") + duration(\"PT1H\"))",
+    "note": "an instant in the overlap at UTC"
+  },
+  {
+    "expression": "string(date and time(date and time(\"2020-10-25T01:30:00Z\"), \"Europe/Paris\"))",
+    "note": "the later offset of an overlap"
+  },
+  {
+    "expression": "string(date and time(\"2020-10-25T02:30:00+01:00[Europe/Paris]\"))",
+    "note": "the later offset in an overlap, given"
+  }
+]

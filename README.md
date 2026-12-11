@@ -5,7 +5,8 @@ a Web Worker or in Node, with the results Operaton gives on the server.
 
 **Status:** decisions with FEEL literal expressions evaluate as Operaton 2.1.5 evaluates them,
 `pa_prognose_2026.dmn` included (milestone M1), with every FEEL built-in on numbers, strings,
-lists, contexts and booleans. Temporal values, ranges and decision tables follow. See
+lists, contexts and booleans, and FEEL's dates, times, date-times, durations and time zones.
+Ranges and decision tables follow. See
 [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 
 **Known differences from Operaton:**
@@ -17,6 +18,13 @@ lists, contexts and booleans. Temporal values, ranges and decision tables follow
   JavaScript does not have (possessive quantifiers, atomic groups, class intersections) is
   refused with an `UnsupportedError`, never evaluated differently. With the `i` flag, Java folds
   case for ASCII only and JavaScript for all of Unicode.
+- Time zones: the rules come from the platform (`Intl`), whose time-zone database may be older or
+  newer than Operaton's (Java 17, tzdata 2026b); they agree on every date whose rules did not
+  change in between. A time with a zone, `time("10:30:00@Europe/Paris")`, takes the zone's
+  standard offset (Java's `getStandardOffset(now)`), read here as the smaller of its offsets in
+  January and July: the same for every zone but those with "negative summer time".
+- `now()` and `today()`, a REST `Date` input and `typeRef="date"` use the zone the engine runs in,
+  where Operaton uses the server's: in a browser, that is the user's zone.
 
 The first model it must evaluate is
 [`pa_prognose_2026.dmn`](https://github.com/open-regels/pa/blob/acc/dmn/pa_prognose_2026.dmn)

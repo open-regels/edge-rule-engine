@@ -123,8 +123,15 @@ describe('parseDmn', () => {
     expect(parseDmn(model([{ id: 'a' }], { attributes: global })).decisions.size).toBe(1);
   });
 
-  it("refuses typeRef 'date' until it is supported", () => {
-    expect(() => parseDmn(model([{ id: 'a', typeRef: 'date' }]))).toThrow(UnsupportedError);
+  it("converts by typeRef 'date' what Operaton converts to a java.util.Date", () => {
+    const dmn = parseDmn(
+      model([
+        { id: 'a', typeRef: 'date', text: 'date and time("2020-01-01T10:30:00")' },
+        { id: 'b', typeRef: 'date', text: 'date("2020-01-01")' },
+      ])
+    );
+    expect(dmn.evaluateDecision('a').typedResultList[0]?.get('a')?.type).toBe('Date');
+    expect(() => dmn.evaluateDecision('b')).toThrow(DecisionEvaluationError);
   });
 
   it('refuses a requirement from another model', () => {

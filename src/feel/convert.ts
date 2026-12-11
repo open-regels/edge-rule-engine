@@ -1,14 +1,20 @@
 // Between plain JavaScript values (parsed JSON, as Operaton's Json variables carry them) and FEEL
 // values.
-import { FeelDate } from './date.ts';
 import { Dec, isDec } from './decimal.ts';
 import {
   FeelContext,
   FeelFunction,
   isContext,
   isDate,
+  isDateTime,
+  isDaysTime,
   isFunction,
   isList,
+  isLocalDateTime,
+  isLocalTime,
+  isTemporal,
+  isTime,
+  isYearsMonths,
   type Val,
 } from './values.ts';
 
@@ -26,7 +32,7 @@ export function fromJs(value: unknown): Val {
   }
   if (typeof value === 'string' || typeof value === 'boolean') return value;
   if (isDec(value)) return value;
-  if (value instanceof FeelDate || value instanceof FeelFunction || value instanceof FeelContext) {
+  if (isTemporal(value) || value instanceof FeelFunction || value instanceof FeelContext) {
     return value;
   }
   if (Array.isArray(value)) return value.map(fromJs);
@@ -39,9 +45,11 @@ export function fromJs(value: unknown): Val {
 }
 
 /**
- * A FEEL value as plain JavaScript, as Operaton answers it: a number as the nearest double, a date
- * as its ISO text (`2024-02-29`, recorded in test/fixtures/cases/feel-core), a context as an
- * object, a list as an array. A function stays a FeelFunction.
+ * A FEEL value as plain JavaScript, as Operaton's REST API answers it (Jackson with java.time
+ * support): a number as the nearest double; a date, time or date-time as ISO text, a date-time
+ * with its offset but without its zone; a years-and-months duration as `P1Y2M`, a days-and-time
+ * duration as its seconds (`3600`); a context as an object, a list as an array. A function stays
+ * a FeelFunction. Recorded in test/fixtures/cases/feel-temporal.
  */
 export function toJs(value: Val): unknown {
   if (isDec(value)) return value.toNumber();
@@ -49,7 +57,12 @@ export function toJs(value: Val): unknown {
   if (isContext(value)) {
     return Object.fromEntries(value.listed().map(([k, v]) => [k, toJs(v)]));
   }
-  if (isDate(value)) return value.toString();
+  if (isDate(value) || isLocalTime(value) || isLocalDateTime(value)) return value.toString();
+  // Jackson writes an OffsetTime by its toString, which leaves out zero seconds.
+  if (isTime(value)) return value.toJavaString();
+  if (isDateTime(value)) return value.offsetString();
+  if (isYearsMonths(value)) return value.toJavaString();
+  if (isDaysTime(value)) return value.toSecondsNumber();
   if (isFunction(value)) return value;
   return value;
 }

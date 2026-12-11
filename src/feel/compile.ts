@@ -4,9 +4,27 @@
 // strict Content Security Policy.
 import type { SyntaxNode } from '@lezer/common';
 
-import { Dec, isDec } from './decimal.ts';
+import { FeelDate } from './date.ts';
+import { Dec, isDec, JavaException } from './decimal.ts';
 import { UnsupportedError } from './errors.ts';
 import type { FailureType, Scope } from './scope.ts';
+import {
+  DaysTimeDuration,
+  FeelLocalDateTime,
+  FeelLocalTime,
+  isOffsetDateTime,
+  isOffsetTime,
+  isYearMonthDuration,
+  parseDateTimeWithZone,
+  parseDuration,
+  parseLocalDateTime,
+  parseLocalTime,
+  parsePeriod,
+  parseTemporalLiteral,
+  parseTime,
+  YearsMonthsDuration,
+} from './temporal.ts';
+import { zoneId } from './zones.ts';
 import {
   compareValues,
   FeelContext,
@@ -16,9 +34,15 @@ import {
   isComparable,
   isContext,
   isDate,
+  isDateTime,
+  isDaysTime,
   isError,
   isFunction,
   isList,
+  isLocalDateTime,
+  isLocalTime,
+  isTime,
+  isYearsMonths,
   type Result,
   sameType,
   show,
@@ -134,13 +158,67 @@ function path(scope: Scope, value: Val, key: string): Val {
   return null;
 }
 
+const num = (n: number | bigint) => new Dec(typeof n === 'bigint' ? n : BigInt(n));
+
+function dateProperties(date: FeelDate): [string, Val][] {
+  return [
+    ['year', num(date.year)],
+    ['month', num(date.month)],
+    ['day', num(date.day)],
+    ['weekday', num(date.weekday)],
+  ];
+}
+
+function timeProperties(time: FeelLocalTime): [string, Val][] {
+  return [
+    ['hour', num(time.hour)],
+    ['minute', num(time.minute)],
+    ['second', num(time.second)],
+  ];
+}
+
+/** The properties of a value (Val.properties), in the order feel-scala names them. */
 function propertiesOf(value: Val): Map<string, Val> {
-  if (isDate(value)) {
+  if (isDate(value)) return new Map(dateProperties(value));
+  if (isLocalTime(value)) {
+    return new Map([...timeProperties(value), ['time offset', null], ['timezone', null]]);
+  }
+  if (isTime(value)) {
     return new Map([
-      ['year', new Dec(value.year)],
-      ['month', new Dec(value.month)],
-      ['day', new Dec(value.day)],
-      ['weekday', new Dec(value.weekday)],
+      ...timeProperties(value.local),
+      ['time offset', DaysTimeDuration.ofSeconds(value.offset)],
+      ['timezone', value.zone ? zoneId(value.zone) : null],
+    ]);
+  }
+  if (isLocalDateTime(value)) {
+    return new Map([
+      ...dateProperties(value.date),
+      ...timeProperties(value.time),
+      ['time offset', null],
+      ['timezone', null],
+    ]);
+  }
+  if (isDateTime(value)) {
+    return new Map([
+      ...dateProperties(value.local.date),
+      ...timeProperties(value.local.time),
+      ['time offset', DaysTimeDuration.ofSeconds(value.offset)],
+      ['timezone', value.hasZone ? zoneId(value.zone) : null],
+    ]);
+  }
+  if (isYearsMonths(value)) {
+    return new Map([
+      ['years', num(value.years)],
+      ['months', num(value.months)],
+    ]);
+  }
+  if (isDaysTime(value)) {
+    const { days, hours, minutes, seconds } = value.parts;
+    return new Map([
+      ['days', num(days)],
+      ['hours', num(hours)],
+      ['minutes', num(minutes)],
+      ['seconds', num(seconds)],
     ]);
   }
   return new Map();
@@ -713,9 +791,22 @@ export class Compiler {
     throw this.unsupported(callee, 'invoking this kind of expression');
   }
 
-  // `date(…)`, `time(…)`, …: feel-scala's parser reads these as invocations of the built-ins.
+  // `@"…"`, and `date("…")`, `time("…")`, `date and time("…")`, `duration("…")` with a string
+  // literal: feel-scala's parser reads the value (temporal); text that is no value is null.
+  // With any other argument, these are invocations of the built-ins.
   private dateTimeLiteral(node: SyntaxNode): Evaluator {
+    const at = node.getChild('AtLiteral');
+    if (at) {
+      const value =
+        parseTemporalLiteral(this.stringLiteral(this.child(at, 'StringLiteral'))) ?? null;
+      return () => value;
+    }
     const constructor = this.child(node, 'DateTimeConstructor');
+    const literal = this.onlyStringArgument(node);
+    if (literal !== undefined) {
+      const value = TEMPORAL_LITERALS[this.name(constructor)]?.(literal) ?? null;
+      return () => value;
+    }
     const name = this.name(constructor);
     const args = this.arguments(node);
     const shape = argumentShape(args);
@@ -724,6 +815,21 @@ export class Compiler {
       if (!fn) return noFunction(scope, name, args);
       return invocationResult(scope, name, invokeFunction(scope, fn, args));
     };
+  }
+
+  /** The text of a string literal, as feel-scala reads it. */
+  private stringLiteral(node: SyntaxNode): string {
+    return translateEscapes(this.text(node).slice(1, -1));
+  }
+
+  /** The text of the only argument, when it is a positional string literal. */
+  private onlyStringArgument(node: SyntaxNode): string | undefined {
+    const params = node.getChild('PositionalParameters');
+    const args = params ? this.parts(params) : [];
+    const [only] = args;
+    return args.length === 1 && only?.name === 'StringLiteral'
+      ? this.stringLiteral(only)
+      : undefined;
   }
 
   // FunctionDefinition: a closure over the scope it is defined in.
@@ -742,7 +848,105 @@ export class Compiler {
   }
 }
 
+/** feel-scala's parsers of temporal literals (FeelParser: parseDate, parseTime, …). */
+const TEMPORAL_LITERALS: Record<string, (text: string) => Val | undefined> = {
+  date: (text) => FeelDate.parse(text) ?? undefined,
+  time: (text) => (isOffsetTime(text) ? parseTime(text) : parseLocalTime(text)),
+  'date and time': (text) => {
+    const date = FeelDate.parse(text);
+    if (date) return new FeelLocalDateTime(date, new FeelLocalTime(0));
+    return isOffsetDateTime(text) ? parseDateTimeWithZone(text) : parseLocalDateTime(text);
+  },
+  duration: (text) => (isYearMonthDuration(text) ? parsePeriod(text) : parseDuration(text)),
+};
+
 type Arithmetic = (scope: Scope, x: Val, y: Val) => Result;
+
+const atStartOfDay = (date: FeelDate) => new FeelLocalDateTime(date, new FeelLocalTime(0));
+
+/** Duration.between of two instants or local date-times, in nanoseconds. */
+const between = (from: bigint, to: bigint) => new DaysTimeDuration(to - from);
+
+/** x + y, for temporal values (addOp); undefined when the types do not add. */
+function addTemporal(x: Val, y: Val): Val | undefined {
+  if (isDaysTime(x) && !isDaysTime(y)) return isYearsMonths(y) ? undefined : addTemporal(y, x);
+  if (isYearsMonths(x) && !isYearsMonths(y)) return isDaysTime(y) ? undefined : addTemporal(y, x);
+  if (isYearsMonths(y)) {
+    if (isYearsMonths(x)) return new YearsMonthsDuration(x.totalMonths + y.totalMonths);
+    if (isDate(x)) return x.plusMonths(y.totalMonths);
+    if (isLocalDateTime(x) || isDateTime(x)) return x.plusMonths(y.totalMonths);
+    return undefined;
+  }
+  if (isDaysTime(y)) {
+    if (isDaysTime(x)) return x.plus(y);
+    if (isDate(x)) return atStartOfDay(x).plus(y).date;
+    if (isLocalTime(x) || isTime(x) || isLocalDateTime(x) || isDateTime(x)) return x.plus(y);
+  }
+  return undefined;
+}
+
+/** x - y, for temporal values (subOp); undefined when the types do not subtract. */
+function subtractTemporal(x: Val, y: Val): Val | undefined {
+  if (isYearsMonths(y)) {
+    const negated = new YearsMonthsDuration(-y.totalMonths);
+    return isYearsMonths(x) || isDate(x) || isLocalDateTime(x) || isDateTime(x)
+      ? addTemporal(x, negated)
+      : undefined;
+  }
+  if (isDaysTime(y)) {
+    const negated = new DaysTimeDuration(-y.nanos);
+    return isDaysTime(x) ||
+      isDate(x) ||
+      isLocalTime(x) ||
+      isTime(x) ||
+      isLocalDateTime(x) ||
+      isDateTime(x)
+      ? addTemporal(x, negated)
+      : undefined;
+  }
+  if (isLocalTime(x) && isLocalTime(y)) {
+    return between(BigInt(y.nanoOfDay), BigInt(x.nanoOfDay));
+  }
+  if (isTime(x) && isTime(y)) return x.between(y);
+  if (isLocalDateTime(x) && isLocalDateTime(y)) return between(y.epochNanos, x.epochNanos);
+  if (isDateTime(x) && isDateTime(y)) return between(y.epochNanos, x.epochNanos);
+  if (isDate(x) && isDate(y))
+    return between(atStartOfDay(y).epochNanos, atStartOfDay(x).epochNanos);
+  return undefined;
+}
+
+/** x * y, for a duration and a number: the number's intValue, as feel-scala multiplies. */
+function multiplyTemporal(x: Val, y: Val): Val | undefined {
+  if (isDec(x) && !isDec(y)) return multiplyTemporal(y, x);
+  if (!isDec(y)) return undefined;
+  if (isYearsMonths(x)) return new YearsMonthsDuration(x.totalMonths * y.intValue());
+  if (isDaysTime(x)) return new DaysTimeDuration(x.nanos * BigInt(y.intValue()));
+  return undefined;
+}
+
+/** x / y, for durations (divOp): through whole months and milliseconds, as feel-scala divides. */
+function divideTemporal(x: Val, y: Val): Val | undefined {
+  if (isYearsMonths(x)) {
+    if (isDec(y) && !y.isZero()) {
+      return new YearsMonthsDuration(new Dec(BigInt(x.totalMonths)).div(y).intValue());
+    }
+    if (isYearsMonths(y) && y.totalMonths !== 0) {
+      return new Dec(BigInt(x.totalMonths) / BigInt(y.totalMonths));
+    }
+  }
+  if (isDaysTime(x)) {
+    if (isDec(y) && !y.isZero()) {
+      const millis = new Dec(x.millis).div(y).intValue();
+      return new DaysTimeDuration(BigInt(millis) * 1_000_000n);
+    }
+    if (isDaysTime(y) && !y.isZero) {
+      // Long division of the milliseconds: under a millisecond, Java divides by zero.
+      if (y.millis === 0n) throw new JavaException('/ by zero (ArithmeticException)');
+      return new Dec(x.millis / y.millis);
+    }
+  }
+  return undefined;
+}
 
 function invalid(scope: Scope, message: string): FeelError {
   return fail(scope, 'INVALID_TYPE', message);
@@ -752,20 +956,22 @@ const ARITHMETIC: Record<string, Arithmetic> = {
   '+': (scope, x, y) => {
     if (isDec(x) && isDec(y)) return x.plus(y);
     if (typeof x === 'string' && typeof y === 'string') return x + y;
-    return invalid(scope, `Can't add '${show(y)}' to '${show(x)}'`);
+    return addTemporal(x, y) ?? invalid(scope, `Can't add '${show(y)}' to '${show(x)}'`);
   },
-  '-': (scope, x, y) =>
-    isDec(x) && isDec(y)
-      ? x.minus(y)
-      : invalid(scope, `Can't subtract '${show(y)}' from '${show(x)}'`),
-  '*': (scope, x, y) =>
-    isDec(x) && isDec(y)
-      ? x.times(y)
-      : invalid(scope, `Can't multiply '${show(x)}' by '${show(y)}'`),
-  '/': (scope, x, y) =>
-    isDec(x) && isDec(y) && !y.isZero()
-      ? x.div(y)
-      : invalid(scope, `Can't divide '${show(x)}' by '${show(y)}'`),
+  '-': (scope, x, y) => {
+    if (isDec(x) && isDec(y)) return x.minus(y);
+    return (
+      subtractTemporal(x, y) ?? invalid(scope, `Can't subtract '${show(y)}' from '${show(x)}'`)
+    );
+  },
+  '*': (scope, x, y) => {
+    if (isDec(x) && isDec(y)) return x.times(y);
+    return multiplyTemporal(x, y) ?? invalid(scope, `Can't multiply '${show(x)}' by '${show(y)}'`);
+  },
+  '/': (scope, x, y) => {
+    if (isDec(x) && isDec(y) && !y.isZero()) return x.div(y);
+    return divideTemporal(x, y) ?? invalid(scope, `Can't divide '${show(x)}' by '${show(y)}'`);
+  },
   '**': (scope, x, y) => {
     if (!isDec(x)) return expected(scope, 'number', x);
     if (!isDec(y)) return expected(scope, 'number', y);

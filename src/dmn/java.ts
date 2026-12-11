@@ -3,10 +3,23 @@
 // (Operaton's DmnDataTypeTransformers), and enters FEEL again when another decision requires it.
 import { UnsupportedError } from '../feel/errors.ts';
 import { Dec, isDec, javaDoubleString } from '../feel/decimal.ts';
-import { FeelContext, isContext, isDate, isFunction, isList, type Val } from '../feel/values.ts';
+import { FeelDateTime, FeelLocalDateTime, FeelTime } from '../feel/temporal.ts';
+import {
+  FeelContext,
+  isContext,
+  isDate,
+  isDateTime,
+  isFunction,
+  isList,
+  isLocalDateTime,
+  isTemporal,
+  isTime,
+  type Val,
+} from '../feel/values.ts';
+import { systemZone } from '../feel/zones.ts';
 
 /** The Java type a typed value has, as Operaton's REST API names it. */
-export type JavaType = 'Null' | 'String' | 'Boolean' | 'Integer' | 'Long' | 'Double';
+export type JavaType = 'Null' | 'String' | 'Boolean' | 'Integer' | 'Long' | 'Double' | 'Date';
 
 /**
  * A decision's output: its value, and its type when the decision's typeRef gave it one. `type`
@@ -18,7 +31,7 @@ export interface TypedValue {
 }
 
 /** The typeRefs Operaton converts (DefaultDataTypeTransformerRegistry); others leave the value. */
-const TRANSFORMS = ['string', 'boolean', 'integer', 'long', 'double'] as const;
+const TRANSFORMS = ['string', 'boolean', 'integer', 'long', 'double', 'date'] as const;
 type Transform = (typeof TRANSFORMS)[number];
 
 export class TypeConversionError extends Error {
@@ -39,24 +52,17 @@ function fromDouble(d: number): Val {
 
 /**
  * A FEEL value after a trip through Java: a whole number that fits a long stays exact, any other
- * number becomes the nearest double; a context keeps its entries but loses its functions.
+ * number becomes the nearest double; a context keeps its entries but loses its functions; a time
+ * becomes a Java OffsetTime and loses its zone.
  */
 export function throughJava(value: Val): Val {
   if (isDec(value)) return value.isValidLong() ? value.trunc() : fromDouble(value.toNumber());
+  if (isTime(value)) return value.zone ? new FeelTime(value.local, value.offset) : value;
   if (isList(value)) return value.map(throughJava);
   if (isContext(value)) {
     return new FeelContext(new Map([...value.entries].map(([k, v]) => [k, throughJava(v)])));
   }
   return value;
-}
-
-/** Whether a typeRef converts values; throws for one this engine cannot convert yet. */
-export function checkTypeRef(typeRef: string | undefined): void {
-  if (typeRef?.toLowerCase() === 'date') {
-    throw new UnsupportedError(
-      "typeRef 'date' (a java.util.Date in the server's time zone) is not supported yet"
-    );
-  }
 }
 
 /** A decision's result, converted as its variable's typeRef says. */
@@ -124,7 +130,68 @@ function convert(transform: Transform, value: Val): TypedValue {
       }
       throw invalid();
     }
+    case 'date':
+      return { type: 'Date', value: javaDate(value) };
   }
+}
+
+/**
+ * DateDataTypeTransformer: a java.util.Date is an instant, which enters FEEL as the local
+ * date-time at the server's zone; on this side, the zone the engine runs in. A date, a time or a
+ * duration cannot become one.
+ */
+function javaDate(value: Val): FeelLocalDateTime {
+  const zone = systemZone();
+  if (isLocalDateTime(value)) return FeelDateTime.ofLocal(value, zone).local;
+  if (isDateTime(value)) return value.withZoneSameInstant(zone).local;
+  if (typeof value === 'string') {
+    const local = simpleDateFormat(value);
+    if (local) return FeelDateTime.ofLocal(local, zone).local;
+  }
+  throw new TypeConversionError();
+}
+
+/**
+ * `new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse`: lenient, so a field beyond its range
+ * carries into the next, and text after the seconds is ignored.
+ */
+function simpleDateFormat(text: string): FeelLocalDateTime | undefined {
+  const match = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)/.exec(text);
+  if (!match) return undefined;
+  const [year, month, day, hour, minute, second] = match.slice(1).map(Number) as number[];
+  const date = new Date(0);
+  date.setUTCFullYear(year as number, (month as number) - 1, day as number);
+  date.setUTCHours(hour as number, minute as number, second as number, 0);
+  return FeelLocalDateTime.ofEpochSecond(date.getTime() / 1000, 0);
+}
+
+/**
+ * A Date as Operaton's REST API writes it: `yyyy-MM-dd'T'HH:mm:ss.SSSZ`, at the offset of the
+ * zone the engine runs in.
+ */
+export function restDateString(value: FeelLocalDateTime): string {
+  const dateTime = FeelDateTime.ofLocal(value, systemZone());
+  const local = dateTime.local;
+  const millis = String(Math.floor(local.time.nano / 1_000_000)).padStart(3, '0');
+  const offset = Math.abs(dateTime.offset);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const zone = `${dateTime.offset < 0 ? '-' : '+'}${pad(Math.floor(offset / 3600))}${pad(Math.floor(offset / 60) % 60)}`;
+  return `${local.date.toString()}T${pad(local.time.hour)}:${pad(local.time.minute)}:${pad(local.time.second)}.${millis}${zone}`;
+}
+
+/**
+ * A REST Date input, `yyyy-MM-dd'T'HH:mm:ss.SSSZ`: the instant, as the local date-time at the zone
+ * the engine runs in (feel-scala maps a java.util.Date to a LocalDateTime at the system zone).
+ */
+export function fromRestDate(text: string): FeelLocalDateTime | undefined {
+  const match =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.(\d{3})([+-])(\d{2})(\d{2})$/.exec(text);
+  if (!match) return undefined;
+  const [y, mo, d, h, mi, s, ms, sign, oh, om] = match.slice(1) as string[];
+  const local = simpleDateFormat(`${y}-${mo}-${d}T${h}:${mi}:${s}`) as FeelLocalDateTime;
+  const offset = (sign === '-' ? -1 : 1) * (Number(oh) * 3600 + Number(om) * 60);
+  return FeelDateTime.ofInstant(local.epochSecond - offset, Number(ms) * 1_000_000, systemZone())
+    .local;
 }
 
 /** `Double.parseDouble`, without hexadecimal notation; undefined where Java throws. */
@@ -159,6 +226,7 @@ export function javaString(value: Val): string {
     return value.isValidLong() ? value.toBigInt().toString() : javaDoubleString(value.toNumber());
   }
   if (isDate(value)) return value.toString();
+  if (isTemporal(value)) return value.toJavaString();
   if (isList(value)) return `[${value.map(javaString).join(', ')}]`;
   if (isContext(value) || isFunction(value)) {
     throw new UnsupportedError(
