@@ -12,9 +12,8 @@ dates, times, durations and time zones, ranges and unary tests. Each of the 1720
 ported from feel-scala's own test suite gives feel-scala's answer, and each of the 55 decision
 table cases ported from the DMN TCK gives Operaton's. It runs in a browser, a Web Worker or Node
 in 61 kB (gzipped), with a worker helper and a demo page. Random inputs for the PA model,
-evaluated on Operaton and here, agree on every decision (`npm run fixtures:differential`). The
-first release follows.
-See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
+evaluated on Operaton and here, agree on every decision (`npm run fixtures:differential`).
+Released as 0.1.0 (see [`CHANGELOG.md`](CHANGELOG.md)). See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 
 **Known differences from Operaton:**
 
@@ -36,6 +35,14 @@ See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 The first model it must evaluate is
 [`pa_prognose_2026.dmn`](https://github.com/open-regels/pa/blob/acc/dmn/pa_prognose_2026.dmn)
 from the Persoonlijke Assistent, which runs on Operaton 2.1.5 today.
+
+## Install
+
+The package is not on npm yet. Each GitHub release carries it as a tarball:
+
+```sh
+npm install https://github.com/open-regels/edge-rule-engine/releases/download/v0.1.0/edge-rule-engine-0.1.0.tgz
+```
 
 ## Use
 

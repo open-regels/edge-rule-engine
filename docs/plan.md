@@ -1,8 +1,7 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
-Status: phases 0 to 6 done (milestone M1, the rest of FEEL, decision tables, browser
-packaging); phase 7 (hardening) under way: testing, benchmark and documentation done, the first
-release next. Drafted 11 December 2026.
+Status: phases 0 to 7 done (milestone M1, the rest of FEEL, decision tables, browser
+packaging, hardening); released as 0.1.0. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -153,8 +152,9 @@ before it is merged.
      - `npm run bench`: `pa_prognose_2026` parses in about 2 ms; its first evaluation, which
        compiles its FEEL, takes about 45 ms, and later ones about 1 ms (Node 24, Apple silicon).
      - `docs/api.md`, the API reference.
-   - **7b**: version 0.1.0 through a release pull request (a changelog and the version bump), then
-     a tag and a GitHub release. No npm package yet (section 6).
+   - **7b** (done): version 0.1.0 through a release pull request (`CHANGELOG.md` and the version
+     bump), then the tag `v0.1.0` and a GitHub release carrying the package as a tarball
+     (`npm pack`, which builds it first). No npm package yet (section 6).
 
 ## 5. Risks
 
