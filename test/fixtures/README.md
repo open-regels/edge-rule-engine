@@ -4,7 +4,9 @@ The engine is compatible when it gives Operaton's answers, so the tests compare 
 recorded from a real Operaton 2.1.5 (docs/plan.md, phase 1), not against values worked out by
 hand.
 
-- `models/`: the DMN models, each exactly as its source publishes it.
+- `models/`: the DMN models, each exactly as its source publishes it, or generated from a list
+  of snippets.
+- `snippets/<name>.json`: FEEL expressions, each with a note on what it shows.
 - `cases/<model>/*.json`: one case per file: inputs, the decisions to evaluate, and what Operaton
   answered for each.
 
@@ -13,6 +15,8 @@ hand.
 | File                   | Source                                                                                                                                                                                    | Licence  |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | `pa_prognose_2026.dmn` | [`open-regels/pa`](https://github.com/open-regels/pa) `dmn/pa_prognose_2026.dmn` at commit [`e911146`](https://github.com/open-regels/pa/commit/e9111460510ffad84c4702480f88ba82f0fe7580) | EUPL-1.2 |
+
+And `feel-core.dmn`, generated from `snippets/feel-core.json` (below).
 
 A model is never edited here. When the source changes, copy the new version, record the cases
 again and review the diff.
@@ -50,6 +54,26 @@ own input builder (`api/test/dmn/invoer.js`) and changed as each of those tests 
 before he adds his lijfrente, are evaluated for every decision of the model; the others for the
 entry decision `pa_prognose_2026`. The data is pa's mock data; no real person's.
 
+## Snippets
+
+What one model happens to use leaves most of FEEL's behaviour untested: what `null` does to a
+comparison, how a filter tells an index from a condition, how decimals round. A snippet file lists
+expressions that each pin down one such rule, with a note on which:
+
+```json
+[{ "expression": "1 = \"1\"", "note": "different types cannot be compared: null" }]
+```
+
+`node test/oracle/snippet-model.ts feel-core` turns `snippets/feel-core.json` into
+`models/feel-core.dmn`, one decision per expression (`s001`, `s002`, … in the order of the file),
+and creates the case `cases/feel-core/all.json` that evaluates them all without inputs. Record it
+like any case: `npm run fixtures:record -- feel-core/`. Add expressions only at the end, so the
+recorded ids stay with their expressions. `test/feel-snippets.test.ts` compares every expression
+with Operaton's answer.
+
+An expression this engine does not support yet (docs/plan.md, phase 4) does not belong in a
+snippet file until it does: the test would fail on it.
+
 ## Recording
 
 1. Start the reference engine: `docker compose up -d` (compose.yaml: Operaton 2.1.5 on
@@ -65,4 +89,6 @@ Operaton upgrade (with `--any-version`), before recording again.
 
 The recorder talks only to an engine on localhost (`OPERATON_BASE_URL`, default the one of
 compose.yaml) and deploys each model as a copy whose decision ids end in `_ere`. So it can also
-use a shared local engine without replacing a model deployed there under its own keys.
+use a shared local engine without replacing a model deployed there under its own keys. In an error
+message it records, the decision definition ids (`key:version:uuid`, different on every engine)
+are cut back to their key.

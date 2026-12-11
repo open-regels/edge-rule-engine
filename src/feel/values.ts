@@ -1,0 +1,156 @@
+// FEEL values and the rules feel-scala 1.21.1 applies to them: equality, ordering and which
+// values can be compared (impl/interpreter/ValComparator.scala and syntaxtree/Val.scala).
+import { compareDates, FeelDate } from './date.ts';
+import { type Dec, isDec } from './decimal.ts';
+
+/**
+ * A FEEL value. Lists are arrays; a context keeps its entries in order. Temporal values other
+ * than dates, durations and ranges arrive with the rest of FEEL (docs/plan.md, phase 4).
+ */
+export type Val = null | Dec | string | boolean | FeelDate | Val[] | FeelContext | FeelFunction;
+
+/**
+ * A failed evaluation, feel-scala's `ValError`. Most operations turn it into `null` and record
+ * a failure; a few pass it on, so it is a value, not an exception.
+ */
+export class FeelError {
+  readonly message: string;
+  constructor(message: string) {
+    this.message = message;
+  }
+}
+
+export type Result = Val | FeelError;
+
+/**
+ * A FEEL context value: its entries, in order. A function defined in a context literal is no
+ * entry: feel-scala keeps it apart, invocable as `context.name(…)` but invisible otherwise.
+ */
+export class FeelContext {
+  readonly entries: ReadonlyMap<string, Val>;
+  readonly functions: ReadonlyMap<string, readonly FeelFunction[]>;
+  constructor(
+    entries: ReadonlyMap<string, Val> = new Map(),
+    functions: ReadonlyMap<string, readonly FeelFunction[]> = new Map()
+  ) {
+    this.entries = entries;
+    this.functions = functions;
+  }
+
+  get(key: string): Val | undefined {
+    return this.entries.get(key);
+  }
+
+  /**
+   * A new context with `key` set: replaced in place when present, appended otherwise. Like
+   * feel-scala's `context put`, the result keeps the entries only, not the functions.
+   */
+  put(key: string, value: Val): FeelContext {
+    const entries = new Map(this.entries);
+    entries.set(key, value);
+    return new FeelContext(entries);
+  }
+}
+
+/** A FEEL function: a built-in, or one defined in an expression. */
+export class FeelFunction {
+  readonly params: readonly string[];
+  readonly hasVarArgs: boolean;
+  readonly invoke: (args: Val[]) => Result;
+
+  constructor(params: readonly string[], invoke: (args: Val[]) => Result, hasVarArgs = false) {
+    this.params = params;
+    this.invoke = invoke;
+    this.hasVarArgs = hasVarArgs;
+  }
+}
+
+export const isError = (value: unknown): value is FeelError => value instanceof FeelError;
+export const isList = (value: unknown): value is Val[] => Array.isArray(value);
+export const isContext = (value: unknown): value is FeelContext => value instanceof FeelContext;
+export const isFunction = (value: unknown): value is FeelFunction => value instanceof FeelFunction;
+export const isDate = (value: unknown): value is FeelDate => value instanceof FeelDate;
+
+/** The type name feel-scala uses in messages and `instance of`. */
+export function typeName(value: Result): string {
+  if (value === null) return 'null';
+  if (isDec(value)) return 'number';
+  if (typeof value === 'boolean') return 'boolean';
+  if (typeof value === 'string') return 'string';
+  if (isDate(value)) return 'date';
+  if (isList(value)) return 'list';
+  if (isContext(value)) return 'context';
+  if (isFunction(value)) return 'function';
+  return 'error';
+}
+
+/** Values print as feel-scala prints them in failure messages. */
+export function show(value: Result | undefined): string {
+  if (value === undefined) return 'null';
+  if (value === null) return 'null';
+  if (isDec(value)) return value.toString();
+  if (typeof value === 'string') return `"${value}"`;
+  if (typeof value === 'boolean') return String(value);
+  if (isDate(value)) return value.toString();
+  if (isList(value)) return `[${value.map(show).join(', ')}]`;
+  if (isContext(value)) {
+    return `{${[...value.entries].map(([k, v]) => `${k}:${show(v)}`).join(', ')}}`;
+  }
+  if (isFunction(value)) return `function(${value.params.join(', ')})`;
+  return `ValError(${value.message})`;
+}
+
+/** Same kind of value, as feel-scala's `hasSameType` compares classes. */
+export function sameType(x: Val, y: Val): boolean {
+  return typeName(x) === typeName(y);
+}
+
+/** feel-scala's `isComparable`: what `<`, `>`, `min` and `max` accept. */
+export function isComparable(value: Val): boolean {
+  if (isDec(value) || typeof value === 'string' || isDate(value)) return true;
+  if (isList(value)) {
+    const [head] = value;
+    return head !== undefined && isComparable(head) && value.every((v) => sameType(v, head));
+  }
+  return false;
+}
+
+/** The order of two comparable values of the same type (Val.compare). */
+export function compareValues(x: Val, y: Val): number {
+  if (isDec(x) && isDec(y)) return x.comparedTo(y);
+  if (typeof x === 'string' && typeof y === 'string') return x < y ? -1 : x > y ? 1 : 0;
+  if (isDate(x) && isDate(y)) return compareDates(x, y);
+  throw new Error(`${show(x)} can not be compared to ${show(y)}`);
+}
+
+/**
+ * FEEL equality (ValComparator.compare): `true` or `false`, or an error for values of different
+ * types. `null` equals only `null`, and is unequal to anything else, never an error.
+ */
+export function feelEquals(x: Val, y: Val): boolean | FeelError {
+  if (x === null || y === null) return x === y;
+  if (isDec(x) && isDec(y)) return x.eq(y);
+  if (typeof x === 'boolean' && typeof y === 'boolean') return x === y;
+  if (typeof x === 'string' && typeof y === 'string') return x === y;
+  if (isDate(x) && isDate(y)) return x.equals(y);
+  if (isList(x) && isList(y)) {
+    return x.length === y.length && x.every((item, i) => feelEquals(item, y[i] as Val) === true);
+  }
+  if (isContext(x) && isContext(y)) {
+    const keys = [...x.entries.keys()];
+    return (
+      keys.length === y.entries.size &&
+      keys.every((k) => y.entries.has(k) && feelEquals(x.get(k) as Val, y.get(k) as Val) === true)
+    );
+  }
+  return new FeelError(`Can't compare '${show(x)}' with '${show(y)}'`);
+}
+
+/**
+ * Structural equality, as Scala compares case classes: what `list contains` and `distinct
+ * values` use. Unlike `feelEquals` it never fails: values of different types are unequal.
+ */
+export function sameValue(x: Val, y: Val): boolean {
+  if (isFunction(x) || isFunction(y)) return x === y;
+  return feelEquals(x, y) === true;
+}

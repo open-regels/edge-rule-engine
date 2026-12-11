@@ -1,0 +1,770 @@
+// Compiles a FEEL expression, parsed by @bpmn-io/lezer-feel, into a closure that evaluates it as
+// feel-scala 1.21.1 does (impl/interpreter/FeelInterpreter.scala). Each case below names the
+// feel-scala case it reproduces. No JavaScript source is generated: the engine must run under a
+// strict Content Security Policy.
+import type { SyntaxNode } from '@lezer/common';
+
+import { Dec, isDec } from './decimal.ts';
+import type { FailureType, Scope } from './scope.ts';
+import {
+  compareValues,
+  FeelContext,
+  FeelError,
+  feelEquals,
+  FeelFunction,
+  isComparable,
+  isContext,
+  isDate,
+  isError,
+  isFunction,
+  isList,
+  type Result,
+  sameType,
+  show,
+  type Val,
+} from './values.ts';
+
+export type Evaluator = (scope: Scope) => Result;
+
+/** An expression uses FEEL this engine does not support (yet). */
+export class UnsupportedError extends Error {
+  override readonly name = 'UnsupportedError';
+}
+
+// ======== helpers, as feel-scala's ========
+
+function fail(scope: Scope, type: FailureType, message: string): FeelError {
+  scope.state.fail(type, message);
+  return new FeelError(message);
+}
+
+/** withValOrNull: an error becomes null. */
+const orNull = (value: Result): Val => (isError(value) ? null : value);
+
+/** withValues: the first error of the two, or `f` of both values. */
+function withValues(x: Result, y: Result, f: (x: Val, y: Val) => Result): Result {
+  if (isError(x)) return x;
+  if (isError(y)) return y;
+  return f(x, y);
+}
+
+function expected(scope: Scope, type: string, value: Result): FeelError {
+  return fail(scope, 'INVALID_TYPE', `Expected ${type} but found '${show(value)}'`);
+}
+
+function withNumber(scope: Scope, x: Result, f: (x: Dec) => Result): Result {
+  if (isError(x)) return x;
+  return isDec(x) ? f(x) : expected(scope, 'number', x);
+}
+
+/** withBoolean: the boolean, or an INVALID_TYPE failure. */
+function asBoolean(scope: Scope, x: Result): boolean | FeelError {
+  if (isError(x)) return x;
+  return typeof x === 'boolean' ? x : expected(scope, 'boolean', x);
+}
+
+/** checkEquality */
+function checkEquality(scope: Scope, x: Result, y: Result): Result {
+  return withValues(x, y, (a, b) => {
+    const equal = feelEquals(a, b);
+    if (equal instanceof FeelError) {
+      scope.state.fail('NOT_COMPARABLE', `Can't compare '${show(a)}' with '${show(b)}'`);
+      return null;
+    }
+    return equal;
+  });
+}
+
+/** dualOp: an order comparison, null for values that cannot be compared. */
+function dualOp(scope: Scope, x: Result, y: Result, test: (order: number) => boolean): Result {
+  return withValues(x, y, (a, b) => {
+    if (!isComparable(a) || !isComparable(b) || !sameType(a, b)) {
+      scope.state.fail('NOT_COMPARABLE', `Can't compare '${show(a)}' with '${show(b)}'`);
+      return null;
+    }
+    return test(compareValues(a, b));
+  });
+}
+
+/** atLeastOneValue / allValues: FEEL's three-valued `or` and `and`, evaluated lazily. */
+function junction(scope: Scope, items: (() => Result)[], decisive: boolean): Result {
+  let acc: Result = !decisive;
+  for (const item of items) {
+    if (acc === decisive) return decisive;
+    if (acc === null) {
+      acc = item() === decisive ? decisive : null;
+    } else {
+      const value = asBoolean(scope, item());
+      acc = isError(value) ? null : value;
+    }
+  }
+  return acc;
+}
+
+/** path: a context entry, a property of a value, or the path of every list item. */
+function path(scope: Scope, value: Val, key: string): Val {
+  if (isContext(value)) {
+    const entry = value.get(key);
+    if (entry !== undefined) return entry;
+    const keys = [...value.entries.keys()];
+    const detail =
+      keys.length === 0
+        ? 'The context is empty'
+        : `Available keys: ${keys.map((k) => `'${k}'`).join(', ')}`;
+    scope.state.fail(
+      'NO_CONTEXT_ENTRY_FOUND',
+      `No context entry found with key '${key}'. ${detail}`
+    );
+    return null;
+  }
+  if (isList(value)) return value.map((item) => path(scope, item, key));
+  if (value === null) {
+    scope.state.fail(
+      'NO_CONTEXT_ENTRY_FOUND',
+      `No context entry found with key '${key}'. The context is null`
+    );
+    return null;
+  }
+  const properties = propertiesOf(value);
+  if (properties.has(key)) return properties.get(key) as Val;
+  const names = [...properties.keys()].map((k) => `'${k}'`).join(', ');
+  scope.state.fail(
+    'NO_PROPERTY_FOUND',
+    `No property found with name '${key}' of value '${show(value)}'. Available properties: ${names}`
+  );
+  return null;
+}
+
+function propertiesOf(value: Val): Map<string, Val> {
+  if (isDate(value)) {
+    return new Map([
+      ['year', new Dec(value.year)],
+      ['month', new Dec(value.month)],
+      ['day', new Dec(value.day)],
+      ['weekday', new Dec(value.weekday)],
+    ]);
+  }
+  return new Map();
+}
+
+/** filterList by index: 1-based, negative from the end, null outside the list. */
+function itemAt(list: Val[], index: Dec): Val {
+  const i = index.gt(0) ? index.minus(1) : index.plus(list.length);
+  if (i.lt(0) || i.gte(list.length)) return null;
+  return list[i.trunc().toNumber()] as Val;
+}
+
+/** filterList by a filter evaluated per item; the first item decides whether it is an index. */
+function filterItems(list: Val[], filter: (item: Val) => Result): Result {
+  const [head, ...tail] = list;
+  if (head === undefined) return [];
+  const first = filter(head);
+  if (isError(first)) return first;
+  if (isDec(first)) return itemAt(list, first);
+  const kept = tail.filter((item) => filter(item) === true);
+  return first === true ? [head, ...kept] : kept;
+}
+
+/** filterContext: `item`, and the entries of an item that is a context. */
+function filterScope(scope: Scope, item: Val): Scope {
+  const withItem = scope.withVariable('item', item);
+  return isContext(item) ? contextScope(withItem, item) : withItem;
+}
+
+/** A scope with a context's entries as variables and its functions as functions. */
+function contextScope(scope: Scope, context: FeelContext): Scope {
+  let inner = scope.withVariables(context.entries);
+  for (const [name, fns] of context.functions) {
+    for (const fn of fns) inner = inner.withFunction(name, fn);
+  }
+  return inner;
+}
+
+/** EvalContext.function: the first function whose parameters fit the invocation. */
+function findFunction(
+  candidates: readonly FeelFunction[],
+  args: { count: number } | { names: string[] }
+): FeelFunction | undefined {
+  if ('count' in args) {
+    return candidates.find(
+      (f) => f.params.length === args.count || (f.params.length < args.count && f.hasVarArgs)
+    );
+  }
+  return candidates.find((f) => args.names.every((n) => f.params.includes(n)));
+}
+
+type Arguments =
+  { kind: 'positional'; values: Evaluator[] } | { kind: 'named'; values: Map<string, Evaluator> };
+
+/** invokeFunction: evaluates the arguments as the function's parameters ask, then invokes it. */
+function invokeFunction(scope: Scope, fn: FeelFunction, args: Arguments): Result {
+  let values: Result[];
+  if (args.kind === 'positional') {
+    if (fn.hasVarArgs && fn.params.length > 0) {
+      const fixed = fn.params.length - 1;
+      const first = args.values.slice(0, fixed).map((a) => a(scope));
+      const rest = args.values.slice(fixed).map((a) => a(scope));
+      const [only] = rest;
+      const varArgs: Result =
+        rest.length === 1 && fixed === 0 && isList(only as Result)
+          ? (only as Val[])
+          : (rest as Val[]);
+      values = [...first, varArgs];
+    } else {
+      values = args.values.map((a) => a(scope));
+    }
+  } else {
+    values = fn.params.map((p) => args.values.get(p)?.(scope) ?? null);
+  }
+  const error = values.find(isError);
+  if (error) return error;
+  return fn.invoke(values as Val[]);
+}
+
+/** FunctionInvocation's handling of the result: a failure becomes null. */
+function invocationResult(scope: Scope, name: string, result: Result): Val {
+  if (isError(result)) {
+    scope.state.fail(
+      'FUNCTION_INVOCATION_FAILURE',
+      `Failed to invoke function '${name}': ${result.message}`
+    );
+    return null;
+  }
+  return result;
+}
+
+function argumentShape(args: Arguments): { count: number } | { names: string[] } {
+  return args.kind === 'positional'
+    ? { count: args.values.length }
+    : { names: [...args.values.keys()] };
+}
+
+function noFunction(scope: Scope, name: string, args: Arguments): null {
+  const message =
+    args.kind === 'positional'
+      ? `No function found with name '${name}' and ${args.values.length} parameters`
+      : `No function found with name '${name}' and parameters: ${[...args.values.keys()].join(',')}`;
+  scope.state.fail('NO_FUNCTION_FOUND', message);
+  return null;
+}
+
+/** translateEscapes, exactly as feel-scala's parser: `\u` escapes are left as they are. */
+export function translateEscapes(input: string): string {
+  return input
+    .replace(/(?<!\\)\\n/g, '\n')
+    .replace(/(?<!\\)\\r/g, '\r')
+    .replace(/(?<!\\)\\t/g, '\t')
+    .replace(/(?<!\\)\\b/g, '\b')
+    .replace(/(?<!\\)\\f/g, '\f')
+    .replace(/(?<!\\)\\'/g, "'")
+    .replace(/(?<!\\)\\"/g, '"')
+    .replace(/\\\\/g, '\\');
+}
+
+// ======== the compiler ========
+
+const PUNCTUATION = new Set(['(', ')', '[', ']', '{', '}', '.', '..', ',', ':']);
+// Keyword tokens; `null` is a literal, not a keyword.
+const KEYWORDS = new Set([
+  'if',
+  'then',
+  'else',
+  'for',
+  'in',
+  'return',
+  'some',
+  'every',
+  'satisfies',
+  'function',
+  'and',
+  'or',
+  'between',
+  'instance',
+  'of',
+  'external',
+  'not',
+]);
+
+export class Compiler {
+  private readonly source: string;
+
+  constructor(source: string) {
+    this.source = source;
+  }
+
+  private text(node: SyntaxNode): string {
+    return this.source.slice(node.from, node.to);
+  }
+
+  /** A name as FEEL reads it: its parts separated by single spaces (`round half up`). */
+  private name(node: SyntaxNode): string {
+    return this.text(node).trim().replace(/\s+/g, ' ');
+  }
+
+  /** The children that carry meaning: no punctuation, no keywords. */
+  private parts(node: SyntaxNode): SyntaxNode[] {
+    const result: SyntaxNode[] = [];
+    for (let child = node.firstChild; child; child = child.nextSibling) {
+      if (PUNCTUATION.has(child.name) || KEYWORDS.has(child.name)) continue;
+      result.push(child);
+    }
+    return result;
+  }
+
+  private child(node: SyntaxNode, name: string): SyntaxNode {
+    const found = node.getChild(name);
+    if (!found) throw this.unsupported(node, `a ${node.name} without ${name}`);
+    return found;
+  }
+
+  private unsupported(node: SyntaxNode, what?: string): UnsupportedError {
+    return new UnsupportedError(
+      `Unsupported FEEL at ${node.from}: ${what ?? node.name} ('${this.text(node).slice(0, 60)}')`
+    );
+  }
+
+  compile(node: SyntaxNode): Evaluator {
+    switch (node.name) {
+      case 'Expression':
+      case 'ParenthesizedExpression':
+      case 'FunctionBody': {
+        const [inner] = this.parts(node);
+        if (!inner) throw this.unsupported(node);
+        return this.compile(inner);
+      }
+
+      // literals
+      case 'NumericLiteral': {
+        const value = new Dec(this.text(node));
+        return () => value;
+      }
+      case 'StringLiteral': {
+        const value = translateEscapes(this.text(node).slice(1, -1));
+        return () => value;
+      }
+      case 'BooleanLiteral': {
+        const value = this.text(node) === 'true';
+        return () => value;
+      }
+      case 'null':
+        return () => null;
+      case 'List':
+        return this.list(node);
+      case 'Context':
+        return this.context(node);
+
+      // names and paths
+      case 'VariableName':
+        return this.variable(node);
+      case 'PathExpression':
+        return this.pathExpression(node);
+      case 'FilterExpression':
+        return this.filter(node);
+
+      // operators
+      case 'ArithmeticExpression':
+        return this.arithmetic(node);
+      case 'Comparison':
+        return this.comparison(node);
+      case 'Conjunction':
+      case 'Disjunction': {
+        const [left, right] = this.parts(node).map((n) => this.compile(n)) as [
+          Evaluator,
+          Evaluator,
+        ];
+        const decisive = node.name === 'Disjunction';
+        return (scope) => junction(scope, [() => left(scope), () => right(scope)], decisive);
+      }
+
+      // control structures
+      case 'IfExpression':
+        return this.ifExpression(node);
+      case 'ForExpression':
+        return this.forExpression(node);
+      case 'QuantifiedExpression':
+        return this.quantified(node);
+
+      // functions
+      case 'FunctionInvocation':
+        return this.invocation(node);
+      case 'DateTimeLiteral':
+        return this.dateTimeLiteral(node);
+      case 'FunctionDefinition':
+        return this.functionDefinition(node);
+
+      default:
+        throw this.unsupported(node);
+    }
+  }
+
+  // ConstList: an error item makes the whole list an error.
+  private list(node: SyntaxNode): Evaluator {
+    const items = this.parts(node).map((n) => this.compile(n));
+    return (scope) => {
+      const values: Val[] = [];
+      for (const item of items) {
+        const value = item(scope);
+        if (isError(value)) return value;
+        values.push(value);
+      }
+      return values;
+    };
+  }
+
+  // ConstContext: each entry sees the entries before it. A function entry is added as a
+  // function, so it is no entry of the result.
+  private context(node: SyntaxNode): Evaluator {
+    const entries = node.getChildren('ContextEntry').map((entry) => {
+      const key = this.child(entry, 'Key');
+      const keyNode = key.firstChild;
+      if (!keyNode) throw this.unsupported(key);
+      const name =
+        keyNode.name === 'StringLiteral'
+          ? translateEscapes(this.text(keyNode).slice(1, -1))
+          : this.name(keyNode);
+      const [, valueNode] = this.parts(entry);
+      if (!valueNode) throw this.unsupported(entry, 'a context entry without a value');
+      return { name, value: this.compile(valueNode) };
+    });
+    return (outer) => {
+      let scope = outer;
+      const values = new Map<string, Val>();
+      const functions = new Map<string, FeelFunction[]>();
+      for (const { name, value } of entries) {
+        const result = value(scope);
+        if (isError(result)) return result;
+        if (isFunction(result)) {
+          functions.set(name, [...(functions.get(name) ?? []), result]);
+          scope = scope.withFunction(name, result);
+        } else {
+          values.set(name, result);
+          scope = scope.withVariable(name, result);
+        }
+      }
+      return new FeelContext(values, functions);
+    };
+  }
+
+  // Ref: a variable that does not exist is null, with a failure.
+  private variable(node: SyntaxNode): Evaluator {
+    const name = this.name(node);
+    return (scope) => {
+      const value = scope.variable(name);
+      if (value !== undefined) return value;
+      scope.state.fail('NO_VARIABLE_FOUND', `No variable found with name '${name}'`);
+      return null;
+    };
+  }
+
+  // PathExpression
+  private pathExpression(node: SyntaxNode): Evaluator {
+    const [target, key] = this.parts(node) as [SyntaxNode, SyntaxNode];
+    const of = this.compile(target);
+    const name = this.name(key);
+    return (scope) => {
+      const value = of(scope);
+      return isError(value) ? value : path(scope, value, name);
+    };
+  }
+
+  // Filter
+  private filter(node: SyntaxNode): Evaluator {
+    const [listNode, filterNode] = this.parts(node) as [SyntaxNode, SyntaxNode];
+    const list = this.compile(listNode);
+    const filter = this.compile(filterNode);
+    const kind = this.filterKind(filterNode);
+    return (scope) => {
+      const value = list(scope);
+      if (isError(value)) return null;
+      if (!isList(value)) return orNull(expected(scope, 'list', value));
+      const perItem = (item: Val) => filter(filterScope(scope, item));
+      if (kind.index) return itemAt(value, kind.index);
+      if (kind.perItem) return orNull(filterItems(value, perItem));
+      const standalone = filter(scope);
+      if (isDec(standalone)) return itemAt(value, standalone);
+      return orNull(filterItems(value, perItem));
+    };
+  }
+
+  /**
+   * How feel-scala reads a filter from its syntax: a number literal is an index; a comparison
+   * or function invocation is tested per item; anything else is evaluated once first, and used as
+   * an index when that gives a number. Parentheses do not count: feel-scala's tree has none.
+   */
+  private filterKind(node: SyntaxNode): { index?: Dec; perItem?: boolean } {
+    let inner = node;
+    while (inner.name === 'ParenthesizedExpression' && this.parts(inner).length === 1) {
+      inner = this.parts(inner)[0] as SyntaxNode;
+    }
+    if (inner.name === 'NumericLiteral') return { index: new Dec(this.text(inner)) };
+    const parts = this.parts(inner);
+    if (
+      inner.name === 'ArithmeticExpression' &&
+      parts.length === 2 &&
+      parts[1]?.name === 'NumericLiteral'
+    ) {
+      return { index: new Dec(this.text(parts[1])).neg() };
+    }
+    if (inner.name === 'Comparison') {
+      // `!=` is `not(=)` in feel-scala's tree, which is no comparison.
+      const op = inner.getChild('CompareOp');
+      return { perItem: op !== null && this.text(op) !== '!=' };
+    }
+    if (inner.name === 'FunctionInvocation' || inner.name === 'DateTimeLiteral') {
+      return { perItem: true };
+    }
+    return {};
+  }
+
+  // Addition, Subtraction, Multiplication, Division, Exponentiation, ArithmeticNegation
+  private arithmetic(node: SyntaxNode): Evaluator {
+    const parts = this.parts(node);
+    if (parts.length === 2 && parts[0]?.name === 'ArithOp' && this.text(parts[0]) === '-') {
+      const operand = this.compile(parts[1] as SyntaxNode);
+      return (scope) => orNull(withNumber(scope, operand(scope), (x) => x.neg()));
+    }
+    if (parts.length !== 3) throw this.unsupported(node);
+    const [leftNode, opNode, rightNode] = parts as [SyntaxNode, SyntaxNode, SyntaxNode];
+    const left = this.compile(leftNode);
+    const right = this.compile(rightNode);
+    const op = this.text(opNode);
+    const apply = ARITHMETIC[op];
+    if (!apply) throw this.unsupported(opNode, `the operator ${op}`);
+    return (scope) => orNull(withValues(left(scope), right(scope), (x, y) => apply(scope, x, y)));
+  }
+
+  // Equal, LessThan, …; `!=` is Not(Equal)
+  private comparison(node: SyntaxNode): Evaluator {
+    const op = node.getChild('CompareOp');
+    const [leftNode, , rightNode] = this.parts(node);
+    if (!op || !leftNode || !rightNode) throw this.unsupported(node);
+    const left = this.compile(leftNode);
+    const right = this.compile(rightNode);
+    const operator = this.text(op);
+    switch (operator) {
+      case '=':
+        return (scope) => checkEquality(scope, left(scope), right(scope));
+      case '!=':
+        return (scope) => {
+          const equal = asBoolean(scope, checkEquality(scope, left(scope), right(scope)));
+          return isError(equal) ? null : !equal;
+        };
+      case '<':
+        return (scope) => dualOp(scope, left(scope), right(scope), (o) => o < 0);
+      case '<=':
+        return (scope) => dualOp(scope, left(scope), right(scope), (o) => o <= 0);
+      case '>':
+        return (scope) => dualOp(scope, left(scope), right(scope), (o) => o > 0);
+      case '>=':
+        return (scope) => dualOp(scope, left(scope), right(scope), (o) => o >= 0);
+      default:
+        throw this.unsupported(op, `the comparison ${operator}`);
+    }
+  }
+
+  // If: a condition that is not a boolean takes the else branch.
+  private ifExpression(node: SyntaxNode): Evaluator {
+    const [condition, then, otherwise] = this.parts(node).map((n) => this.compile(n)) as [
+      Evaluator,
+      Evaluator,
+      Evaluator,
+    ];
+    return (scope) => {
+      const met = asBoolean(scope, condition(scope));
+      return met === true ? then(scope) : otherwise(scope);
+    };
+  }
+
+  /** The iterators of `for`, `some` and `every`: each a name and the list it runs over. */
+  private iterators(node: SyntaxNode): { name: string; values: Evaluator }[] {
+    const inExpressions = this.child(node, 'InExpressions');
+    return inExpressions.getChildren('InExpression').map((inExpression) => {
+      const [nameNode, contextNode] = this.parts(inExpression) as [SyntaxNode, SyntaxNode];
+      if (contextNode?.name !== 'IterationContext') throw this.unsupported(inExpression);
+      return { name: this.name(nameNode), values: this.iterationContext(contextNode) };
+    });
+  }
+
+  // IterationContext: a list, or a range of numbers `a..b`, counting down when b < a.
+  private iterationContext(node: SyntaxNode): Evaluator {
+    const parts = this.parts(node).map((n) => this.compile(n));
+    if (parts.length === 1) return parts[0] as Evaluator;
+    const [start, end] = parts as [Evaluator, Evaluator];
+    return (scope) =>
+      withNumber(scope, start(scope), (x) =>
+        withNumber(scope, end(scope), (y) => {
+          const step = x.lt(y) ? 1 : -1;
+          const values: Dec[] = [];
+          for (let v = x; step > 0 ? v.lte(y) : v.gte(y); v = v.plus(step)) values.push(v);
+          return values;
+        })
+      );
+  }
+
+  /** withCartesianProduct: every combination of the iterators' values, the first varying slowest. */
+  private combinations(
+    scope: Scope,
+    iterators: { name: string; values: Evaluator }[]
+  ): Map<string, Val>[] | FeelError {
+    const lists: [string, Val[]][] = [];
+    for (const { name, values } of iterators) {
+      const list = values(scope);
+      if (isError(list)) return list;
+      if (!isList(list)) return expected(scope, 'list', list);
+      lists.push([name, list]);
+    }
+    let result: Map<string, Val>[] = [new Map()];
+    for (const [name, list] of lists.reverse()) {
+      result = list.flatMap((value) => result.map((rest) => new Map([...rest, [name, value]])));
+    }
+    return lists.length === 0 ? [] : result;
+  }
+
+  // For: each iteration sees `partial`, the results so far.
+  private forExpression(node: SyntaxNode): Evaluator {
+    const iterators = this.iterators(node);
+    const [, body] = this.parts(node) as [SyntaxNode, SyntaxNode];
+    const ret = this.compile(body);
+    return (scope) => {
+      const combinations = this.combinations(scope, iterators);
+      if (isError(combinations)) return null;
+      const partial: Val[] = [];
+      for (const vars of combinations) {
+        const value = ret(scope.withVariables(vars).withVariable('partial', [...partial]));
+        // feel-scala keeps a failed iteration's error in the list; it leaves the engine as null.
+        partial.push(orNull(value));
+      }
+      return partial;
+    };
+  }
+
+  // SomeItem, EveryItem
+  private quantified(node: SyntaxNode): Evaluator {
+    const decisive = node.firstChild?.name === 'some';
+    const iterators = this.iterators(node);
+    const [, conditionNode] = this.parts(node) as [SyntaxNode, SyntaxNode];
+    const condition = this.compile(conditionNode);
+    return (scope) => {
+      const combinations = this.combinations(scope, iterators);
+      if (isError(combinations)) return null;
+      return orNull(
+        junction(
+          scope,
+          combinations.map((vars) => () => condition(scope.withVariables(vars))),
+          decisive
+        )
+      );
+    };
+  }
+
+  private arguments(node: SyntaxNode): Arguments {
+    const positional = node.getChild('PositionalParameters');
+    if (positional) {
+      return { kind: 'positional', values: this.parts(positional).map((n) => this.compile(n)) };
+    }
+    const named = node.getChild('NamedParameters');
+    if (named) {
+      const values = new Map<string, Evaluator>();
+      for (const parameter of named.getChildren('NamedParameter')) {
+        const [nameNode, valueNode] = this.parts(parameter) as [SyntaxNode, SyntaxNode];
+        values.set(this.name(nameNode), this.compile(valueNode));
+      }
+      return { kind: 'named', values };
+    }
+    return { kind: 'positional', values: [] };
+  }
+
+  // FunctionInvocation, QualifiedFunctionInvocation
+  private invocation(node: SyntaxNode): Evaluator {
+    const callee = node.firstChild;
+    if (!callee) throw this.unsupported(node);
+    const args = this.arguments(node);
+    const shape = argumentShape(args);
+    if (callee.name === 'VariableName') {
+      const name = this.name(callee);
+      return (scope) => {
+        const fn =
+          findFunction(scope.functionsNamed(name), shape) ??
+          findFunction(scope.builtinsNamed(name), shape);
+        if (!fn) return noFunction(scope, name, args);
+        return invocationResult(scope, name, invokeFunction(scope, fn, args));
+      };
+    }
+    if (callee.name === 'PathExpression') {
+      // `a.b(x)`: the function b of the context a, as a context literal defines it. Unlike a
+      // plain invocation, feel-scala passes a failure on here instead of making it null.
+      const [targetNode, keyNode] = this.parts(callee) as [SyntaxNode, SyntaxNode];
+      const target = this.compile(targetNode);
+      const name = this.name(keyNode);
+      return (scope) => {
+        const value = target(scope);
+        if (isError(value)) return value;
+        if (!isContext(value)) return expected(scope, 'context', value);
+        const fn = findFunction(value.functions.get(name) ?? [], shape);
+        if (!fn) return fail(scope, 'NO_FUNCTION_FOUND', `No function found with name '${name}'`);
+        return invokeFunction(scope, fn, args);
+      };
+    }
+    throw this.unsupported(callee, 'invoking this kind of expression');
+  }
+
+  // `date(…)`, `time(…)`, …: feel-scala's parser reads these as invocations of the built-ins.
+  private dateTimeLiteral(node: SyntaxNode): Evaluator {
+    const constructor = this.child(node, 'DateTimeConstructor');
+    const name = this.name(constructor);
+    const args = this.arguments(node);
+    const shape = argumentShape(args);
+    return (scope) => {
+      const fn = findFunction(scope.builtinsNamed(name), shape);
+      if (!fn) return noFunction(scope, name, args);
+      return invocationResult(scope, name, invokeFunction(scope, fn, args));
+    };
+  }
+
+  // FunctionDefinition: a closure over the scope it is defined in.
+  private functionDefinition(node: SyntaxNode): Evaluator {
+    const formal = node.getChild('FormalParameters');
+    const params = (formal?.getChildren('FormalParameter') ?? []).map((p) =>
+      this.name(this.child(this.child(p, 'ParameterName'), 'Name'))
+    );
+    const bodyNode = this.child(node, 'FunctionBody');
+    if (bodyNode.getChild('external')) throw this.unsupported(bodyNode, 'an external function');
+    const body = this.compile(bodyNode);
+    return (scope) =>
+      new FeelFunction(params, (args) =>
+        body(scope.withVariables(new Map(params.map((p, i) => [p, args[i] ?? null]))))
+      );
+  }
+}
+
+type Arithmetic = (scope: Scope, x: Val, y: Val) => Result;
+
+function invalid(scope: Scope, message: string): FeelError {
+  return fail(scope, 'INVALID_TYPE', message);
+}
+
+const ARITHMETIC: Record<string, Arithmetic> = {
+  '+': (scope, x, y) => {
+    if (isDec(x) && isDec(y)) return x.plus(y);
+    if (typeof x === 'string' && typeof y === 'string') return x + y;
+    return invalid(scope, `Can't add '${show(y)}' to '${show(x)}'`);
+  },
+  '-': (scope, x, y) =>
+    isDec(x) && isDec(y)
+      ? x.minus(y)
+      : invalid(scope, `Can't subtract '${show(y)}' from '${show(x)}'`),
+  '*': (scope, x, y) =>
+    isDec(x) && isDec(y)
+      ? x.times(y)
+      : invalid(scope, `Can't multiply '${show(x)}' by '${show(y)}'`),
+  '/': (scope, x, y) =>
+    isDec(x) && isDec(y) && !y.isZero()
+      ? x.div(y)
+      : invalid(scope, `Can't divide '${show(x)}' by '${show(y)}'`),
+  '**': (scope, x, y) => {
+    if (!isDec(x)) return expected(scope, 'number', x);
+    if (!isDec(y)) return expected(scope, 'number', y);
+    // A whole exponent in decimals; any other through doubles, as feel-scala's math.pow.
+    return y.isInteger() ? x.pow(y) : new Dec(String(Math.pow(x.toNumber(), y.toNumber())));
+  },
+};

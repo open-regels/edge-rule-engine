@@ -25,7 +25,13 @@ import {
   writeFixture,
 } from './fixture.ts';
 import { deploy, engineVersion, evaluate } from './operaton.ts';
-import { decisionIds, TEST_SUFFIX, testCopy, withoutSuffix } from './test-copy.ts';
+import {
+  decisionIds,
+  TEST_SUFFIX,
+  testCopy,
+  withoutDefinitionIds,
+  withoutSuffix,
+} from './test-copy.ts';
 
 type Mode = 'record' | 'check';
 
@@ -166,7 +172,7 @@ async function answersFor(
               message:
                 outcome.error.message === null
                   ? null
-                  : withoutSuffix(outcome.error.message, modelIds),
+                  : withoutSuffix(withoutDefinitionIds(outcome.error.message), modelIds),
             },
           }
         : outcome;
