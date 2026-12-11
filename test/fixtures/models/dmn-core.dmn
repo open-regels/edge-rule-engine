@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:camunda="http://camunda.org/schema/1.0/dmn" id="dmn_core" name="DMN core" namespace="https://open-regels.nl/edge-rule-engine/test/dmn-core">
+  <description>Written for the tests of edge-rule-engine: how Operaton passes results between decisions, converts them by typeRef and reads its REST input types.</description>
+  <decision id="third" name="third" camunda:historyTimeToLive="1">
+    <description>a decimal with more digits than a double</description>
+    <variable id="Variable_third" name="third" />
+    <literalExpression id="LiteralExpression_third">
+      <text>1 / 3</text>
+    </literalExpression>
+  </decision>
+  <decision id="thirdTimesThree" name="thirdTimesThree" camunda:historyTimeToLive="1">
+    <description>third reaches this decision as a double</description>
+    <variable id="Variable_thirdTimesThree" name="thirdTimesThree" />
+    <informationRequirement id="Requirement_thirdTimesThree_third">
+      <requiredDecision href="#third" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_thirdTimesThree">
+      <text>third * 3</text>
+    </literalExpression>
+  </decision>
+  <decision id="huge" name="huge" camunda:historyTimeToLive="1">
+    <description>a whole number beyond a long leaves FEEL as a double</description>
+    <variable id="Variable_huge" name="huge" />
+    <literalExpression id="LiteralExpression_huge">
+      <text>2 ** 70</text>
+    </literalExpression>
+  </decision>
+  <decision id="hugePlusOne" name="hugePlusOne" camunda:historyTimeToLive="1">
+    <description>the double of huge, plus one</description>
+    <variable id="Variable_hugePlusOne" name="hugePlusOne" />
+    <informationRequirement id="Requirement_hugePlusOne_huge">
+      <requiredDecision href="#huge" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_hugePlusOne">
+      <text>huge + 1</text>
+    </literalExpression>
+  </decision>
+  <decision id="longMax" name="longMax" camunda:historyTimeToLive="1">
+    <description>whole numbers stay exact</description>
+    <variable id="Variable_longMax" name="longMax" />
+    <literalExpression id="LiteralExpression_longMax">
+      <text>9223372036854775807 - 9223372036854775000</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringDouble" name="asStringDouble" camunda:historyTimeToLive="1">
+    <description>a double as Java prints it</description>
+    <variable id="Variable_asStringDouble" name="asStringDouble" typeRef="string" />
+    <literalExpression id="LiteralExpression_asStringDouble">
+      <text>1 / 4</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringLong" name="asStringLong" camunda:historyTimeToLive="1">
+    <description>a long as Java prints it</description>
+    <variable id="Variable_asStringLong" name="asStringLong" typeRef="string" />
+    <literalExpression id="LiteralExpression_asStringLong">
+      <text>10000000</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringLarge" name="asStringLarge" camunda:historyTimeToLive="1">
+    <description>a double of 10^7 or more, in E notation</description>
+    <variable id="Variable_asStringLarge" name="asStringLarge" typeRef="string" />
+    <literalExpression id="LiteralExpression_asStringLarge">
+      <text>12345678.5</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringSmall" name="asStringSmall" camunda:historyTimeToLive="1">
+    <description>a double under 10^-3, in E notation</description>
+    <variable id="Variable_asStringSmall" name="asStringSmall" typeRef="string" />
+    <literalExpression id="LiteralExpression_asStringSmall">
+      <text>0.0001</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringList" name="asStringList" camunda:historyTimeToLive="1">
+    <description>a list as Java prints it</description>
+    <variable id="Variable_asStringList" name="asStringList" typeRef="string" />
+    <literalExpression id="LiteralExpression_asStringList">
+      <text>[1, &quot;a&quot;, null, true, 2.5]</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringDate" name="asStringDate" camunda:historyTimeToLive="1">
+    <description>a date as Java prints it</description>
+    <variable id="Variable_asStringDate" name="asStringDate" typeRef="string" />
+    <literalExpression id="LiteralExpression_asStringDate">
+      <text>date(&quot;2024-02-29&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringNull" name="asStringNull" camunda:historyTimeToLive="1">
+    <description>null stays null, typed or not</description>
+    <variable id="Variable_asStringNull" name="asStringNull" typeRef="string" />
+    <literalExpression id="LiteralExpression_asStringNull">
+      <text>null</text>
+    </literalExpression>
+  </decision>
+  <decision id="asStringCapital" name="asStringCapital" camunda:historyTimeToLive="1">
+    <description>the typeRef is not case sensitive</description>
+    <variable id="Variable_asStringCapital" name="asStringCapital" typeRef="String" />
+    <literalExpression id="LiteralExpression_asStringCapital">
+      <text>&quot;x&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="asInteger" name="asInteger" camunda:historyTimeToLive="1">
+    <description>a whole number to an Integer</description>
+    <variable id="Variable_asInteger" name="asInteger" typeRef="integer" />
+    <literalExpression id="LiteralExpression_asInteger">
+      <text>3</text>
+    </literalExpression>
+  </decision>
+  <decision id="asIntegerFromString" name="asIntegerFromString" camunda:historyTimeToLive="1">
+    <description>a string of digits to an Integer</description>
+    <variable id="Variable_asIntegerFromString" name="asIntegerFromString" typeRef="integer" />
+    <literalExpression id="LiteralExpression_asIntegerFromString">
+      <text>&quot;42&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="asIntegerFraction" name="asIntegerFraction" camunda:historyTimeToLive="1">
+    <description>a fraction is no Integer: the evaluation fails</description>
+    <variable id="Variable_asIntegerFraction" name="asIntegerFraction" typeRef="integer" />
+    <literalExpression id="LiteralExpression_asIntegerFraction">
+      <text>2.5</text>
+    </literalExpression>
+  </decision>
+  <decision id="asIntegerTooLarge" name="asIntegerTooLarge" camunda:historyTimeToLive="1">
+    <description>beyond an Integer: fails</description>
+    <variable id="Variable_asIntegerTooLarge" name="asIntegerTooLarge" typeRef="integer" />
+    <literalExpression id="LiteralExpression_asIntegerTooLarge">
+      <text>2147483648</text>
+    </literalExpression>
+  </decision>
+  <decision id="asIntegerText" name="asIntegerText" camunda:historyTimeToLive="1">
+    <description>not a number: fails</description>
+    <variable id="Variable_asIntegerText" name="asIntegerText" typeRef="integer" />
+    <literalExpression id="LiteralExpression_asIntegerText">
+      <text>&quot;x&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="asIntegerBoolean" name="asIntegerBoolean" camunda:historyTimeToLive="1">
+    <description>a boolean is no number: fails</description>
+    <variable id="Variable_asIntegerBoolean" name="asIntegerBoolean" typeRef="integer" />
+    <literalExpression id="LiteralExpression_asIntegerBoolean">
+      <text>true</text>
+    </literalExpression>
+  </decision>
+  <decision id="asLong" name="asLong" camunda:historyTimeToLive="1">
+    <description>a whole number to a Long</description>
+    <variable id="Variable_asLong" name="asLong" typeRef="long" />
+    <literalExpression id="LiteralExpression_asLong">
+      <text>5</text>
+    </literalExpression>
+  </decision>
+  <decision id="asLongFromString" name="asLongFromString" camunda:historyTimeToLive="1">
+    <description>a string of digits to a Long</description>
+    <variable id="Variable_asLongFromString" name="asLongFromString" typeRef="long" />
+    <literalExpression id="LiteralExpression_asLongFromString">
+      <text>&quot;-17&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="asDouble" name="asDouble" camunda:historyTimeToLive="1">
+    <description>a whole number to a Double</description>
+    <variable id="Variable_asDouble" name="asDouble" typeRef="double" />
+    <literalExpression id="LiteralExpression_asDouble">
+      <text>1</text>
+    </literalExpression>
+  </decision>
+  <decision id="asDoubleFromString" name="asDoubleFromString" camunda:historyTimeToLive="1">
+    <description>Double.parseDouble: trimmed, with a suffix</description>
+    <variable id="Variable_asDoubleFromString" name="asDoubleFromString" typeRef="double" />
+    <literalExpression id="LiteralExpression_asDoubleFromString">
+      <text>&quot; 2.5d &quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="asDoubleExponent" name="asDoubleExponent" camunda:historyTimeToLive="1">
+    <description>Double.parseDouble with an exponent</description>
+    <variable id="Variable_asDoubleExponent" name="asDoubleExponent" typeRef="double" />
+    <literalExpression id="LiteralExpression_asDoubleExponent">
+      <text>&quot;1e3&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="asBoolean" name="asBoolean" camunda:historyTimeToLive="1">
+    <description>a string to a Boolean, ignoring case</description>
+    <variable id="Variable_asBoolean" name="asBoolean" typeRef="boolean" />
+    <literalExpression id="LiteralExpression_asBoolean">
+      <text>&quot;TRUE&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="asBooleanNumber" name="asBooleanNumber" camunda:historyTimeToLive="1">
+    <description>a number is no Boolean: fails</description>
+    <variable id="Variable_asBooleanNumber" name="asBooleanNumber" typeRef="boolean" />
+    <literalExpression id="LiteralExpression_asBooleanNumber">
+      <text>1</text>
+    </literalExpression>
+  </decision>
+  <decision id="asUnknownType" name="asUnknownType" camunda:historyTimeToLive="1">
+    <description>a typeRef Operaton has no conversion for: untyped</description>
+    <variable id="Variable_asUnknownType" name="asUnknownType" typeRef="number" />
+    <literalExpression id="LiteralExpression_asUnknownType">
+      <text>1 / 4</text>
+    </literalExpression>
+  </decision>
+  <decision id="integerPlusOne" name="integerPlusOne" camunda:historyTimeToLive="1">
+    <description>a converted result enters FEEL as a number</description>
+    <variable id="Variable_integerPlusOne" name="integerPlusOne" />
+    <informationRequirement id="Requirement_integerPlusOne_asIntegerFromString">
+      <requiredDecision href="#asIntegerFromString" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_integerPlusOne">
+      <text>asIntegerFromString + 1</text>
+    </literalExpression>
+  </decision>
+  <decision id="x" name="x" camunda:historyTimeToLive="1">
+    <description>a decision named like an input</description>
+    <variable id="Variable_x" name="x" />
+    <literalExpression id="LiteralExpression_x">
+      <text>&quot;from the decision&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="shadowed" name="shadowed" camunda:historyTimeToLive="1">
+    <description>a required decision replaces the input of the same name</description>
+    <variable id="Variable_shadowed" name="shadowed" />
+    <informationRequirement id="Requirement_shadowed_x">
+      <requiredDecision href="#x" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_shadowed">
+      <text>x</text>
+    </literalExpression>
+  </decision>
+  <decision id="notShadowed" name="notShadowed" camunda:historyTimeToLive="1">
+    <description>without the requirement, the input</description>
+    <variable id="Variable_notShadowed" name="notShadowed" />
+    <literalExpression id="LiteralExpression_notShadowed">
+      <text>x</text>
+    </literalExpression>
+  </decision>
+  <decision id="withFunction" name="withFunction" camunda:historyTimeToLive="1">
+    <description>a context with a function</description>
+    <variable id="Variable_withFunction" name="withFunction" />
+    <literalExpression id="LiteralExpression_withFunction">
+      <text>{a: 1, f: function(y) y + 1, b: f(1)}</text>
+    </literalExpression>
+  </decision>
+  <decision id="functionLost" name="functionLost" camunda:historyTimeToLive="1">
+    <description>the function does not survive the trip through Java</description>
+    <variable id="Variable_functionLost" name="functionLost" />
+    <informationRequirement id="Requirement_functionLost_withFunction">
+      <requiredDecision href="#withFunction" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_functionLost">
+      <text>withFunction.f(1)</text>
+    </literalExpression>
+  </decision>
+  <decision id="entriesKept" name="entriesKept" camunda:historyTimeToLive="1">
+    <description>the entries do</description>
+    <variable id="Variable_entriesKept" name="entriesKept" />
+    <informationRequirement id="Requirement_entriesKept_withFunction">
+      <requiredDecision href="#withFunction" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_entriesKept">
+      <text>withFunction.b</text>
+    </literalExpression>
+  </decision>
+  <decision id="base" name="base" camunda:historyTimeToLive="1">
+    <description>required twice, evaluated once</description>
+    <variable id="Variable_base" name="base" />
+    <literalExpression id="LiteralExpression_base">
+      <text>10</text>
+    </literalExpression>
+  </decision>
+  <decision id="left" name="left" camunda:historyTimeToLive="1">
+    <description>one side of a diamond</description>
+    <variable id="Variable_left" name="left" />
+    <informationRequirement id="Requirement_left_base">
+      <requiredDecision href="#base" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_left">
+      <text>base + 1</text>
+    </literalExpression>
+  </decision>
+  <decision id="right" name="right" camunda:historyTimeToLive="1">
+    <description>the other side</description>
+    <variable id="Variable_right" name="right" />
+    <informationRequirement id="Requirement_right_base">
+      <requiredDecision href="#base" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_right">
+      <text>base * 2</text>
+    </literalExpression>
+  </decision>
+  <decision id="top" name="top" camunda:historyTimeToLive="1">
+    <description>the top of the diamond</description>
+    <variable id="Variable_top" name="top" />
+    <informationRequirement id="Requirement_top_left">
+      <requiredDecision href="#left" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_top_right">
+      <requiredDecision href="#right" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_top">
+      <text>left + right</text>
+    </literalExpression>
+  </decision>
+  <decision id="failing" name="failing" camunda:historyTimeToLive="1">
+    <description>an expression that fails</description>
+    <variable id="Variable_failing" name="failing" />
+    <literalExpression id="LiteralExpression_failing">
+      <text>{}.f(1)</text>
+    </literalExpression>
+  </decision>
+  <decision id="requiresFailing" name="requiresFailing" camunda:historyTimeToLive="1">
+    <description>a failing requirement fails the decision</description>
+    <variable id="Variable_requiresFailing" name="requiresFailing" />
+    <informationRequirement id="Requirement_requiresFailing_failing">
+      <requiredDecision href="#failing" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_requiresFailing">
+      <text>1</text>
+    </literalExpression>
+  </decision>
+  <decision id="nothing" name="nothing" camunda:historyTimeToLive="1">
+    <description>a null result</description>
+    <variable id="Variable_nothing" name="nothing" />
+    <literalExpression id="LiteralExpression_nothing">
+      <text>null</text>
+    </literalExpression>
+  </decision>
+  <decision id="requiresNothing" name="requiresNothing" camunda:historyTimeToLive="1">
+    <description>a null result is a variable with null</description>
+    <variable id="Variable_requiresNothing" name="requiresNothing" />
+    <informationRequirement id="Requirement_requiresNothing_nothing">
+      <requiredDecision href="#nothing" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_requiresNothing">
+      <text>if nothing = null then &quot;null&quot; else &quot;a value&quot;</text>
+    </literalExpression>
+  </decision>
+  <decision id="inputs" name="inputs" camunda:historyTimeToLive="1">
+    <description>every input type, as FEEL sees it</description>
+    <variable id="Variable_inputs" name="inputs" />
+    <literalExpression id="LiteralExpression_inputs">
+      <text>[s, i, l, d, b, n, j.n * 3, j.items, j.whole]</text>
+    </literalExpression>
+  </decision>
+  <decision id="missingInput" name="missingInput" camunda:historyTimeToLive="1">
+    <description>a variable nobody gave</description>
+    <variable id="Variable_missingInput" name="missingInput" />
+    <literalExpression id="LiteralExpression_missingInput">
+      <text>notGiven</text>
+    </literalExpression>
+  </decision>
+</definitions>

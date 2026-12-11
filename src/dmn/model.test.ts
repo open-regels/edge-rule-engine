@@ -1,0 +1,226 @@
+// What a DMN model is allowed to be, and the API around a decision's evaluation. What decisions
+// give is tested against Operaton's recorded answers (test/fixtures-replay.test.ts).
+import { describe, expect, it } from 'vitest';
+
+import { UnsupportedError } from '../feel/compile.ts';
+import { FeelSyntaxError } from '../feel/index.ts';
+import {
+  DecisionEvaluationError,
+  DecisionNotFoundError,
+  DmnModelError,
+  parseDmn,
+} from './model.ts';
+
+const DMN13 = 'https://www.omg.org/spec/DMN/20191111/MODEL/';
+
+interface Spec {
+  id: string;
+  text?: string;
+  requires?: string[];
+  typeRef?: string;
+  language?: string;
+  body?: string;
+}
+
+function model(decisions: Spec[], { ns = DMN13, attributes = '' } = {}): string {
+  const xml = decisions.map(({ id, text = '1', requires = [], typeRef, language, body }) => {
+    const variable = `<variable name="${id}"${typeRef ? ` typeRef="${typeRef}"` : ''}/>`;
+    const requirements = requires
+      .map(
+        (r) => `<informationRequirement><requiredDecision href="#${r}"/></informationRequirement>`
+      )
+      .join('');
+    const logic =
+      body ??
+      `<literalExpression${language ? ` expressionLanguage="${language}"` : ''}><text>${text}</text></literalExpression>`;
+    return `<decision id="${id}">${variable}${requirements}${logic}</decision>`;
+  });
+  return `<definitions xmlns="${ns}" id="m" name="M"${attributes}>${xml.join('')}</definitions>`;
+}
+
+describe('parseDmn', () => {
+  it('reads the decisions in the order of the model, with their requirements', () => {
+    const dmn = parseDmn(
+      model([{ id: 'top', requires: ['a', 'b'] }, { id: 'a' }, { id: 'b', requires: ['a'] }])
+    );
+    expect(dmn.key).toBe('m');
+    expect([...dmn.decisions.keys()]).toEqual(['top', 'a', 'b']);
+    expect(dmn.decisions.get('top')?.requiredDecisions.map((d) => d.key)).toEqual(['a', 'b']);
+  });
+
+  it.each([
+    'http://www.omg.org/spec/DMN/20151101/dmn.xsd',
+    'http://www.omg.org/spec/DMN/20180521/MODEL/',
+    'https://www.omg.org/spec/DMN/20230324/MODEL/',
+  ])('reads the namespace %s', (ns) => {
+    expect(parseDmn(model([{ id: 'a' }], { ns })).decisions.size).toBe(1);
+  });
+
+  it('refuses XML that is not DMN', () => {
+    expect(() => parseDmn('<definitions id="x"/>')).toThrow(DmnModelError);
+  });
+
+  it('refuses definitions without an id', () => {
+    expect(() => parseDmn(`<definitions xmlns="${DMN13}"/>`)).toThrow('no id');
+  });
+
+  it('refuses a loop of requirements', () => {
+    expect(() =>
+      parseDmn(
+        model([
+          { id: 'a', requires: ['b'] },
+          { id: 'b', requires: ['c'] },
+          { id: 'c', requires: ['a'] },
+        ])
+      )
+    ).toThrow('a loop');
+  });
+
+  it('refuses a requirement of a decision the model does not have', () => {
+    expect(() => parseDmn(model([{ id: 'a', requires: ['nowhere'] }]))).toThrow(DmnModelError);
+  });
+
+  it('skips a decision without decision logic, as Operaton does', () => {
+    const dmn = parseDmn(model([{ id: 'a' }, { id: 'empty', body: '' }]));
+    expect([...dmn.decisions.keys()]).toEqual(['a']);
+  });
+
+  it('refuses a literal expression decision without a variable', () => {
+    const xml = `<definitions xmlns="${DMN13}" id="m"><decision id="a"><literalExpression><text>1</text></literalExpression></decision></definitions>`;
+    expect(() => parseDmn(xml)).toThrow('no variable name');
+  });
+
+  it.each([
+    ['a decision table', '<decisionTable/>', 'decision table'],
+    ['a boxed context', '<context/>', 'context'],
+    ['an invocation', '<invocation/>', 'invocation'],
+  ])('refuses %s', (_, body, message) => {
+    expect(() => parseDmn(model([{ id: 'a', body }]))).toThrow(UnsupportedError);
+    expect(() => parseDmn(model([{ id: 'a', body }]))).toThrow(message);
+  });
+
+  it('refuses a business knowledge model requirement', () => {
+    const xml = model([
+      {
+        id: 'a',
+        body: '<knowledgeRequirement><requiredKnowledge href="#bkm"/></knowledgeRequirement><literalExpression><text>1</text></literalExpression>',
+      },
+    ]);
+    expect(() => parseDmn(xml)).toThrow('business knowledge model');
+  });
+
+  it('refuses an expression language other than FEEL', () => {
+    expect(() => parseDmn(model([{ id: 'a', language: 'javascript' }]))).toThrow("'javascript'");
+    expect(() =>
+      parseDmn(model([{ id: 'a' }], { attributes: ' expressionLanguage="juel"' }))
+    ).toThrow("'juel'");
+  });
+
+  it('takes FEEL under any of its names', () => {
+    for (const language of ['feel', 'FEEL', 'https://www.omg.org/spec/DMN/20191111/FEEL/']) {
+      expect(parseDmn(model([{ id: 'a', language }])).decisions.size).toBe(1);
+    }
+    const global = ' expressionLanguage="http://www.omg.org/spec/FEEL/20140401"';
+    expect(parseDmn(model([{ id: 'a' }], { attributes: global })).decisions.size).toBe(1);
+  });
+
+  it("refuses typeRef 'date' until it is supported", () => {
+    expect(() => parseDmn(model([{ id: 'a', typeRef: 'date' }]))).toThrow(UnsupportedError);
+  });
+
+  it('refuses a requirement from another model', () => {
+    const body =
+      '<informationRequirement><requiredDecision href="other.dmn#b"/></informationRequirement><literalExpression><text>1</text></literalExpression>';
+    expect(() => parseDmn(model([{ id: 'a', body }]))).toThrow('another model');
+  });
+});
+
+describe('evaluateDecision', () => {
+  it('takes plain JavaScript values and gives them back', () => {
+    const dmn = parseDmn(model([{ id: 'total', text: 'sum(items.price) * rate' }]));
+    const result = dmn.evaluateDecision('total', {
+      items: [{ price: 1.1 }, { price: 2.2 }],
+      rate: 2,
+    });
+    expect(result.singleEntry()).toBe(6.6);
+    expect(result.singleResult()).toEqual({ total: 6.6 });
+    expect(result.resultList).toEqual([{ total: 6.6 }]);
+  });
+
+  it('takes the variables as a Map too', () => {
+    const dmn = parseDmn(model([{ id: 'a', text: 'x + 1' }]));
+    expect(dmn.evaluateDecision('a', new Map([['x', 1]])).singleEntry()).toBe(2);
+  });
+
+  it('evaluates a decision required twice once', () => {
+    const dmn = parseDmn(
+      model([
+        { id: 'top', text: 'left + right', requires: ['left', 'right'] },
+        { id: 'left', text: 'base', requires: ['base'] },
+        { id: 'right', text: 'base', requires: ['base'] },
+        { id: 'base', text: 'if missing = null then 1 else 2' },
+      ])
+    );
+    const result = dmn.evaluateDecision('top');
+    expect(result.singleEntry()).toBe(2);
+    // Each evaluation of base records the missing variable: once.
+    expect(result.failures.map((f) => f.decision)).toEqual(['base']);
+  });
+
+  it('reports what feel-scala records without failing, per decision', () => {
+    const dmn = parseDmn(
+      model([
+        { id: 'a', text: 'b + nope', requires: ['b'] },
+        { id: 'b', text: 'x' },
+      ])
+    );
+    const result = dmn.evaluateDecision('a');
+    expect(result.singleEntry()).toBeNull();
+    expect(result.failures).toEqual([
+      { decision: 'b', failures: [expect.objectContaining({ type: 'NO_VARIABLE_FOUND' })] },
+      {
+        decision: 'a',
+        failures: expect.arrayContaining([expect.objectContaining({ type: 'NO_VARIABLE_FOUND' })]),
+      },
+    ]);
+  });
+
+  it('fails with the decision that failed', () => {
+    const dmn = parseDmn(
+      model([
+        { id: 'a', text: 'b', requires: ['b'] },
+        { id: 'b', text: '{}.f(1)' },
+      ])
+    );
+    expect(() => dmn.evaluateDecision('a')).toThrow(DecisionEvaluationError);
+    try {
+      dmn.evaluateDecision('a');
+    } catch (error) {
+      expect((error as DecisionEvaluationError).decision).toBe('b');
+    }
+  });
+
+  it('fails when a result does not fit its typeRef', () => {
+    const dmn = parseDmn(model([{ id: 'a', text: '2.5', typeRef: 'integer' }]));
+    expect(() => dmn.evaluateDecision('a')).toThrow(
+      "Invalid value '2.5' for clause with type 'integer'"
+    );
+  });
+
+  it('fails on an unknown decision', () => {
+    expect(() => parseDmn(model([{ id: 'a' }])).evaluateDecision('b')).toThrow(
+      DecisionNotFoundError
+    );
+  });
+
+  it('compiles an expression when it is first evaluated, as Operaton parses it', () => {
+    const dmn = parseDmn(
+      model([
+        { id: 'good', text: '1' },
+        { id: 'bad', text: '1 +' },
+      ])
+    );
+    expect(dmn.evaluateDecision('good').singleEntry()).toBe(1);
+    expect(() => dmn.evaluateDecision('bad')).toThrow(FeelSyntaxError);
+  });
+});

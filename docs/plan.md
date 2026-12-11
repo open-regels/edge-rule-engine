@@ -1,6 +1,6 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
-Status: phases 0, 1 and 2 done; phase 3 (DMN layer) next. Drafted 11 December 2026.
+Status: phases 0 to 3 done (milestone M1); phase 4 (the rest of FEEL) next. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -125,7 +125,11 @@ before it is merged.
 - **feel-scala departing from the spec** (null handling, suppressed failures, comparing
   different types): the recorded fixtures settle each case.
 - **Numbers at the boundary:** a JS number enters as the decimal of its shortest string form.
-  Java's `Double.toString` agrees except in rare edge cases, which the fixtures cover.
+  Java's `Double.toString` agrees from JDK 19 on, but the Operaton 2.1.5 image runs Java 17,
+  which prints more digits for a few rare doubles. Such a double passed between decisions (or
+  read from a Json input) then enters FEEL as a slightly different decimal. Reproducing Java 17's
+  algorithm is possible if a real model ever hits it; the differential tests of phase 7 would
+  show it.
 - **Version drift:** every fixture records the Operaton version; an upgrade means recording
   again and comparing.
 - **Name ambiguity** (`context` the variable against `context put` the function, names with

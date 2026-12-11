@@ -16,7 +16,10 @@ hand.
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | `pa_prognose_2026.dmn` | [`open-regels/pa`](https://github.com/open-regels/pa) `dmn/pa_prognose_2026.dmn` at commit [`e911146`](https://github.com/open-regels/pa/commit/e9111460510ffad84c4702480f88ba82f0fe7580) | EUPL-1.2 |
 
-And `feel-core.dmn`, generated from `snippets/feel-core.json` (below).
+And two models of our own: `feel-core.dmn`, generated from `snippets/feel-core.json` (below),
+and `dmn-core.dmn`, written for the DMN layer: how Operaton passes results between decisions,
+converts them by `typeRef` and reads each REST input type. Each decision's `description` says
+what it shows.
 
 A model is never edited here. When the source changes, copy the new version, record the cases
 again and review the diff.
@@ -70,6 +73,9 @@ and creates the case `cases/feel-core/all.json` that evaluates them all without 
 like any case: `npm run fixtures:record -- feel-core/`. Add expressions only at the end, so the
 recorded ids stay with their expressions. `test/feel-snippets.test.ts` compares every expression
 with Operaton's answer.
+
+`test/fixtures-replay.test.ts` evaluates every recorded case through the engine's REST adapter
+and compares the whole response: `type`, `value` and `valueInfo`, or the error status.
 
 An expression this engine does not support yet (docs/plan.md, phase 4) does not belong in a
 snippet file until it does: the test would fail on it.
