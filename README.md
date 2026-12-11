@@ -10,8 +10,9 @@ PRIORITY and OUTPUT ORDER Operaton refuses to deploy), its `inputVariable` and i
 conversions. FEEL is complete: every built-in of feel-scala, the FEEL engine of Operaton, its
 dates, times, durations and time zones, ranges and unary tests. Each of the 1720 assertions
 ported from feel-scala's own test suite gives feel-scala's answer, and each of the 55 decision
-table cases ported from the DMN TCK gives Operaton's. Browser packaging follows. See
-[`docs/plan.md`](docs/plan.md) for the approach and the phases.
+table cases ported from the DMN TCK gives Operaton's. It runs in a browser, a Web Worker or Node
+in 61 kB (gzipped), with a worker helper and a demo page. Hardening and the first release follow.
+See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 
 **Known differences from Operaton:**
 
@@ -68,6 +69,45 @@ const evaluation = expression.evaluate({ x: 5 }); // { ok: true, value: true, fa
 parseUnaryTests('< 10, > 100').evaluate(150); // { ok: true, value: true, … }
 ```
 
+In a Web Worker, so a large model never blocks the page. The worker module:
+
+```ts
+import { serveDmn } from 'edge-rule-engine/worker';
+serveDmn(self);
+```
+
+And the page, which loads only the 1 kB client, not the engine:
+
+```ts
+import { dmnWorker } from 'edge-rule-engine/worker-client';
+
+const engine = dmnWorker(
+  new Worker(new URL('./dmn.worker.ts', import.meta.url), { type: 'module' })
+);
+const model = await engine.load(xml);
+const { resultList, failures } = await engine.evaluate(model, 'pa_prognose_2026', variables);
+await engine.evaluateRest(model, 'pa_prognose_2026', restVariables); // as evaluateRest
+```
+
+Errors arrive as the engine's own classes (`DmnModelError`, `DecisionEvaluationError`,
+`RestError`, …). A result that structured cloning cannot carry (a FEEL function) is refused
+with a `DataCloneError`.
+
+The engine generates no JavaScript from FEEL (no `eval`, no `new Function`), so it runs under a
+Content Security Policy without `'unsafe-eval'`.
+
+## Demo
+
+`demo/` is a page that loads a model (`pa_prognose_2026.dmn` by default, or a file of your own),
+takes variables as plain JSON or as an Operaton REST request, and shows the result and the
+warnings, all evaluated in a Web Worker in the page.
+
+```sh
+npm run demo          # the development server (Vite)
+npm run demo:build    # the static page in demo/dist, under a strict Content Security Policy
+npm run demo:preview  # serves demo/dist; open it over http, a module worker needs it
+```
+
 ## Development
 
 Use the Node version in `.nvmrc` (`nvm install`, then `nvm use`).
@@ -78,6 +118,8 @@ npm test            # unit tests (Vitest)
 npm run lint        # ESLint
 npm run typecheck   # TypeScript, no emit
 npm run build       # ES modules and type declarations in dist/
+npm run size        # each entry point bundled, minified and gzipped, against its budget
+npm run demo:build  # the demo page, so it keeps building
 npm run deps:check  # read-only: does node_modules match the lockfile?
 ```
 

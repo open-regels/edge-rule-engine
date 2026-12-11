@@ -1,0 +1,13 @@
+{
+  // The demo runs in a browser and is bundled by Vite: DOM types, and Vite's for its `?raw` and
+  // JSON imports.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true
+  },
+  "include": ["."]
+}

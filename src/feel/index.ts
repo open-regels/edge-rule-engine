@@ -4,6 +4,7 @@ import { parser as feelParser, trackVariables } from '@bpmn-io/lezer-feel';
 import type { SyntaxNode } from '@lezer/common';
 
 import { builtinsNamed } from './builtins.ts';
+import { FeelSyntaxError } from './errors.ts';
 import { Compiler, type Evaluator } from './compile.ts';
 import { fromJs } from './convert.ts';
 import { JavaException } from './decimal.ts';
@@ -12,6 +13,7 @@ import { isContext, isError, isList, isRange, show, type Val } from './values.ts
 
 export { NotImplementedError } from './builtins.ts';
 export { UnsupportedError } from './compile.ts';
+export { FeelSyntaxError } from './errors.ts';
 export { fromJs, toJs } from './convert.ts';
 export { FeelDate } from './date.ts';
 export { FeelRange, type RangeBoundary } from './range.ts';
@@ -26,16 +28,6 @@ export {
   YearsMonthsDuration,
 } from './temporal.ts';
 export { FeelContext, FeelFunction, type Val } from './values.ts';
-
-/** The expression is not valid FEEL. */
-export class FeelSyntaxError extends Error {
-  override readonly name = 'FeelSyntaxError';
-  readonly position: number;
-  constructor(message: string, position: number) {
-    super(message);
-    this.position = position;
-  }
-}
 
 /**
  * The outcome of an evaluation. `failures` are what feel-scala records without stopping: a
