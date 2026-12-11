@@ -1,0 +1,142 @@
+# Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
+
+Status: phase 0 in progress. Drafted 11 December 2026.
+
+The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
+Web Worker or in Node — with the same results Operaton gives on the server. The first model it
+must evaluate is
+[`pa_prognose_2026.dmn`](https://github.com/open-regels/pa/blob/acc/dmn/pa_prognose_2026.dmn),
+which the PA API evaluates on **Operaton 2.1.5**.
+
+## 1. What the example model needs
+
+The model has **no decision tables**: 18 decisions, each a FEEL literal expression that returns
+a context, linked by `informationRequirement`, with `pa_prognose_2026` as the entry decision.
+So the work is mostly a complete FEEL interpreter. The model uses:
+
+- **Context literals whose entries refer to earlier entries**, then a path into them:
+  `{ a: …, b: f(a) }.resultaat`. Some functions are defined in the context and call each other
+  (`wint`, `rang`, `dubbel`).
+- **Iteration:** `for … in … return`, ranges (`1..n`; the model guards `n = 0` because a FEEL
+  range counts down), `some` / `every … satisfies`, and **`partial`** (`voorheffingen` reads
+  earlier loop results through `partial[q]`).
+- **Lists:** filters with `item` (`waarden[item.code = c]`), indexing (`(…)[1]`,
+  `besluit[item]`), and projection over a list of contexts (`bronnen[…].box`).
+- **Built-ins:** `list contains`, `count`, `sum`, `min`, `max`, `abs`, `not`,
+  `round half up`, `sort(list, precedes)`, `concatenate`, `flatten`, `context put` (three
+  arguments), `date(string)`, `date(y, m, d)` and the `.month` property.
+- **Name resolution:** an input variable is called **`context`**, while FEEL also has the
+  built-ins `context(…)` and `context put(…)`. The parser must tell `context.belastingjaar`
+  from `context put(`.
+- **Missing values everywhere:** `date(null, 1, 1)` must give `null`, not an error.
+- **Money arithmetic** with `round half up(x, 2)`: decimals, never JavaScript floats.
+
+## 2. Compatible means matching feel-scala, not only the spec
+
+Operaton evaluates FEEL with Camunda's **feel-scala** and supports a defined subset of DMN. We
+match that behaviour, including where it departs from the spec:
+
+| Area           | Operaton's behaviour, and so ours                                                                                                                                                                                      |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decision logic | Decision tables and literal expressions, plus `inputData` and the requirements between decisions. No BKMs, boxed contexts or invocations: rejected clearly, not half supported.                                        |
+| Hit policies   | UNIQUE, FIRST, ANY, RULE ORDER, and COLLECT with SUM, MIN, MAX and COUNT. PRIORITY and OUTPUT ORDER are not supported, as in Operaton.                                                                                 |
+| Numbers        | Java `BigDecimal` with 34 significant digits and half-even rounding; we use `decimal.js` with the same settings. Results leave the engine as JSON numbers, as in Operaton's REST responses (`4`, `2667.5`).            |
+| Failures       | feel-scala turns many failures into `null` with a warning; a misspelled function name silently gives `null`. We copy this and also return the warnings, which the server does not.                                     |
+| Sorting        | `sort` with a precedes function behaves as Scala's stable `sortWith`; we reproduce its order.                                                                                                                          |
+| Inputs         | DMN 1.1, 1.2 and 1.3 namespaces, the `camunda:` and `operaton:` extension namespaces, `typeRef` conversions (string, boolean, integer, long, double, date) and `camunda:inputVariable`. Script languages are rejected. |
+
+The arbiter of "compatible" is a running Operaton 2.1.5, not a reading of the spec (phase 1).
+
+## 3. Approach: TypeScript, not WASM
+
+A pure TypeScript library, shipped as ES modules:
+
+- **Parser:** `@bpmn-io/lezer-feel`, the FEEL grammar Camunda and bpmn-io maintain for their
+  editors. It already handles names with spaces whose meaning depends on context.
+- **Interpreter:** our own. The syntax tree is compiled once into JavaScript closures, without
+  `eval` or `new Function`, so it also runs under a strict Content Security Policy.
+- **Supporting pieces:** `decimal.js` for numbers; our own date, time and duration types (zone
+  ids through `Intl`); a pure-JS XML parser, because `DOMParser` is not available in Web Workers
+  and the same code must run in Node tests, browsers and workers.
+
+Rejected:
+
+- **WASM build of the Java engine** (GraalVM Web Image, TeaVM): a bundle of megabytes,
+  experimental toolchains, hard to debug in a browser. Speed is no concern; this model takes
+  about a millisecond.
+- **feel-scala through Scala.js:** it relies on Java reflection, `ServiceLoader` and
+  `java.time`, and would need heavy patching.
+- **Extending `feelin`:** it computes with JavaScript floats; adding decimals afterwards touches
+  everything. It remains a useful reference.
+
+API sketch:
+
+```ts
+const engine = createDmnEngine();
+const drg = engine.parse(xml); // once; caches compiled FEEL
+const r = drg.evaluateDecision('pa_prognose_2026', { persoon, bronnen, aanslag, context });
+r.singleEntry();
+r.resultList;
+r.warnings; // mirrors Operaton's DmnDecisionResult, plus the warnings
+// Drop-in for callers of the Operaton REST API:
+evaluateRest(drg, key, { bronnen: { type: 'Json', value: '[…]' } });
+// → [{ pa_prognose_2026: { type: null, value: {…}, valueInfo: null } }]
+```
+
+The REST-shaped adapter lets the PA API, or a front end, switch between evaluation on the
+server and in the browser without changing anything else.
+
+## 4. Phases
+
+Each phase lands as its own feature branch and pull request, reviewed and tested by the owner
+before it is merged.
+
+0. **Project setup.** TypeScript, Vitest, ESLint, Prettier, husky with lint-staged, a build to
+   ES modules with type declarations (`tsc` for now; bundling is decided in phase 6), and CI.
+   The npm cooldown and install-script policy follow the `pa` repository.
+1. **Reference recorder, before the engine.** A script that deploys a model to a _local_
+   Operaton 2.1.5, evaluates it over REST and stores
+   `{ dmn, key, variables, result | error, operatonVersion }` as a fixture. The test suite
+   replays the fixtures without Operaton.
+   - It refuses any host but localhost, the same safeguard as `pa/api/test/dmn/engine.js`.
+   - A docker-compose file runs Operaton; the owner or CI starts it.
+   - The first fixtures come from `pa`: the five `api/test/fixtures/uitkomst-*.json` results
+     and the inputs of `api/test/dmn/*.test.js`.
+2. **FEEL core.** Parser integration, values, null semantics, contexts and closures,
+   `for` / `partial` / quantifiers, filters and paths, decimal arithmetic, and the built-ins of
+   section 1. _Exit:_ every expression in the PA model evaluates.
+3. **DMN layer for literal expressions.** XML loading, the decision graph (topological order,
+   cycle detection, each decision evaluated once per run), Operaton's result shapes and the
+   REST adapter. **Milestone M1:** `pa_prognose_2026` matches Operaton on every fixture.
+4. **The rest of FEEL.** All DMN 1.3 built-ins plus feel-scala's extras (`context put`,
+   `round half up`, `string join`, `get or else`, …), all temporal types, ranges, unary tests
+   and the warnings. feel-scala's own test suite is ported (Apache-2.0, credited) as the
+   reference for its behaviour.
+5. **Decision tables.** Operaton's hit policies and aggregations, unary-test input entries,
+   `typeRef` conversions and `inputVariable`; fixtures recorded from Operaton, plus the relevant
+   part of the DMN TCK.
+6. **Browser packaging.** A size budget (under 100 kB gzipped), a Web Worker helper and a demo
+   page: load a model and input JSON, see the result and the warnings.
+7. **Hardening.** Differential testing (random PA inputs, recorded on Operaton, replayed here),
+   a performance benchmark, documentation and the first release.
+
+## 5. Risks
+
+- **feel-scala departing from the spec** (null handling, suppressed failures, comparing
+  different types): the recorded fixtures settle each case.
+- **Numbers at the boundary:** a JS number enters as the decimal of its shortest string form.
+  Java's `Double.toString` agrees except in rare edge cases, which the fixtures cover.
+- **Version drift:** every fixture records the Operaton version; an upgrade means recording
+  again and comparing.
+- **Name ambiguity** (`context` the variable against `context put` the function, names with
+  spaces): tested from the first parser commit.
+
+## 6. Open decisions
+
+1. **Licence and package name:** EUPL-1.2 like the other open-regels work, and which npm scope?
+2. **Scope:** strictly Operaton's subset (recommended), or BKMs and boxed contexts later as an
+   extension?
+3. **Number output:** JSON numbers like Operaton (recommended), with an option for exact decimal
+   strings?
+4. **Reference engine in CI:** Operaton as a service container in GitHub Actions to record
+   fixtures again, or recording only by hand against a local Operaton?
