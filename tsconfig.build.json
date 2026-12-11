@@ -5,6 +5,7 @@
     // so neither environment's globals may creep into src.
     "types": [],
     "noEmit": false,
+    "allowImportingTsExtensions": false,
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,

@@ -1,0 +1,68 @@
+# Fixtures: what Operaton answers
+
+The engine is compatible when it gives Operaton's answers, so the tests compare against answers
+recorded from a real Operaton 2.1.5 (docs/plan.md, phase 1), not against values worked out by
+hand.
+
+- `models/`: the DMN models, each exactly as its source publishes it.
+- `cases/<model>/*.json`: one case per file: inputs, the decisions to evaluate, and what Operaton
+  answered for each.
+
+## Models
+
+| File                   | Source                                                                                                                                                                                    | Licence  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `pa_prognose_2026.dmn` | [`open-regels/pa`](https://github.com/open-regels/pa) `dmn/pa_prognose_2026.dmn` at commit [`e911146`](https://github.com/open-regels/pa/commit/e9111460510ffad84c4702480f88ba82f0fe7580) | EUPL-1.2 |
+
+A model is never edited here. When the source changes, copy the new version, record the cases
+again and review the diff.
+
+## A case
+
+```jsonc
+{
+  "description": "What the case shows, in one sentence.",
+  "origin": "Where it comes from, e.g. the test of open-regels/pa it reproduces.",
+  "model": "pa_prognose_2026.dmn",
+  "decisions": ["pa_prognose_2026"], // or ["*"]: every decision of the model
+  "variables": {
+    // As Operaton's REST API takes them, except that a Json value is kept as JSON here;
+    // the recorder sends it as JSON text.
+    "persoon": { "type": "Json", "value": { "geboortedatum": "1958-05-12" } },
+  },
+  "expected": {
+    // Written by the recorder, never by hand: per decision Operaton's REST answer as it came,
+    // `{ "result": [...] }`, or `{ "error": { "status", "type", "message" } }`.
+  },
+  "recorded": { "operaton": "2.1.5", "on": "2026-12-11" },
+}
+```
+
+Object keys in `expected` are sorted, so recording twice gives the same file; Operaton's objects
+have no meaningful key order. The recorder refuses a number with more significant digits than a
+JavaScript number holds, rather than round it silently.
+
+## The PA cases
+
+`cases/pa_prognose_2026/` holds the inputs of the DMN tests of `open-regels/pa`, built by pa's
+own input builder (`api/test/dmn/invoer.js`) and changed as each of those tests changes them.
+`origin` names the test. The six inputs of pa's stored traces and result fixtures, and Bram
+before he adds his lijfrente, are evaluated for every decision of the model; the others for the
+entry decision `pa_prognose_2026`. The data is pa's mock data; no real person's.
+
+## Recording
+
+1. Start the reference engine: `docker compose up -d` (compose.yaml: Operaton 2.1.5 on
+   `localhost:8089`). It takes about half a minute; `curl localhost:8089/engine-rest/version`
+   answers when it is ready.
+2. `npm run fixtures:record`: evaluates every case and writes `expected` where the answer
+   changed. A filter records only the cases whose name contains it:
+   `npm run fixtures:record -- dubbele`.
+3. Review the diff.
+
+`npm run fixtures:check` compares without writing, and fails on any difference: use it after an
+Operaton upgrade (with `--any-version`), before recording again.
+
+The recorder talks only to an engine on localhost (`OPERATON_BASE_URL`, default the one of
+compose.yaml) and deploys each model as a copy whose decision ids end in `_ere`. So it can also
+use a shared local engine without replacing a model deployed there under its own keys.
