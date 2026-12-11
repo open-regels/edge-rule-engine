@@ -4,9 +4,10 @@ An Operaton-compatible DMN 1.3 engine that evaluates decisions client side: in t
 a Web Worker or in Node, with the results Operaton gives on the server.
 
 **Status:** decisions with FEEL literal expressions evaluate as Operaton 2.1.5 evaluates them,
-`pa_prognose_2026.dmn` included (milestone M1), with every FEEL built-in on numbers, strings,
-lists, contexts and booleans, and FEEL's dates, times, date-times, durations and time zones.
-Ranges and decision tables follow. See
+`pa_prognose_2026.dmn` included (milestone M1). FEEL is complete: every built-in of feel-scala,
+the FEEL engine of Operaton, its dates, times, durations and time zones, ranges and unary tests.
+Each of the 1720 assertions ported from feel-scala's own test suite gives feel-scala's answer.
+Decision tables follow. See
 [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 
 **Known differences from Operaton:**
@@ -48,6 +49,18 @@ evaluateRest(model, 'pa_prognose_2026', { bronnen: { type: 'Json', value: '[…]
 
 Between decisions a result passes as Operaton passes it, through Java: a whole number stays
 exact, any other number becomes a double, and a context loses its functions.
+
+FEEL on its own:
+
+```ts
+import { parseExpression, parseUnaryTests, toJs } from 'edge-rule-engine';
+
+const expression = parseExpression('x in [1..10]'); // once; a FeelSyntaxError if it is not FEEL
+const evaluation = expression.evaluate({ x: 5 }); // { ok: true, value: true, failures: [] }
+
+// Unary tests, as a decision table's input entry: the input is `?` (and `cellInput`)
+parseUnaryTests('< 10, > 100').evaluate(150); // { ok: true, value: true, … }
+```
 
 ## Development
 

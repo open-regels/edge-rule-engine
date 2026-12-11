@@ -1,0 +1,317 @@
+{
+  "description": "Every expression of test/fixtures/snippets/feel-syntax.json, without inputs.",
+  "origin": "test/fixtures/snippets/feel-syntax.json",
+  "model": "feel-syntax.dmn",
+  "decisions": ["*"],
+  "variables": {},
+  "expected": {
+    "s001": {
+      "result": [
+        {
+          "s001": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s002": {
+      "result": [
+        {
+          "s002": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s003": {
+      "result": [
+        {
+          "s003": {
+            "type": null,
+            "value": 3,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s004": {
+      "result": [
+        {
+          "s004": {
+            "type": null,
+            "value": 3,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s005": {
+      "error": {
+        "message": "Cannot evaluate decision s005: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s006": {
+      "result": [
+        {
+          "s006": {
+            "type": null,
+            "value": {
+              "true": 1
+            },
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s007": {
+      "result": [
+        {
+          "s007": {
+            "type": null,
+            "value": {
+              "then": 1
+            },
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s008": {
+      "result": [
+        {
+          "s008": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s009": {
+      "result": [
+        {
+          "s009": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s010": {
+      "error": {
+        "message": "Cannot evaluate decision s010: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s011": {
+      "result": [
+        {
+          "s011": {
+            "type": null,
+            "value": "`a`",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s012": {
+      "result": [
+        {
+          "s012": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s013": {
+      "result": [
+        {
+          "s013": {
+            "type": null,
+            "value": 2,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s014": {
+      "result": [
+        {
+          "s014": {
+            "type": null,
+            "value": 3,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s015": {
+      "result": [
+        {
+          "s015": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s016": {
+      "result": [
+        {
+          "s016": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s017": {
+      "result": [
+        {
+          "s017": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s018": {
+      "result": [
+        {
+          "s018": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s019": {
+      "result": [
+        {
+          "s019": {
+            "type": null,
+            "value": 18000,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s020": {
+      "result": [
+        {
+          "s020": {
+            "type": null,
+            "value": 18000,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s021": {
+      "result": [
+        {
+          "s021": {
+            "type": null,
+            "value": "P2M",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s022": {
+      "result": [
+        {
+          "s022": {
+            "type": null,
+            "value": "P1Y2M",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s023": {
+      "result": [
+        {
+          "s023": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s024": {
+      "result": [
+        {
+          "s024": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s025": {
+      "result": [
+        {
+          "s025": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s026": {
+      "result": [
+        {
+          "s026": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s027": {
+      "result": [
+        {
+          "s027": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s028": {
+      "result": [
+        {
+          "s028": {
+            "type": null,
+            "value": 100001,
+            "valueInfo": null
+          }
+        }
+      ]
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

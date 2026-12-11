@@ -1,7 +1,7 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
-Status: phases 0 to 3 done (milestone M1); phases 4a (non-temporal built-ins) and 4b (temporal
-values) done, 4c (ranges, unary tests) next. Drafted 11 December 2026.
+Status: phases 0 to 4 done (milestone M1, then the rest of FEEL); phase 5 (decision tables)
+next. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -120,7 +120,10 @@ before it is merged.
      `java.time` types; their built-ins, arithmetic, comparison and properties; how Operaton
      passes them between decisions, converts them by `typeRef` (`date` included) and writes them
      in a REST response; REST `Date` inputs.
-   - **4c**: ranges, unary tests, and the port of feel-scala's test suite.
+   - **4c** (done): ranges and the range built-ins, `in`, `between`, `instance of` and unary
+     tests (`parseUnaryTests`); feel-scala's grammar where lezer-feel's is wider (escaped and
+     reserved names, operator precedence); the port of feel-scala's test suite
+     (`test/feel-scala`), all 1720 cases of which pass.
 5. **Decision tables.** Operaton's hit policies and aggregations, unary-test input entries,
    `typeRef` conversions and `inputVariable`; fixtures recorded from Operaton, plus the relevant
    part of the DMN TCK.

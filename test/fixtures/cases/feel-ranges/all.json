@@ -1,0 +1,2310 @@
+{
+  "description": "Every expression of test/fixtures/snippets/feel-ranges.json, without inputs.",
+  "origin": "test/fixtures/snippets/feel-ranges.json",
+  "model": "feel-ranges.dmn",
+  "decisions": ["*"],
+  "variables": {},
+  "expected": {
+    "s001": {
+      "result": [
+        {
+          "s001": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s002": {
+      "result": [
+        {
+          "s002": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s003": {
+      "result": [
+        {
+          "s003": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s004": {
+      "result": [
+        {
+          "s004": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s005": {
+      "result": [
+        {
+          "s005": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s006": {
+      "result": [
+        {
+          "s006": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s007": {
+      "result": [
+        {
+          "s007": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s008": {
+      "result": [
+        {
+          "s008": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s009": {
+      "result": [
+        {
+          "s009": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s010": {
+      "result": [
+        {
+          "s010": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s011": {
+      "result": [
+        {
+          "s011": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s012": {
+      "result": [
+        {
+          "s012": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s013": {
+      "result": [
+        {
+          "s013": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s014": {
+      "result": [
+        {
+          "s014": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s015": {
+      "result": [
+        {
+          "s015": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s016": {
+      "result": [
+        {
+          "s016": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s017": {
+      "result": [
+        {
+          "s017": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s018": {
+      "result": [
+        {
+          "s018": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s019": {
+      "result": [
+        {
+          "s019": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s020": {
+      "result": [
+        {
+          "s020": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s021": {
+      "result": [
+        {
+          "s021": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s022": {
+      "error": {
+        "message": "Cannot evaluate decision s022: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s023": {
+      "result": [
+        {
+          "s023": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s024": {
+      "result": [
+        {
+          "s024": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s025": {
+      "result": [
+        {
+          "s025": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s026": {
+      "result": [
+        {
+          "s026": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s027": {
+      "result": [
+        {
+          "s027": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s028": {
+      "result": [
+        {
+          "s028": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s029": {
+      "result": [
+        {
+          "s029": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s030": {
+      "result": [
+        {
+          "s030": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s031": {
+      "result": [
+        {
+          "s031": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s032": {
+      "result": [
+        {
+          "s032": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s033": {
+      "result": [
+        {
+          "s033": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s034": {
+      "result": [
+        {
+          "s034": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s035": {
+      "result": [
+        {
+          "s035": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s036": {
+      "result": [
+        {
+          "s036": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s037": {
+      "result": [
+        {
+          "s037": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s038": {
+      "result": [
+        {
+          "s038": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s039": {
+      "result": [
+        {
+          "s039": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s040": {
+      "result": [
+        {
+          "s040": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s041": {
+      "result": [
+        {
+          "s041": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s042": {
+      "result": [
+        {
+          "s042": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s043": {
+      "result": [
+        {
+          "s043": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s044": {
+      "result": [
+        {
+          "s044": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s045": {
+      "result": [
+        {
+          "s045": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s046": {
+      "result": [
+        {
+          "s046": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s047": {
+      "result": [
+        {
+          "s047": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s048": {
+      "result": [
+        {
+          "s048": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s049": {
+      "result": [
+        {
+          "s049": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s050": {
+      "result": [
+        {
+          "s050": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s051": {
+      "result": [
+        {
+          "s051": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s052": {
+      "result": [
+        {
+          "s052": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s053": {
+      "result": [
+        {
+          "s053": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s054": {
+      "result": [
+        {
+          "s054": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s055": {
+      "result": [
+        {
+          "s055": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s056": {
+      "result": [
+        {
+          "s056": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s057": {
+      "result": [
+        {
+          "s057": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s058": {
+      "result": [
+        {
+          "s058": {
+            "type": null,
+            "value": "y",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s059": {
+      "result": [
+        {
+          "s059": {
+            "type": null,
+            "value": [2, 3],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s060": {
+      "result": [
+        {
+          "s060": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s061": {
+      "result": [
+        {
+          "s061": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s062": {
+      "error": {
+        "message": "Cannot evaluate decision s062: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s063": {
+      "result": [
+        {
+          "s063": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s064": {
+      "result": [
+        {
+          "s064": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s065": {
+      "result": [
+        {
+          "s065": {
+            "type": null,
+            "value": [null],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s066": {
+      "result": [
+        {
+          "s066": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s067": {
+      "result": [
+        {
+          "s067": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s068": {
+      "result": [
+        {
+          "s068": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s069": {
+      "result": [
+        {
+          "s069": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s070": {
+      "result": [
+        {
+          "s070": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s071": {
+      "result": [
+        {
+          "s071": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s072": {
+      "result": [
+        {
+          "s072": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s073": {
+      "result": [
+        {
+          "s073": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s074": {
+      "result": [
+        {
+          "s074": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s075": {
+      "result": [
+        {
+          "s075": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s076": {
+      "result": [
+        {
+          "s076": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s077": {
+      "result": [
+        {
+          "s077": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s078": {
+      "result": [
+        {
+          "s078": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s079": {
+      "result": [
+        {
+          "s079": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s080": {
+      "result": [
+        {
+          "s080": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s081": {
+      "result": [
+        {
+          "s081": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s082": {
+      "result": [
+        {
+          "s082": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s083": {
+      "result": [
+        {
+          "s083": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s084": {
+      "result": [
+        {
+          "s084": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s085": {
+      "result": [
+        {
+          "s085": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s086": {
+      "result": [
+        {
+          "s086": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s087": {
+      "result": [
+        {
+          "s087": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s088": {
+      "result": [
+        {
+          "s088": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s089": {
+      "result": [
+        {
+          "s089": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s090": {
+      "result": [
+        {
+          "s090": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s091": {
+      "result": [
+        {
+          "s091": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s092": {
+      "result": [
+        {
+          "s092": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s093": {
+      "result": [
+        {
+          "s093": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s094": {
+      "result": [
+        {
+          "s094": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s095": {
+      "result": [
+        {
+          "s095": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s096": {
+      "result": [
+        {
+          "s096": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s097": {
+      "result": [
+        {
+          "s097": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s098": {
+      "result": [
+        {
+          "s098": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s099": {
+      "result": [
+        {
+          "s099": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s100": {
+      "result": [
+        {
+          "s100": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s101": {
+      "result": [
+        {
+          "s101": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s102": {
+      "result": [
+        {
+          "s102": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s103": {
+      "result": [
+        {
+          "s103": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s104": {
+      "result": [
+        {
+          "s104": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s105": {
+      "result": [
+        {
+          "s105": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s106": {
+      "result": [
+        {
+          "s106": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s107": {
+      "result": [
+        {
+          "s107": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s108": {
+      "result": [
+        {
+          "s108": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s109": {
+      "result": [
+        {
+          "s109": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s110": {
+      "result": [
+        {
+          "s110": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s111": {
+      "result": [
+        {
+          "s111": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s112": {
+      "result": [
+        {
+          "s112": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s113": {
+      "result": [
+        {
+          "s113": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s114": {
+      "result": [
+        {
+          "s114": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s115": {
+      "result": [
+        {
+          "s115": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s116": {
+      "result": [
+        {
+          "s116": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s117": {
+      "result": [
+        {
+          "s117": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s118": {
+      "result": [
+        {
+          "s118": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s119": {
+      "result": [
+        {
+          "s119": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s120": {
+      "result": [
+        {
+          "s120": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s121": {
+      "result": [
+        {
+          "s121": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s122": {
+      "result": [
+        {
+          "s122": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s123": {
+      "result": [
+        {
+          "s123": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s124": {
+      "result": [
+        {
+          "s124": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s125": {
+      "result": [
+        {
+          "s125": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s126": {
+      "result": [
+        {
+          "s126": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s127": {
+      "result": [
+        {
+          "s127": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s128": {
+      "result": [
+        {
+          "s128": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s129": {
+      "result": [
+        {
+          "s129": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s130": {
+      "result": [
+        {
+          "s130": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s131": {
+      "result": [
+        {
+          "s131": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s132": {
+      "result": [
+        {
+          "s132": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s133": {
+      "result": [
+        {
+          "s133": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s134": {
+      "result": [
+        {
+          "s134": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s135": {
+      "result": [
+        {
+          "s135": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s136": {
+      "result": [
+        {
+          "s136": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s137": {
+      "result": [
+        {
+          "s137": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s138": {
+      "result": [
+        {
+          "s138": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s139": {
+      "result": [
+        {
+          "s139": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s140": {
+      "result": [
+        {
+          "s140": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s141": {
+      "result": [
+        {
+          "s141": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s142": {
+      "result": [
+        {
+          "s142": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s143": {
+      "result": [
+        {
+          "s143": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s144": {
+      "result": [
+        {
+          "s144": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s145": {
+      "result": [
+        {
+          "s145": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s146": {
+      "result": [
+        {
+          "s146": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s147": {
+      "result": [
+        {
+          "s147": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s148": {
+      "result": [
+        {
+          "s148": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s149": {
+      "result": [
+        {
+          "s149": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s150": {
+      "result": [
+        {
+          "s150": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s151": {
+      "result": [
+        {
+          "s151": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s152": {
+      "result": [
+        {
+          "s152": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s153": {
+      "result": [
+        {
+          "s153": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s154": {
+      "result": [
+        {
+          "s154": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s155": {
+      "result": [
+        {
+          "s155": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s156": {
+      "result": [
+        {
+          "s156": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s157": {
+      "result": [
+        {
+          "s157": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s158": {
+      "result": [
+        {
+          "s158": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s159": {
+      "result": [
+        {
+          "s159": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s160": {
+      "result": [
+        {
+          "s160": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s161": {
+      "result": [
+        {
+          "s161": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s162": {
+      "result": [
+        {
+          "s162": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s163": {
+      "result": [
+        {
+          "s163": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s164": {
+      "error": {
+        "message": "Cannot evaluate decision s164: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s165": {
+      "error": {
+        "message": "Cannot evaluate decision s165: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s166": {
+      "error": {
+        "message": "Cannot evaluate decision s166: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s167": {
+      "result": [
+        {
+          "s167": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s168": {
+      "result": [
+        {
+          "s168": {
+            "type": null,
+            "value": "[1..5]",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s169": {
+      "result": [
+        {
+          "s169": {
+            "type": null,
+            "value": "(1..5)",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s170": {
+      "result": [
+        {
+          "s170": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s171": {
+      "result": [
+        {
+          "s171": {
+            "type": null,
+            "value": 1,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s172": {
+      "result": [
+        {
+          "s172": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s173": {
+      "error": {
+        "message": "Cannot evaluate decision s173: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s174": {
+      "error": {
+        "message": "Cannot evaluate decision s174: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s175": {
+      "error": {
+        "message": "Cannot evaluate decision s175: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s176": {
+      "error": {
+        "message": "Cannot evaluate decision s176: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s177": {
+      "result": [
+        {
+          "s177": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s178": {
+      "result": [
+        {
+          "s178": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s179": {
+      "error": {
+        "message": "Cannot evaluate decision s179: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s180": {
+      "error": {
+        "message": "Cannot evaluate decision s180: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s181": {
+      "error": {
+        "message": "Cannot evaluate decision s181: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s182": {
+      "error": {
+        "message": "Cannot evaluate decision s182: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s183": {
+      "result": [
+        {
+          "s183": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s184": {
+      "error": {
+        "message": "Cannot evaluate decision s184: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s185": {
+      "result": [
+        {
+          "s185": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s186": {
+      "result": [
+        {
+          "s186": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s187": {
+      "result": [
+        {
+          "s187": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s188": {
+      "result": [
+        {
+          "s188": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s189": {
+      "result": [
+        {
+          "s189": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s190": {
+      "result": [
+        {
+          "s190": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s191": {
+      "result": [
+        {
+          "s191": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s192": {
+      "result": [
+        {
+          "s192": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s193": {
+      "result": [
+        {
+          "s193": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "s194": {
+      "result": [
+        {
+          "s194": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s195": {
+      "result": [
+        {
+          "s195": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s196": {
+      "result": [
+        {
+          "s196": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s197": {
+      "result": [
+        {
+          "s197": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s198": {
+      "result": [
+        {
+          "s198": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s199": {
+      "error": {
+        "message": "Cannot evaluate decision s199: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s200": {
+      "result": [
+        {
+          "s200": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s201": {
+      "result": [
+        {
+          "s201": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s202": {
+      "result": [
+        {
+          "s202": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s203": {
+      "result": [
+        {
+          "s203": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s204": {
+      "result": [
+        {
+          "s204": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s205": {
+      "result": [
+        {
+          "s205": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s206": {
+      "error": {
+        "message": "Cannot evaluate decision s206: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "s207": {
+      "result": [
+        {
+          "s207": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s208": {
+      "result": [
+        {
+          "s208": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s209": {
+      "result": [
+        {
+          "s209": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s210": {
+      "result": [
+        {
+          "s210": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s211": {
+      "result": [
+        {
+          "s211": {
+            "type": null,
+            "value": true,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s212": {
+      "result": [
+        {
+          "s212": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s213": {
+      "result": [
+        {
+          "s213": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s214": {
+      "result": [
+        {
+          "s214": {
+            "type": null,
+            "value": false,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "s215": {
+      "error": {
+        "message": "Cannot evaluate decision s215: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

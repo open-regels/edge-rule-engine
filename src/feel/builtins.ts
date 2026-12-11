@@ -3,11 +3,12 @@
 // Where feel-scala lets a Java exception escape (modulo by zero, a substring out of range), the
 // built-in throws a JavaException, which fails the whole evaluation, as in Operaton.
 //
-// The temporal built-ins and those on ranges follow in phase 4 (docs/plan.md). Invoking one of
-// feel-scala's built-ins that is not implemented yet is an error of this engine, never a silent
-// null: Operaton answers null only for a name it does not know at all.
+// Invoking one of feel-scala's built-ins that is not implemented here is an error of this engine,
+// never a silent null: Operaton answers null only for a name it does not know at all.
 import { FeelDate } from './date.ts';
+import type { FeelRange } from './range.ts';
 import {
+  DaysTimeDuration,
   FeelDateTime,
   FeelLocalDateTime,
   FeelLocalTime,
@@ -39,12 +40,16 @@ import {
   isDate,
   isDateTime,
   isDaysTime,
+  isYearsMonths,
   isLocalDateTime,
   isLocalTime,
   isTime,
   isFunction,
   isList,
+  isRange,
+  isTemporal,
   type Result,
+  sameType,
   sameValue,
   show,
   toFeelString,
@@ -681,6 +686,228 @@ const TEMPORAL_BUILTINS: [string, FeelFunction[]][] = [
 const GROUPING = [' ', ',', '.'];
 const DECIMAL = [',', '.'];
 
+// ranges (RangeBuiltinFunction)
+
+type RangeArgs = [Val, Val];
+type RangeInvoke = (x: Val, y: Val) => Result | undefined;
+
+const isPointValue = (value: Val): boolean => isDec(value) || isTemporal(value);
+
+/** RangeBuiltinFunction.isComparable: points of one type, or ranges of points of that type. */
+function rangeComparable(x: Val, y: Val): boolean {
+  if (isRange(x)) return rangeComparable(isRange(y) ? y.start.value : y, x.start.value);
+  if (isRange(y)) return rangeComparable(x, y.start.value);
+  return isPointValue(x) && isPointValue(y) && sameType(x, y);
+}
+
+const lt = (x: Val, y: Val) => compareValues(x, y) < 0;
+const gt = (x: Val, y: Val) => compareValues(x, y) > 0;
+const eq = (x: Val, y: Val) => sameValue(x, y);
+
+function rangeBuiltin(params: [string, string], invoke: RangeInvoke): FeelFunction {
+  return builtin(params, (args) => {
+    const [x, y] = args as RangeArgs;
+    if (!rangeComparable(x, y)) return undefined;
+    const result = invoke(x, y);
+    // The arguments passed the check but fit none of the function's cases: Scala's MatchError.
+    if (result === undefined) throw new JavaException(`scala.MatchError: (${show(x)},${show(y)})`);
+    return result;
+  });
+}
+
+/** One function per parameter pair; each answers only for its own shape of arguments. */
+function rangeFunctions(
+  shapes: [string, string][],
+  invoke: (x: Val, y: Val) => boolean | undefined
+): FeelFunction[] {
+  return shapes.map((params) => rangeBuiltin(params, invoke));
+}
+
+const POINT_POINT: [string, string] = ['point1', 'point2'];
+const POINT_RANGE: [string, string] = ['point', 'range'];
+const RANGE_POINT: [string, string] = ['range', 'point'];
+const RANGE_RANGE: [string, string] = ['range1', 'range2'];
+
+const RANGE_BUILTINS: [string, FeelFunction[]][] = [
+  [
+    'before',
+    rangeFunctions([POINT_POINT, POINT_RANGE, RANGE_POINT, RANGE_RANGE], (x, y) => {
+      if (isRange(x) && isRange(y)) {
+        const [end1, start2] = [x.end, y.start];
+        return (
+          lt(end1.value, start2.value) ||
+          ((!end1.closed || !start2.closed) && eq(end1.value, start2.value))
+        );
+      }
+      if (isRange(y)) return lt(x, y.start.value) || (eq(x, y.start.value) && !y.start.closed);
+      if (isRange(x)) return lt(x.end.value, y) || (eq(x.end.value, y) && !x.end.closed);
+      return lt(x, y);
+    }),
+  ],
+  [
+    'after',
+    rangeFunctions([POINT_POINT, POINT_RANGE, RANGE_POINT, RANGE_RANGE], (x, y) => {
+      if (isRange(x) && isRange(y)) {
+        const [start1, end2] = [x.start, y.end];
+        return (
+          gt(start1.value, end2.value) ||
+          ((!start1.closed || !end2.closed) && eq(start1.value, end2.value))
+        );
+      }
+      if (isRange(y)) return gt(x, y.end.value) || (eq(x, y.end.value) && !y.end.closed);
+      if (isRange(x)) return gt(x.start.value, y) || (eq(x.start.value, y) && !x.start.closed);
+      return gt(x, y);
+    }),
+  ],
+  [
+    'meets',
+    rangeFunctions([RANGE_RANGE], (x, y) => {
+      if (!isRange(x) || !isRange(y)) return undefined;
+      return x.end.closed && y.start.closed && eq(x.end.value, y.start.value);
+    }),
+  ],
+  [
+    'met by',
+    rangeFunctions([RANGE_RANGE], (x, y) => {
+      if (!isRange(x) || !isRange(y)) return undefined;
+      return x.start.closed && y.end.closed && eq(x.start.value, y.end.value);
+    }),
+  ],
+  [
+    'overlaps',
+    rangeFunctions([RANGE_RANGE], (x, y) => {
+      if (!isRange(x) || !isRange(y)) return undefined;
+      const [s1, e1, s2, e2] = [x.start, x.end, y.start, y.end];
+      return (
+        (gt(e1.value, s2.value) || (eq(e1.value, s2.value) && e1.closed && s2.closed)) &&
+        (lt(s1.value, e2.value) || (eq(s1.value, e2.value) && s1.closed && e2.closed))
+      );
+    }),
+  ],
+  [
+    'overlaps before',
+    rangeFunctions([RANGE_RANGE], (x, y) => {
+      if (!isRange(x) || !isRange(y)) return undefined;
+      return overlapsBefore(x, y);
+    }),
+  ],
+  [
+    'overlaps after',
+    rangeFunctions([RANGE_RANGE], (x, y) => {
+      if (!isRange(x) || !isRange(y)) return undefined;
+      return overlapsBefore(y, x);
+    }),
+  ],
+  [
+    'finishes',
+    rangeFunctions([POINT_RANGE, RANGE_RANGE], (x, y) => {
+      if (!isRange(y)) return undefined;
+      if (!isRange(x)) return y.end.closed && eq(y.end.value, x);
+      const [s1, e1, s2, e2] = [x.start, x.end, y.start, y.end];
+      return (
+        e1.closed === e2.closed &&
+        eq(e1.value, e2.value) &&
+        (gt(s1.value, s2.value) || (eq(s1.value, s2.value) && (!s1.closed || s2.closed)))
+      );
+    }),
+  ],
+  [
+    'finished by',
+    rangeFunctions([RANGE_POINT, RANGE_RANGE], (x, y) => {
+      if (!isRange(x)) return undefined;
+      if (!isRange(y)) return x.end.closed && eq(x.end.value, y);
+      const [s1, e1, s2, e2] = [x.start, x.end, y.start, y.end];
+      return (
+        e1.closed === e2.closed &&
+        eq(e1.value, e2.value) &&
+        (lt(s1.value, s2.value) || (eq(s1.value, s2.value) && (s1.closed || !s2.closed)))
+      );
+    }),
+  ],
+  [
+    'includes',
+    rangeFunctions([RANGE_POINT, RANGE_RANGE], (x, y) => {
+      if (!isRange(x)) return undefined;
+      return isRange(y) ? includesRange(x, y) : includesPoint(x, y);
+    }),
+  ],
+  [
+    'during',
+    rangeFunctions([POINT_RANGE, RANGE_RANGE], (x, y) => {
+      if (!isRange(y)) return undefined;
+      return isRange(x) ? includesRange(y, x) : includesPoint(y, x);
+    }),
+  ],
+  [
+    'starts',
+    rangeFunctions([POINT_RANGE, RANGE_RANGE], (x, y) => {
+      if (!isRange(y)) return undefined;
+      if (!isRange(x)) return eq(y.start.value, x) && y.start.closed;
+      return startsWith(x, y);
+    }),
+  ],
+  [
+    'started by',
+    rangeFunctions([RANGE_POINT, RANGE_RANGE], (x, y) => {
+      if (!isRange(x)) return undefined;
+      if (!isRange(y)) return eq(x.start.value, y) && x.start.closed;
+      return startsWith(y, x);
+    }),
+  ],
+  [
+    'coincides',
+    rangeFunctions([POINT_POINT, RANGE_RANGE], (x, y) => {
+      if (isRange(x) && isRange(y)) {
+        return (
+          eq(x.start.value, y.start.value) &&
+          x.start.closed === y.start.closed &&
+          eq(x.end.value, y.end.value) &&
+          x.end.closed === y.end.closed
+        );
+      }
+      // A point and a range are no case of their own: they are unequal points.
+      return eq(x, y);
+    }),
+  ],
+];
+
+function overlapsBefore(x: FeelRange, y: FeelRange): boolean {
+  const [s1, e1, s2, e2] = [x.start, x.end, y.start, y.end];
+  return (
+    (lt(s1.value, s2.value) || (eq(s1.value, s2.value) && s1.closed && !s2.closed)) &&
+    (gt(e1.value, s2.value) || (eq(e1.value, s2.value) && e1.closed && s2.closed)) &&
+    (lt(e1.value, e2.value) || (eq(e1.value, e2.value) && (!e1.closed || e2.closed)))
+  );
+}
+
+/** includes(range1, range2), and during(range2, range1). */
+function includesRange(outer: FeelRange, inner: FeelRange): boolean {
+  const [s1, e1, s2, e2] = [outer.start, outer.end, inner.start, inner.end];
+  return (
+    (lt(s1.value, s2.value) || (eq(s1.value, s2.value) && (s1.closed || !s2.closed))) &&
+    (gt(e1.value, e2.value) || (eq(e1.value, e2.value) && (e1.closed || !e2.closed)))
+  );
+}
+
+function includesPoint(range: FeelRange, point: Val): boolean {
+  const { start, end } = range;
+  return (
+    (lt(start.value, point) && gt(end.value, point)) ||
+    (eq(start.value, point) && start.closed) ||
+    (eq(end.value, point) && end.closed)
+  );
+}
+
+/** starts(range1, range2), and started by(range2, range1). */
+function startsWith(x: FeelRange, y: FeelRange): boolean {
+  const [s1, e1, s2, e2] = [x.start, x.end, y.start, y.end];
+  return (
+    eq(s1.value, s2.value) &&
+    s1.closed === s2.closed &&
+    (lt(e1.value, e2.value) || (eq(e1.value, e2.value) && (!e1.closed || e2.closed)))
+  );
+}
+
 const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, FeelFunction[]>([
   // BooleanBuiltinFunctions
   ['not', [builtin(['negand'], ([b]) => (typeof b === 'boolean' ? !b : null))]],
@@ -925,7 +1152,14 @@ const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, F
   ['ceiling', [roundingToWhole('CEILING'), rounding('CEILING')]],
   [
     'abs',
-    ['number', 'n'].map((param) => builtin([param], ([n]) => (isDec(n) ? n.abs() : undefined))),
+    ['number', 'n'].map((param) =>
+      builtin([param], ([n]) => {
+        if (isDec(n)) return n.abs();
+        if (isYearsMonths(n)) return new YearsMonthsDuration(Math.abs(n.totalMonths));
+        if (isDaysTime(n)) return new DaysTimeDuration(n.nanos < 0n ? -n.nanos : n.nanos);
+        return undefined;
+      })
+    ),
   ],
   [
     'modulo',
@@ -1143,6 +1377,7 @@ const BUILTINS: ReadonlyMap<string, readonly FeelFunction[]> = new Map<string, F
 
   // ConversionBuiltinFunctions
   ...TEMPORAL_BUILTINS,
+  ...RANGE_BUILTINS,
   [
     'number',
     [
