@@ -1,0 +1,1055 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:camunda="http://camunda.org/schema/1.0/dmn" xmlns:operaton="http://operaton.org/schema/1.0/dmn" id="dmn_tables" name="Decision tables as Operaton evaluates them" namespace="https://open-regels.nl/edge-rule-engine/test/dmn-tables">
+  <decision id="unique" name="unique" camunda:historyTimeToLive="1">
+    <description>UNIQUE: the one rule that matches</description>
+    <decisionTable id="table_10">
+      <input id="in_2">
+        <inputExpression id="ie_1"><text>n</text></inputExpression>
+      </input>
+      <output id="out_3" name="size" />
+      <rule id="rule_6">
+        <inputEntry id="ie_4"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_5"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_9">
+        <inputEntry id="ie_7"><text>&gt;= 10</text></inputEntry>
+        <outputEntry id="oe_8"><text>&quot;large&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="unique_two" name="unique_two" camunda:historyTimeToLive="1">
+    <description>UNIQUE with two matching rules fails</description>
+    <decisionTable id="table_20">
+      <input id="in_12">
+        <inputExpression id="ie_11"><text>n</text></inputExpression>
+      </input>
+      <output id="out_13" name="size" />
+      <rule id="rule_16">
+        <inputEntry id="ie_14"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_15"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_19">
+        <inputEntry id="ie_17"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="oe_18"><text>&quot;medium&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="unique_none" name="unique_none" camunda:historyTimeToLive="1">
+    <description>UNIQUE without a matching rule: no entry</description>
+    <decisionTable id="table_27">
+      <input id="in_22">
+        <inputExpression id="ie_21"><text>n</text></inputExpression>
+      </input>
+      <output id="out_23" name="size" />
+      <rule id="rule_26">
+        <inputEntry id="ie_24"><text>&gt; 100</text></inputEntry>
+        <outputEntry id="oe_25"><text>&quot;huge&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="first" name="first" camunda:historyTimeToLive="1">
+    <description>FIRST: the first rule that matches</description>
+    <decisionTable id="table_40" hitPolicy="FIRST">
+      <input id="in_29">
+        <inputExpression id="ie_28"><text>n</text></inputExpression>
+      </input>
+      <output id="out_30" name="size" />
+      <rule id="rule_33">
+        <inputEntry id="ie_31"><text>&gt; 100</text></inputEntry>
+        <outputEntry id="oe_32"><text>&quot;huge&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_36">
+        <inputEntry id="ie_34"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="oe_35"><text>&quot;medium&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_39">
+        <inputEntry id="ie_37"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_38"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="any_equal" name="any_equal" camunda:historyTimeToLive="1">
+    <description>ANY with equal outputs: one entry</description>
+    <decisionTable id="table_50" hitPolicy="ANY">
+      <input id="in_42">
+        <inputExpression id="ie_41"><text>n</text></inputExpression>
+      </input>
+      <output id="out_43" name="size" />
+      <rule id="rule_46">
+        <inputEntry id="ie_44"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_45"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_49">
+        <inputEntry id="ie_47"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="oe_48"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="any_different" name="any_different" camunda:historyTimeToLive="1">
+    <description>ANY with different outputs fails</description>
+    <decisionTable id="table_60" hitPolicy="ANY">
+      <input id="in_52">
+        <inputExpression id="ie_51"><text>n</text></inputExpression>
+      </input>
+      <output id="out_53" name="size" />
+      <rule id="rule_56">
+        <inputEntry id="ie_54"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_55"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_59">
+        <inputEntry id="ie_57"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="oe_58"><text>&quot;medium&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="any_number_types" name="any_number_types" camunda:historyTimeToLive="1">
+    <description>ANY compares Java values: 1 and 1.0 are the same Long</description>
+    <decisionTable id="table_70" hitPolicy="ANY">
+      <input id="in_62">
+        <inputExpression id="ie_61"><text>n</text></inputExpression>
+      </input>
+      <output id="out_63" name="v" />
+      <rule id="rule_66">
+        <inputEntry id="ie_64"><text>-</text></inputEntry>
+        <outputEntry id="oe_65"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_69">
+        <inputEntry id="ie_67"><text>-</text></inputEntry>
+        <outputEntry id="oe_68"><text>1.0</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="any_typed_untyped" name="any_typed_untyped" camunda:historyTimeToLive="1">
+    <description>ANY: a typed and an untyped value differ</description>
+    <decisionTable id="table_80" hitPolicy="ANY">
+      <input id="in_72">
+        <inputExpression id="ie_71"><text>n</text></inputExpression>
+      </input>
+      <output id="out_73" name="v" typeRef="integer" />
+      <rule id="rule_76">
+        <inputEntry id="ie_74"><text>-</text></inputEntry>
+        <outputEntry id="oe_75"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_79">
+        <inputEntry id="ie_77"><text>-</text></inputEntry>
+        <outputEntry id="oe_78"><text>2 - 1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="rule_order" name="rule_order" camunda:historyTimeToLive="1">
+    <description>RULE ORDER: every matching rule, in order</description>
+    <decisionTable id="table_93" hitPolicy="RULE ORDER">
+      <input id="in_82">
+        <inputExpression id="ie_81"><text>n</text></inputExpression>
+      </input>
+      <output id="out_83" name="size" />
+      <rule id="rule_86">
+        <inputEntry id="ie_84"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_85"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_89">
+        <inputEntry id="ie_87"><text>&gt; 100</text></inputEntry>
+        <outputEntry id="oe_88"><text>&quot;huge&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_92">
+        <inputEntry id="ie_90"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="oe_91"><text>&quot;medium&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="collect" name="collect" camunda:historyTimeToLive="1">
+    <description>COLLECT: every matching rule</description>
+    <decisionTable id="table_103" hitPolicy="COLLECT">
+      <input id="in_95">
+        <inputExpression id="ie_94"><text>n</text></inputExpression>
+      </input>
+      <output id="out_96" name="size" />
+      <rule id="rule_99">
+        <inputEntry id="ie_97"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_98"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_102">
+        <inputEntry id="ie_100"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="oe_101"><text>&quot;medium&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_untyped" name="sum_untyped" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of whole numbers: a Long</description>
+    <decisionTable id="table_116" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_105">
+        <inputExpression id="ie_104"><text>n</text></inputExpression>
+      </input>
+      <output id="out_106" name="v" />
+      <rule id="rule_109">
+        <inputEntry id="ie_107"><text>-</text></inputEntry>
+        <outputEntry id="oe_108"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_112">
+        <inputEntry id="ie_110"><text>-</text></inputEntry>
+        <outputEntry id="oe_111"><text>2</text></outputEntry>
+      </rule>
+      <rule id="rule_115">
+        <inputEntry id="ie_113"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_114"><text>3</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_mixed" name="sum_mixed" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of a whole and a fractional number: a Double</description>
+    <decisionTable id="table_129" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_118">
+        <inputExpression id="ie_117"><text>n</text></inputExpression>
+      </input>
+      <output id="out_119" name="v" />
+      <rule id="rule_122">
+        <inputEntry id="ie_120"><text>-</text></inputEntry>
+        <outputEntry id="oe_121"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_125">
+        <inputEntry id="ie_123"><text>-</text></inputEntry>
+        <outputEntry id="oe_124"><text>2.5</text></outputEntry>
+      </rule>
+      <rule id="rule_128">
+        <inputEntry id="ie_126"><text>-</text></inputEntry>
+        <outputEntry id="oe_127"><text>0.1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_integer" name="sum_integer" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of typeRef integer: an Integer, overflowing as Java does</description>
+    <decisionTable id="table_139" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_131">
+        <inputExpression id="ie_130"><text>n</text></inputExpression>
+      </input>
+      <output id="out_132" name="v" typeRef="integer" />
+      <rule id="rule_135">
+        <inputEntry id="ie_133"><text>-</text></inputEntry>
+        <outputEntry id="oe_134"><text>2147483647</text></outputEntry>
+      </rule>
+      <rule id="rule_138">
+        <inputEntry id="ie_136"><text>-</text></inputEntry>
+        <outputEntry id="oe_137"><text>1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_long" name="sum_long" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of typeRef long</description>
+    <decisionTable id="table_149" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_141">
+        <inputExpression id="ie_140"><text>n</text></inputExpression>
+      </input>
+      <output id="out_142" name="v" typeRef="long" />
+      <rule id="rule_145">
+        <inputEntry id="ie_143"><text>-</text></inputEntry>
+        <outputEntry id="oe_144"><text>2147483647</text></outputEntry>
+      </rule>
+      <rule id="rule_148">
+        <inputEntry id="ie_146"><text>-</text></inputEntry>
+        <outputEntry id="oe_147"><text>1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_double" name="sum_double" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of typeRef double</description>
+    <decisionTable id="table_159" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_151">
+        <inputExpression id="ie_150"><text>n</text></inputExpression>
+      </input>
+      <output id="out_152" name="v" typeRef="double" />
+      <rule id="rule_155">
+        <inputEntry id="ie_153"><text>-</text></inputEntry>
+        <outputEntry id="oe_154"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_158">
+        <inputEntry id="ie_156"><text>-</text></inputEntry>
+        <outputEntry id="oe_157"><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_strings" name="sum_strings" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of strings of numbers: parsed as Long</description>
+    <decisionTable id="table_169" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_161">
+        <inputExpression id="ie_160"><text>n</text></inputExpression>
+      </input>
+      <output id="out_162" name="v" />
+      <rule id="rule_165">
+        <inputEntry id="ie_163"><text>-</text></inputEntry>
+        <outputEntry id="oe_164"><text>&quot;3&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_168">
+        <inputEntry id="ie_166"><text>-</text></inputEntry>
+        <outputEntry id="oe_167"><text>&quot;4&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_string_decimal" name="sum_string_decimal" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of a string of a decimal: parsed as Double</description>
+    <decisionTable id="table_179" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_171">
+        <inputExpression id="ie_170"><text>n</text></inputExpression>
+      </input>
+      <output id="out_172" name="v" />
+      <rule id="rule_175">
+        <inputEntry id="ie_173"><text>-</text></inputEntry>
+        <outputEntry id="oe_174"><text>&quot;1e3&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_178">
+        <inputEntry id="ie_176"><text>-</text></inputEntry>
+        <outputEntry id="oe_177"><text>4</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_text" name="sum_text" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of text that is no number fails</description>
+    <decisionTable id="table_189" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_181">
+        <inputExpression id="ie_180"><text>n</text></inputExpression>
+      </input>
+      <output id="out_182" name="v" />
+      <rule id="rule_185">
+        <inputEntry id="ie_183"><text>-</text></inputEntry>
+        <outputEntry id="oe_184"><text>&quot;a&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_188">
+        <inputEntry id="ie_186"><text>-</text></inputEntry>
+        <outputEntry id="oe_187"><text>4</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_null" name="sum_null" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM with a null output</description>
+    <decisionTable id="table_199" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_191">
+        <inputExpression id="ie_190"><text>n</text></inputExpression>
+      </input>
+      <output id="out_192" name="v" />
+      <rule id="rule_195">
+        <inputEntry id="ie_193"><text>-</text></inputEntry>
+        <outputEntry id="oe_194"><text>null</text></outputEntry>
+      </rule>
+      <rule id="rule_198">
+        <inputEntry id="ie_196"><text>-</text></inputEntry>
+        <outputEntry id="oe_197"><text>4</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_typed_string" name="sum_typed_string" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of typeRef string fails</description>
+    <decisionTable id="table_209" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_201">
+        <inputExpression id="ie_200"><text>n</text></inputExpression>
+      </input>
+      <output id="out_202" name="v" typeRef="string" />
+      <rule id="rule_205">
+        <inputEntry id="ie_203"><text>-</text></inputEntry>
+        <outputEntry id="oe_204"><text>&quot;3&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_208">
+        <inputEntry id="ie_206"><text>-</text></inputEntry>
+        <outputEntry id="oe_207"><text>&quot;4&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_mixed_types" name="sum_mixed_types" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of an Integer and an untyped Long fails</description>
+    <decisionTable id="table_219" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_211">
+        <inputExpression id="ie_210"><text>n</text></inputExpression>
+      </input>
+      <output id="out_212" name="v" typeRef="integer" />
+      <rule id="rule_215">
+        <inputEntry id="ie_213"><text>-</text></inputEntry>
+        <outputEntry id="oe_214"><text>3</text></outputEntry>
+      </rule>
+      <rule id="rule_218">
+        <inputEntry id="ie_216"><text>-</text></inputEntry>
+        <outputEntry id="oe_217"><text>4</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_none" name="sum_none" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM without a matching rule: no entry</description>
+    <decisionTable id="table_226" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_221">
+        <inputExpression id="ie_220"><text>n</text></inputExpression>
+      </input>
+      <output id="out_222" name="v" />
+      <rule id="rule_225">
+        <inputEntry id="ie_223"><text>&gt; 100</text></inputEntry>
+        <outputEntry id="oe_224"><text>1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_compound" name="sum_compound" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM of two outputs fails</description>
+    <decisionTable id="table_235" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_228">
+        <inputExpression id="ie_227"><text>n</text></inputExpression>
+      </input>
+      <output id="out_229" name="a" />
+      <output id="out_230" name="b" />
+      <rule id="rule_234">
+        <inputEntry id="ie_231"><text>-</text></inputEntry>
+        <outputEntry id="oe_232"><text>1</text></outputEntry>
+        <outputEntry id="oe_233"><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="sum_blank" name="sum_blank" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM where the matching rule has a blank output</description>
+    <decisionTable id="table_245" hitPolicy="COLLECT" aggregation="SUM">
+      <input id="in_237">
+        <inputExpression id="ie_236"><text>n</text></inputExpression>
+      </input>
+      <output id="out_238" name="v" />
+      <rule id="rule_241">
+        <inputEntry id="ie_239"><text>-</text></inputEntry>
+        <outputEntry id="oe_240"><text></text></outputEntry>
+      </rule>
+      <rule id="rule_244">
+        <inputEntry id="ie_242"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_243"><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="min" name="min" camunda:historyTimeToLive="1">
+    <description>COLLECT MIN</description>
+    <decisionTable id="table_258" hitPolicy="COLLECT" aggregation="MIN">
+      <input id="in_247">
+        <inputExpression id="ie_246"><text>n</text></inputExpression>
+      </input>
+      <output id="out_248" name="v" />
+      <rule id="rule_251">
+        <inputEntry id="ie_249"><text>-</text></inputEntry>
+        <outputEntry id="oe_250"><text>3</text></outputEntry>
+      </rule>
+      <rule id="rule_254">
+        <inputEntry id="ie_252"><text>-</text></inputEntry>
+        <outputEntry id="oe_253"><text>-2</text></outputEntry>
+      </rule>
+      <rule id="rule_257">
+        <inputEntry id="ie_255"><text>-</text></inputEntry>
+        <outputEntry id="oe_256"><text>7</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="max_double" name="max_double" camunda:historyTimeToLive="1">
+    <description>COLLECT MAX of fractions</description>
+    <decisionTable id="table_271" hitPolicy="COLLECT" aggregation="MAX">
+      <input id="in_260">
+        <inputExpression id="ie_259"><text>n</text></inputExpression>
+      </input>
+      <output id="out_261" name="v" />
+      <rule id="rule_264">
+        <inputEntry id="ie_262"><text>-</text></inputEntry>
+        <outputEntry id="oe_263"><text>3.5</text></outputEntry>
+      </rule>
+      <rule id="rule_267">
+        <inputEntry id="ie_265"><text>-</text></inputEntry>
+        <outputEntry id="oe_266"><text>-2</text></outputEntry>
+      </rule>
+      <rule id="rule_270">
+        <inputEntry id="ie_268"><text>-</text></inputEntry>
+        <outputEntry id="oe_269"><text>7.25</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="count" name="count" camunda:historyTimeToLive="1">
+    <description>COLLECT COUNT: the number of matching rules with an output, of any type</description>
+    <decisionTable id="table_287" hitPolicy="COLLECT" aggregation="COUNT">
+      <input id="in_273">
+        <inputExpression id="ie_272"><text>n</text></inputExpression>
+      </input>
+      <output id="out_274" name="v" />
+      <rule id="rule_277">
+        <inputEntry id="ie_275"><text>-</text></inputEntry>
+        <outputEntry id="oe_276"><text>&quot;a&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_280">
+        <inputEntry id="ie_278"><text>-</text></inputEntry>
+        <outputEntry id="oe_279"><text>null</text></outputEntry>
+      </rule>
+      <rule id="rule_283">
+        <inputEntry id="ie_281"><text>-</text></inputEntry>
+        <outputEntry id="oe_282"><text></text></outputEntry>
+      </rule>
+      <rule id="rule_286">
+        <inputEntry id="ie_284"><text>&lt; 10</text></inputEntry>
+        <outputEntry id="oe_285"><text>date(&quot;2020-01-01&quot;)</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="compound" name="compound" camunda:historyTimeToLive="1">
+    <description>two outputs: an entry with both</description>
+    <decisionTable id="table_296">
+      <input id="in_289">
+        <inputExpression id="ie_288"><text>n</text></inputExpression>
+      </input>
+      <output id="out_290" name="size" />
+      <output id="out_291" name="double" typeRef="integer" />
+      <rule id="rule_295">
+        <inputEntry id="ie_292"><text>-</text></inputEntry>
+        <outputEntry id="oe_293"><text>&quot;any&quot;</text></outputEntry>
+        <outputEntry id="oe_294"><text>n * 2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="unnamed_output" name="unnamed_output" camunda:historyTimeToLive="1">
+    <description>a single output without a name</description>
+    <decisionTable id="table_303">
+      <input id="in_298">
+        <inputExpression id="ie_297"><text>n</text></inputExpression>
+      </input>
+      <output id="out_299" />
+      <rule id="rule_302">
+        <inputEntry id="ie_300"><text>-</text></inputEntry>
+        <outputEntry id="oe_301"><text>&quot;x&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="blank_output" name="blank_output" camunda:historyTimeToLive="1">
+    <description>a blank output entry leaves the output out of the entry</description>
+    <decisionTable id="table_316" hitPolicy="RULE ORDER">
+      <input id="in_305">
+        <inputExpression id="ie_304"><text>n</text></inputExpression>
+      </input>
+      <output id="out_306" name="a" />
+      <output id="out_307" name="b" />
+      <rule id="rule_311">
+        <inputEntry id="ie_308"><text>-</text></inputEntry>
+        <outputEntry id="oe_309"><text>1</text></outputEntry>
+        <outputEntry id="oe_310"><text></text></outputEntry>
+      </rule>
+      <rule id="rule_315">
+        <inputEntry id="ie_312"><text>-</text></inputEntry>
+        <outputEntry id="oe_313"><text></text></outputEntry>
+        <outputEntry id="oe_314"><text></text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="output_types" name="output_types" camunda:historyTimeToLive="1">
+    <description>output typeRefs convert as for a literal expression</description>
+    <decisionTable id="table_329">
+      <input id="in_318">
+        <inputExpression id="ie_317"><text>n</text></inputExpression>
+      </input>
+      <output id="out_319" name="s" typeRef="string" />
+      <output id="out_320" name="b" typeRef="boolean" />
+      <output id="out_321" name="l" typeRef="long" />
+      <output id="out_322" name="d" typeRef="double" />
+      <rule id="rule_328">
+        <inputEntry id="ie_323"><text>-</text></inputEntry>
+        <outputEntry id="oe_324"><text>n</text></outputEntry>
+        <outputEntry id="oe_325"><text>&quot;true&quot;</text></outputEntry>
+        <outputEntry id="oe_326"><text>5</text></outputEntry>
+        <outputEntry id="oe_327"><text>1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="output_invalid" name="output_invalid" camunda:historyTimeToLive="1">
+    <description>an output that its typeRef refuses fails</description>
+    <decisionTable id="table_336">
+      <input id="in_331">
+        <inputExpression id="ie_330"><text>n</text></inputExpression>
+      </input>
+      <output id="out_332" name="i" typeRef="integer" />
+      <rule id="rule_335">
+        <inputEntry id="ie_333"><text>-</text></inputEntry>
+        <outputEntry id="oe_334"><text>&quot;x&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="output_uses_inputs" name="output_uses_inputs" camunda:historyTimeToLive="1">
+    <description>an output entry sees the variables, not the input value</description>
+    <decisionTable id="table_343">
+      <input id="in_338">
+        <inputExpression id="ie_337"><text>n + 1</text></inputExpression>
+      </input>
+      <output id="out_339" name="v" />
+      <rule id="rule_342">
+        <inputEntry id="ie_340"><text>-</text></inputEntry>
+        <outputEntry id="oe_341"><text>[n, cellInput]</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="output_error_later_rule" name="output_error_later_rule" camunda:historyTimeToLive="1">
+    <description>FIRST still evaluates the output of every matching rule</description>
+    <decisionTable id="table_353" hitPolicy="FIRST">
+      <input id="in_345">
+        <inputExpression id="ie_344"><text>n</text></inputExpression>
+      </input>
+      <output id="out_346" name="v" />
+      <rule id="rule_349">
+        <inputEntry id="ie_347"><text>-</text></inputEntry>
+        <outputEntry id="oe_348"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_352">
+        <inputEntry id="ie_350"><text>-</text></inputEntry>
+        <outputEntry id="oe_351"><text>substring(&quot;a&quot;, 5)</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="blank_entries" name="blank_entries" camunda:historyTimeToLive="1">
+    <description>a blank input entry and - match anything, null included</description>
+    <decisionTable id="table_367" hitPolicy="RULE ORDER">
+      <input id="in_355">
+        <inputExpression id="ie_354"><text>n</text></inputExpression>
+      </input>
+      <input id="in_357">
+        <inputExpression id="ie_356"><text>s</text></inputExpression>
+      </input>
+      <output id="out_358" name="v" />
+      <rule id="rule_362">
+        <inputEntry id="ie_359"><text></text></inputEntry>
+        <inputEntry id="ie_360"><text>-</text></inputEntry>
+        <outputEntry id="oe_361"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_366">
+        <inputEntry id="ie_363"><text>-</text></inputEntry>
+        <inputEntry id="ie_364"><text></text></inputEntry>
+        <outputEntry id="oe_365"><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_variable" name="input_variable" camunda:historyTimeToLive="1">
+    <description>an input entry names the input by its inputVariable</description>
+    <decisionTable id="table_377">
+      <input id="in_369" camunda:inputVariable="x">
+        <inputExpression id="ie_368"><text>n</text></inputExpression>
+      </input>
+      <output id="out_370" name="v" />
+      <rule id="rule_373">
+        <inputEntry id="ie_371"><text>x &lt; 10</text></inputEntry>
+        <outputEntry id="oe_372"><text>&quot;small &quot; + string(x)</text></outputEntry>
+      </rule>
+      <rule id="rule_376">
+        <inputEntry id="ie_374"><text>x &gt;= 10</text></inputEntry>
+        <outputEntry id="oe_375"><text>&quot;large&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="question_mark" name="question_mark" camunda:historyTimeToLive="1">
+    <description>an input entry with ? and cellInput</description>
+    <decisionTable id="table_390" hitPolicy="RULE ORDER">
+      <input id="in_379">
+        <inputExpression id="ie_378"><text>n</text></inputExpression>
+      </input>
+      <output id="out_380" name="v" />
+      <rule id="rule_383">
+        <inputEntry id="ie_381"><text>? &lt; 10</text></inputEntry>
+        <outputEntry id="oe_382"><text>&quot;?&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_386">
+        <inputEntry id="ie_384"><text>cellInput &lt; 10</text></inputEntry>
+        <outputEntry id="oe_385"><text>&quot;cellInput&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_389">
+        <inputEntry id="ie_387"><text>odd(?)</text></inputEntry>
+        <outputEntry id="oe_388"><text>&quot;odd&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_typeref" name="input_typeref" camunda:historyTimeToLive="1">
+    <description>the input expression typeRef converts the input</description>
+    <decisionTable id="table_403" hitPolicy="RULE ORDER">
+      <input id="in_392">
+        <inputExpression id="ie_391" typeRef="string"><text>n</text></inputExpression>
+      </input>
+      <output id="out_393" name="v" />
+      <rule id="rule_396">
+        <inputEntry id="ie_394"><text>&quot;5&quot;</text></inputEntry>
+        <outputEntry id="oe_395"><text>&quot;the string 5&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_399">
+        <inputEntry id="ie_397"><text>5</text></inputEntry>
+        <outputEntry id="oe_398"><text>&quot;the number 5&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_402">
+        <inputEntry id="ie_400"><text>-</text></inputEntry>
+        <outputEntry id="oe_401"><text>cellInput</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_typeref_invalid" name="input_typeref_invalid" camunda:historyTimeToLive="1">
+    <description>an input that its typeRef refuses fails</description>
+    <decisionTable id="table_410">
+      <input id="in_405">
+        <inputExpression id="ie_404" typeRef="integer"><text>s</text></inputExpression>
+      </input>
+      <output id="out_406" name="v" />
+      <rule id="rule_409">
+        <inputEntry id="ie_407"><text>-</text></inputEntry>
+        <outputEntry id="oe_408"><text>1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_no_text" name="input_no_text" camunda:historyTimeToLive="1">
+    <description>an input expression without text is null</description>
+    <decisionTable id="table_420">
+      <input id="in_412">
+        <inputExpression id="ie_411" />
+      </input>
+      <output id="out_413" name="v" />
+      <rule id="rule_416">
+        <inputEntry id="ie_414"><text>null</text></inputEntry>
+        <outputEntry id="oe_415"><text>&quot;null&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_419">
+        <inputEntry id="ie_417"><text>not(null)</text></inputEntry>
+        <outputEntry id="oe_418"><text>&quot;not null&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_entry_variables" name="input_entry_variables" camunda:historyTimeToLive="1">
+    <description>an input entry sees the other variables</description>
+    <decisionTable id="table_430">
+      <input id="in_422">
+        <inputExpression id="ie_421"><text>n</text></inputExpression>
+      </input>
+      <output id="out_423" name="v" />
+      <rule id="rule_426">
+        <inputEntry id="ie_424"><text>&lt; limit</text></inputEntry>
+        <outputEntry id="oe_425"><text>&quot;below&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_429">
+        <inputEntry id="ie_427"><text>&gt;= limit</text></inputEntry>
+        <outputEntry id="oe_428"><text>&quot;not below&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_entry_error" name="input_entry_error" camunda:historyTimeToLive="1">
+    <description>an input entry that fails, fails the decision</description>
+    <decisionTable id="table_437">
+      <input id="in_432">
+        <inputExpression id="ie_431"><text>n</text></inputExpression>
+      </input>
+      <output id="out_433" name="v" />
+      <rule id="rule_436">
+        <inputEntry id="ie_434"><text>substring(&quot;a&quot;, 5)</text></inputEntry>
+        <outputEntry id="oe_435"><text>1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_entry_error_skipped" name="input_entry_error_skipped" camunda:historyTimeToLive="1">
+    <description>an input entry of a rule already excluded is not evaluated</description>
+    <decisionTable id="table_451">
+      <input id="in_439">
+        <inputExpression id="ie_438"><text>n</text></inputExpression>
+      </input>
+      <input id="in_441">
+        <inputExpression id="ie_440"><text>s</text></inputExpression>
+      </input>
+      <output id="out_442" name="v" />
+      <rule id="rule_446">
+        <inputEntry id="ie_443"><text>&gt; 100</text></inputEntry>
+        <inputEntry id="ie_444"><text>substring(&quot;a&quot;, 5)</text></inputEntry>
+        <outputEntry id="oe_445"><text>1</text></outputEntry>
+      </rule>
+      <rule id="rule_450">
+        <inputEntry id="ie_447"><text>-</text></inputEntry>
+        <inputEntry id="ie_448"><text>-</text></inputEntry>
+        <outputEntry id="oe_449"><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="list_input" name="list_input" camunda:historyTimeToLive="1">
+    <description>a list as input: list tests and ?</description>
+    <decisionTable id="table_461" hitPolicy="RULE ORDER">
+      <input id="in_453">
+        <inputExpression id="ie_452"><text>[n, 2]</text></inputExpression>
+      </input>
+      <output id="out_454" name="v" />
+      <rule id="rule_457">
+        <inputEntry id="ie_455"><text>count(?) = 2</text></inputEntry>
+        <outputEntry id="oe_456"><text>&quot;two items&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_460">
+        <inputEntry id="ie_458"><text>[5, 2]</text></inputEntry>
+        <outputEntry id="oe_459"><text>&quot;equal&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="two_inputs" name="two_inputs" camunda:historyTimeToLive="1">
+    <description>two inputs: a rule matches when both entries do</description>
+    <decisionTable id="table_479" hitPolicy="RULE ORDER">
+      <input id="in_463">
+        <inputExpression id="ie_462"><text>n</text></inputExpression>
+      </input>
+      <input id="in_465">
+        <inputExpression id="ie_464"><text>s</text></inputExpression>
+      </input>
+      <output id="out_466" name="v" />
+      <rule id="rule_470">
+        <inputEntry id="ie_467"><text>&lt; 10</text></inputEntry>
+        <inputEntry id="ie_468"><text>&quot;b&quot;</text></inputEntry>
+        <outputEntry id="oe_469"><text>&quot;small b&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_474">
+        <inputEntry id="ie_471"><text>&lt; 10</text></inputEntry>
+        <inputEntry id="ie_472"><text>not(&quot;b&quot;)</text></inputEntry>
+        <outputEntry id="oe_473"><text>&quot;small other&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_478">
+        <inputEntry id="ie_475"><text>&gt;= 10</text></inputEntry>
+        <inputEntry id="ie_476"><text>-</text></inputEntry>
+        <outputEntry id="oe_477"><text>&quot;large&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_no_text_global" name="input_no_text_global" camunda:historyTimeToLive="1">
+    <description>without an input expression, the entries see a variable cellInput</description>
+    <decisionTable id="table_489">
+      <input id="in_481">
+        <inputExpression id="ie_480" />
+      </input>
+      <output id="out_482" name="v" />
+      <rule id="rule_485">
+        <inputEntry id="ie_483"><text>&quot;global&quot;</text></inputEntry>
+        <outputEntry id="oe_484"><text>&quot;the variable&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_488">
+        <inputEntry id="ie_486"><text>null</text></inputEntry>
+        <outputEntry id="oe_487"><text>&quot;null&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_shadows_global" name="input_shadows_global" camunda:historyTimeToLive="1">
+    <description>with an input expression, the input hides a variable cellInput</description>
+    <decisionTable id="table_499" hitPolicy="RULE ORDER">
+      <input id="in_491">
+        <inputExpression id="ie_490"><text>n</text></inputExpression>
+      </input>
+      <output id="out_492" name="v" />
+      <rule id="rule_495">
+        <inputEntry id="ie_493"><text>&quot;global&quot;</text></inputEntry>
+        <outputEntry id="oe_494"><text>&quot;the variable&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_498">
+        <inputEntry id="ie_496"><text>5</text></inputEntry>
+        <outputEntry id="oe_497"><text>&quot;the input&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="input_variable_operaton" name="input_variable_operaton" camunda:historyTimeToLive="1">
+    <description>operaton:inputVariable names the input as camunda:inputVariable does</description>
+    <decisionTable id="table_506">
+      <input id="in_501" operaton:inputVariable="y">
+        <inputExpression id="ie_500"><text>n</text></inputExpression>
+      </input>
+      <output id="out_502" name="v" />
+      <rule id="rule_505">
+        <inputEntry id="ie_503"><text>y &lt; 10</text></inputEntry>
+        <outputEntry id="oe_504"><text>&quot;small&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="output_unknown_typeref" name="output_unknown_typeref" camunda:historyTimeToLive="1">
+    <description>an output typeRef Operaton has no transformer for leaves the value untyped</description>
+    <decisionTable id="table_513">
+      <input id="in_508">
+        <inputExpression id="ie_507"><text>n</text></inputExpression>
+      </input>
+      <output id="out_509" name="v" typeRef="number" />
+      <rule id="rule_512">
+        <inputEntry id="ie_510"><text>-</text></inputEntry>
+        <outputEntry id="oe_511"><text>n</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="count_none" name="count_none" camunda:historyTimeToLive="1">
+    <description>COLLECT COUNT without a matching rule: an entry without a name</description>
+    <decisionTable id="table_520" hitPolicy="COLLECT" aggregation="COUNT">
+      <input id="in_515">
+        <inputExpression id="ie_514"><text>n</text></inputExpression>
+      </input>
+      <output id="out_516" name="v" />
+      <rule id="rule_519">
+        <inputEntry id="ie_517"><text>&gt; 100</text></inputEntry>
+        <outputEntry id="oe_518"><text>1</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="count_blank" name="count_blank" camunda:historyTimeToLive="1">
+    <description>COLLECT COUNT of blank outputs only</description>
+    <decisionTable id="table_527" hitPolicy="COLLECT" aggregation="COUNT">
+      <input id="in_522">
+        <inputExpression id="ie_521"><text>n</text></inputExpression>
+      </input>
+      <output id="out_523" name="v" />
+      <rule id="rule_526">
+        <inputEntry id="ie_524"><text>-</text></inputEntry>
+        <outputEntry id="oe_525"><text></text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="min_typed_long" name="min_typed_long" camunda:historyTimeToLive="1">
+    <description>COLLECT MIN of typeRef long</description>
+    <decisionTable id="table_537" hitPolicy="COLLECT" aggregation="MIN">
+      <input id="in_529">
+        <inputExpression id="ie_528"><text>n</text></inputExpression>
+      </input>
+      <output id="out_530" name="v" typeRef="long" />
+      <rule id="rule_533">
+        <inputEntry id="ie_531"><text>-</text></inputEntry>
+        <outputEntry id="oe_532"><text>9007199254740993</text></outputEntry>
+      </rule>
+      <rule id="rule_536">
+        <inputEntry id="ie_534"><text>-</text></inputEntry>
+        <outputEntry id="oe_535"><text>9007199254740995</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="collect_list_outputs" name="collect_list_outputs" camunda:historyTimeToLive="1">
+    <description>COLLECT of list and context outputs</description>
+    <decisionTable id="table_547" hitPolicy="COLLECT">
+      <input id="in_539">
+        <inputExpression id="ie_538"><text>n</text></inputExpression>
+      </input>
+      <output id="out_540" name="v" />
+      <rule id="rule_543">
+        <inputEntry id="ie_541"><text>-</text></inputEntry>
+        <outputEntry id="oe_542"><text>[1, &quot;a&quot;, null]</text></outputEntry>
+      </rule>
+      <rule id="rule_546">
+        <inputEntry id="ie_544"><text>-</text></inputEntry>
+        <outputEntry id="oe_545"><text>{a: 1.5}</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="any_lists" name="any_lists" camunda:historyTimeToLive="1">
+    <description>ANY compares lists by their items</description>
+    <decisionTable id="table_557" hitPolicy="ANY">
+      <input id="in_549">
+        <inputExpression id="ie_548"><text>n</text></inputExpression>
+      </input>
+      <output id="out_550" name="v" />
+      <rule id="rule_553">
+        <inputEntry id="ie_551"><text>-</text></inputEntry>
+        <outputEntry id="oe_552"><text>[1, 2]</text></outputEntry>
+      </rule>
+      <rule id="rule_556">
+        <inputEntry id="ie_554"><text>-</text></inputEntry>
+        <outputEntry id="oe_555"><text>[1, 1 + 1]</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="pass_count_none" name="pass_count_none" camunda:historyTimeToLive="1">
+    <description>an entry without a name passes nothing</description>
+    <variable id="var_559" name="pass_count_none" />
+    <informationRequirement id="req_558">
+      <requiredDecision href="#count_none" />
+    </informationRequirement>
+    <literalExpression id="lit_560">
+      <text>v</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_single" name="pass_single" camunda:historyTimeToLive="1">
+    <description>a single entry passes each output as a variable</description>
+    <variable id="var_562" name="pass_single" />
+    <informationRequirement id="req_561">
+      <requiredDecision href="#compound" />
+    </informationRequirement>
+    <literalExpression id="lit_563">
+      <text>{size: size, double: double}</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_collect" name="pass_collect" camunda:historyTimeToLive="1">
+    <description>COLLECT passes each output as a list, even for one entry</description>
+    <variable id="var_565" name="pass_collect" />
+    <informationRequirement id="req_564">
+      <requiredDecision href="#collect" />
+    </informationRequirement>
+    <literalExpression id="lit_566">
+      <text>size</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_rule_order" name="pass_rule_order" camunda:historyTimeToLive="1">
+    <description>RULE ORDER passes each output as a list</description>
+    <variable id="var_568" name="pass_rule_order" />
+    <informationRequirement id="req_567">
+      <requiredDecision href="#rule_order" />
+    </informationRequirement>
+    <literalExpression id="lit_569">
+      <text>size</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_first" name="pass_first" camunda:historyTimeToLive="1">
+    <description>FIRST passes the output itself</description>
+    <variable id="var_571" name="pass_first" />
+    <informationRequirement id="req_570">
+      <requiredDecision href="#first" />
+    </informationRequirement>
+    <literalExpression id="lit_572">
+      <text>size</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_sum" name="pass_sum" camunda:historyTimeToLive="1">
+    <description>COLLECT SUM passes the sum</description>
+    <variable id="var_574" name="pass_sum" />
+    <informationRequirement id="req_573">
+      <requiredDecision href="#sum_untyped" />
+    </informationRequirement>
+    <literalExpression id="lit_575">
+      <text>v</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_none" name="pass_none" camunda:historyTimeToLive="1">
+    <description>no entry passes nothing</description>
+    <variable id="var_577" name="pass_none" />
+    <informationRequirement id="req_576">
+      <requiredDecision href="#unique_none" />
+    </informationRequirement>
+    <literalExpression id="lit_578">
+      <text>is defined(size)</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_blank" name="pass_blank" camunda:historyTimeToLive="1">
+    <description>blank outputs: a list only of the entries that have the output</description>
+    <variable id="var_580" name="pass_blank" />
+    <informationRequirement id="req_579">
+      <requiredDecision href="#blank_output" />
+    </informationRequirement>
+    <literalExpression id="lit_581">
+      <text>{a: a, b: if is defined(b) then b else &quot;undefined&quot;}</text>
+    </literalExpression>
+  </decision>
+  <decision id="pass_unnamed" name="pass_unnamed" camunda:historyTimeToLive="1">
+    <description>an output without a name</description>
+    <variable id="var_583" name="pass_unnamed" />
+    <informationRequirement id="req_582">
+      <requiredDecision href="#unnamed_output" />
+    </informationRequirement>
+    <literalExpression id="lit_584">
+      <text>is defined(cellInput)</text>
+    </literalExpression>
+  </decision>
+  <decision id="table_on_literal" name="table_on_literal" camunda:historyTimeToLive="1">
+    <description>a table whose input is another decision</description>
+    <informationRequirement id="req_585">
+      <requiredDecision href="#lit_n" />
+    </informationRequirement>
+    <decisionTable id="table_595">
+      <input id="in_587">
+        <inputExpression id="ie_586"><text>lit_n</text></inputExpression>
+      </input>
+      <output id="out_588" name="v" />
+      <rule id="rule_591">
+        <inputEntry id="ie_589"><text>&lt; 20</text></inputEntry>
+        <outputEntry id="oe_590"><text>&quot;below 20&quot;</text></outputEntry>
+      </rule>
+      <rule id="rule_594">
+        <inputEntry id="ie_592"><text>&gt;= 20</text></inputEntry>
+        <outputEntry id="oe_593"><text>&quot;20 or more&quot;</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="lit_n" name="lit_n" camunda:historyTimeToLive="1">
+    <description>a literal that a table requires</description>
+    <variable id="var_596" name="lit_n" />
+    <literalExpression id="lit_597">
+      <text>n * 2</text>
+    </literalExpression>
+  </decision>
+</definitions>

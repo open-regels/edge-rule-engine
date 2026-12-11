@@ -195,7 +195,7 @@ export function fromRestDate(text: string): FeelLocalDateTime | undefined {
 }
 
 /** `Double.parseDouble`, without hexadecimal notation; undefined where Java throws. */
-function parseJavaDouble(text: string): number | undefined {
+export function parseJavaDouble(text: string): number | undefined {
   const trimmed = javaTrim(text);
   const match = /^([+-]?)(?:(NaN)|(Infinity)|((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)[fFdD]?)$/.exec(
     trimmed
@@ -209,7 +209,7 @@ function parseJavaDouble(text: string): number | undefined {
 }
 
 /** Java's `String.trim`: removes every character up to U+0020 from both ends. */
-function javaTrim(text: string): string {
+export function javaTrim(text: string): string {
   let start = 0;
   let end = text.length;
   while (start < end && text.charCodeAt(start) <= 0x20) start++;

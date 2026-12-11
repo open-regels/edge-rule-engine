@@ -1,0 +1,33 @@
+{
+  "description": "DMN TCK compliance-level-2/0004-simpletable-U, 0004-simpletable-U-test-01.xml, test case 002.",
+  "origin": "https://github.com/dmn-tck/tck/blob/ce9dbb4fd378cd5e07f38282dd32ad253b22d940/TestCases/compliance-level-2/0004-simpletable-U/0004-simpletable-U-test-01.xml",
+  "model": "tck-0004-simpletable-U.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "Age": {
+      "type": "Integer",
+      "value": 17
+    },
+    "RiskCategory": {
+      "type": "String",
+      "value": "Medium"
+    },
+    "isAffordable": {
+      "type": "Boolean",
+      "value": true
+    }
+  },
+  "expected": {
+    "_3b2953a3-745f-4d2e-b55d-75c8c5ae653c": {
+      "error": {
+        "message": "",
+        "status": 400,
+        "type": "InvalidRequestException"
+      }
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

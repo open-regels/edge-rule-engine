@@ -1,13 +1,23 @@
 // A DMN model: its decisions, the requirements between them, and their evaluation as Operaton
 // 2.1.5 evaluates them (DefaultDmnTransform, DefaultDmnDecisionContext,
-// DecisionLiteralExpressionEvaluationHandler).
+// DecisionLiteralExpressionEvaluationHandler; decision tables in table.ts).
 import { UnsupportedError } from '../feel/errors.ts';
 import { fromJs, toJs } from '../feel/convert.ts';
-import { FeelSyntaxError, parseExpression, type FeelExpression } from '../feel/index.ts';
+import type { FeelExpression } from '../feel/index.ts';
 import type { Failure } from '../feel/scope.ts';
 import type { Val } from '../feel/values.ts';
-import { type TypedValue, typed } from './java.ts';
+import { DecisionEvaluationError, DecisionNotFoundError, DmnModelError } from './errors.ts';
+import { CompiledFeel, DecisionEvaluation } from './expressions.ts';
+import {
+  collectsLists,
+  type DecisionTable,
+  evaluateTable,
+  readTable,
+  type ResultEntry,
+} from './table.ts';
 import { parseXml, type XmlElement } from './xml.ts';
+
+export { DecisionEvaluationError, DecisionNotFoundError, DmnModelError } from './errors.ts';
 
 /** The DMN namespaces Operaton reads: 1.1 (and its alternative), 1.2, 1.3 (and its alternative), 1.4, 1.5. */
 export const DMN_NAMESPACES: readonly string[] = [
@@ -47,28 +57,6 @@ const DECISION_LOGIC = new Set([
   'some',
 ]);
 
-/** The model cannot be evaluated: it is not DMN, or breaks a rule Operaton enforces. */
-export class DmnModelError extends Error {
-  override readonly name = 'DmnModelError';
-}
-
-/** A decision failed: its expression failed as a whole, or its result has the wrong type. */
-export class DecisionEvaluationError extends Error {
-  override readonly name = 'DecisionEvaluationError';
-  readonly decision: string;
-  readonly failures: readonly Failure[];
-  constructor(decision: string, message: string, failures: readonly Failure[]) {
-    super(message);
-    this.decision = decision;
-    this.failures = failures;
-  }
-}
-
-/** The model has no decision with this key (its id). */
-export class DecisionNotFoundError extends Error {
-  override readonly name = 'DecisionNotFoundError';
-}
-
 export interface DecisionFailures {
   /** The key of the decision whose evaluation recorded them. */
   readonly decision: string;
@@ -77,23 +65,27 @@ export interface DecisionFailures {
 
 /**
  * The result of a decision, shaped as Operaton's DmnDecisionResult: a list of entries, each a map
- * from output name to value. A literal expression has one entry with one output: its variable.
+ * from output name to value. A literal expression has one entry with one output: its variable. A
+ * decision table has an entry per rule its hit policy keeps, or a single one for an aggregation.
  */
 export class DecisionResult {
-  /** The entries with their values as plain JavaScript (numbers as JSON numbers). */
+  /**
+   * The entries with their values as plain JavaScript (numbers as JSON numbers). An output
+   * without a name, null in `typedResultList`, has the name '' here.
+   */
   readonly resultList: readonly Readonly<Record<string, unknown>>[];
   /** The entries with their values as FEEL values and their Java types. */
-  readonly typedResultList: readonly ReadonlyMap<string, TypedValue>[];
+  readonly typedResultList: readonly ResultEntry[];
   /**
    * What feel-scala recorded without failing, per evaluated decision, required decisions first.
    * Operaton only logs these; here they explain a null.
    */
   readonly failures: readonly DecisionFailures[];
 
-  constructor(entries: ReadonlyMap<string, TypedValue>[], failures: DecisionFailures[]) {
+  constructor(entries: ResultEntry[], failures: DecisionFailures[]) {
     this.typedResultList = entries;
     this.resultList = entries.map((entry) =>
-      Object.fromEntries([...entry].map(([name, { value }]) => [name, toJs(value)]))
+      Object.fromEntries([...entry].map(([name, { value }]) => [name ?? '', toJs(value)]))
     );
     this.failures = failures;
   }
@@ -122,18 +114,25 @@ export class Decision {
   /** The decision's id, which Operaton uses as its key. */
   readonly key: string;
   readonly name: string | undefined;
-  /** The name of the decision's result, for its caller and for the decisions that require it. */
-  readonly variable: string;
+  /**
+   * For a literal expression, the name of its result, for its caller and for the decisions that
+   * require it. A decision table names its results after its outputs.
+   */
+  readonly variable: string | undefined;
+  /** For a literal expression, the type of its result. */
   readonly typeRef: string | undefined;
   /** The FEEL text of the literal expression. */
   readonly expression: string | undefined;
+  /** The decision table, when the decision is one. */
+  readonly table: DecisionTable | undefined;
   /** The decisions this one requires, in the order the model lists them. */
   readonly requiredDecisions: readonly Decision[];
-  #compiled: FeelExpression | undefined;
+  /** @internal */
+  readonly feel = new CompiledFeel();
 
   /** @internal */
   constructor(
-    fields: Omit<Decision, 'requiredDecisions' | 'compiled'>,
+    fields: Omit<Decision, 'requiredDecisions' | 'compiled' | 'feel'>,
     requiredDecisions: Decision[]
   ) {
     this.key = fields.key;
@@ -141,6 +140,7 @@ export class Decision {
     this.variable = fields.variable;
     this.typeRef = fields.typeRef;
     this.expression = fields.expression;
+    this.table = fields.table;
     this.requiredDecisions = requiredDecisions;
   }
 
@@ -156,8 +156,7 @@ export class Decision {
         []
       );
     }
-    this.#compiled ??= parseExpression(this.expression);
-    return this.#compiled;
+    return this.feel.expression(this.expression);
   }
 }
 
@@ -181,7 +180,8 @@ export class DmnModel {
   /**
    * Evaluates a decision and, first, every decision it requires, each once. Variables are FEEL
    * values or plain JavaScript values (`fromJs`); each required decision's result is added to
-   * them under its variable name, replacing an input of that name, as in Operaton.
+   * them, replacing an input of the same name, as in Operaton: a single entry as its outputs, more
+   * entries, or any of a COLLECT or RULE ORDER table without aggregation, as a list per output.
    */
   evaluateDecision(key: string, variables: Variables = {}): DecisionResult {
     const decision = this.decisions.get(key);
@@ -194,48 +194,54 @@ export class DmnModel {
       )
     );
     const failures: DecisionFailures[] = [];
-    let result: TypedValue = { type: 'Null', value: null };
+    let entries: ResultEntry[] = [];
     for (const next of evaluationOrder(decision)) {
-      result = evaluateLiteral(next, scope, failures);
-      if (next !== decision) scope.set(next.variable, result.value);
+      const evaluation = new DecisionEvaluation(next.key, next.feel);
+      try {
+        entries = evaluate(next, scope, evaluation);
+      } finally {
+        if (evaluation.failures.length > 0) {
+          failures.push({ decision: next.key, failures: evaluation.failures });
+        }
+      }
+      if (next !== decision) addResult(next, entries, scope);
     }
-    return new DecisionResult([new Map([[decision.variable, result]])], failures);
+    return new DecisionResult(entries, failures);
   }
 }
 
-function evaluateLiteral(
+function evaluate(
   decision: Decision,
   scope: ReadonlyMap<string, Val>,
-  failures: DecisionFailures[]
-): TypedValue {
-  let compiled: FeelExpression;
-  try {
-    compiled = decision.compiled();
-  } catch (error) {
-    // Operaton parses an expression when it evaluates it: a syntax error fails the decision.
-    if (!(error instanceof FeelSyntaxError)) throw error;
-    throw new DecisionEvaluationError(
-      decision.key,
-      `Failed to evaluate decision '${decision.key}': ${error.message}`,
-      []
+  evaluation: DecisionEvaluation
+): ResultEntry[] {
+  const { table, variable, expression } = decision;
+  if (table) return evaluateTable(table, scope, evaluation);
+  if (variable === undefined || expression === undefined) {
+    throw evaluation.error(`Decision '${decision.key}' has no expression text`);
+  }
+  const value = evaluation.value(expression, scope);
+  return [new Map([[variable, evaluation.typed(decision.typeRef, value)]])];
+}
+
+/** DefaultDmnDecisionContext.addResultToVariableContext. */
+function addResult(decision: Decision, entries: ResultEntry[], scope: Map<string, Val>) {
+  const [single] = entries;
+  if (!single) return;
+  if (entries.length === 1 && !collectsLists(decision.table)) {
+    for (const [name, { value }] of single) if (name !== null) scope.set(name, value);
+    return;
+  }
+  const names = new Set(entries.flatMap((entry) => [...entry.keys()]));
+  for (const name of names) {
+    if (name === null) continue;
+    scope.set(
+      name,
+      entries.flatMap((entry) => {
+        const typedValue = entry.get(name);
+        return typedValue ? [typedValue.value] : [];
+      })
     );
-  }
-  const evaluation = compiled.evaluate(scope);
-  if (evaluation.failures.length > 0) {
-    failures.push({ decision: decision.key, failures: evaluation.failures });
-  }
-  if (!evaluation.ok) {
-    throw new DecisionEvaluationError(
-      decision.key,
-      `Failed to evaluate decision '${decision.key}': ${evaluation.error}`,
-      evaluation.failures
-    );
-  }
-  try {
-    return typed(decision.typeRef, evaluation.value);
-  } catch (error) {
-    if (error instanceof UnsupportedError) throw error;
-    throw new DecisionEvaluationError(decision.key, (error as Error).message, evaluation.failures);
   }
 }
 
@@ -250,9 +256,10 @@ function evaluationOrder(decision: Decision, order: Decision[] = []): Decision[]
 interface DecisionElement {
   key: string;
   name: string | undefined;
-  variable: string;
+  variable: string | undefined;
   typeRef: string | undefined;
   expression: string | undefined;
+  table: DecisionTable | undefined;
   requires: string[];
 }
 
@@ -321,10 +328,7 @@ function readDecision(
   const logic = element.children.find((child) => child.ns === ns && DECISION_LOGIC.has(child.name));
   // Operaton skips a decision without decision logic: it is not deployed as a decision.
   if (!logic) return undefined;
-  if (logic.name === 'decisionTable') {
-    throw new UnsupportedError(`Decision '${key}' is a decision table: not supported yet`);
-  }
-  if (logic.name !== 'literalExpression') {
+  if (logic.name !== 'literalExpression' && logic.name !== 'decisionTable') {
     throw new UnsupportedError(
       `Decision '${key}' is a ${logic.name}: Operaton evaluates only decision tables and literal expressions`
     );
@@ -334,24 +338,17 @@ function readDecision(
       `Decision '${key}' requires a business knowledge model, which Operaton does not evaluate`
     );
   }
-  const variable = own(element, 'variable')[0];
-  const variableName = variable?.attributes.get('name');
-  if (!variable || !variableName) {
-    throw new DmnModelError(`Decision '${key}' has a literal expression but no variable name`);
-  }
-  const typeRef = variable.attributes.get('typeRef');
-
-  const language =
-    logic.attributes.get('expressionLanguage') ??
-    (globalLanguage && !isFeel(globalLanguage) ? globalLanguage : 'feel');
-  if (!isFeel(language)) {
-    throw new UnsupportedError(
-      `Decision '${key}' is in expression language '${language}': only FEEL is supported`
-    );
-  }
-  if (own(logic, 'importedValues').length > 0) {
-    throw new UnsupportedError(`Decision '${key}' uses imported values: not supported`);
-  }
+  // An element's own expression language, else the model's unless that is FEEL, else FEEL.
+  const requireFeel = (expression: XmlElement, what: string) => {
+    const language =
+      expression.attributes.get('expressionLanguage') ??
+      (globalLanguage && !isFeel(globalLanguage) ? globalLanguage : 'feel');
+    if (!isFeel(language)) {
+      throw new UnsupportedError(
+        `Decision '${key}' ${what} in expression language '${language}': only FEEL is supported`
+      );
+    }
+  };
 
   const requires: string[] = [];
   for (const requirement of own(element, 'informationRequirement')) {
@@ -364,12 +361,37 @@ function readDecision(
     }
     requires.push(href.slice(1));
   }
+  const name = element.attributes.get('name');
+
+  if (logic.name === 'decisionTable') {
+    const table = readTable(key, logic, { own, requireFeel });
+    return {
+      key,
+      name,
+      variable: undefined,
+      typeRef: undefined,
+      expression: undefined,
+      table,
+      requires,
+    };
+  }
+
+  const variable = own(element, 'variable')[0];
+  const variableName = variable?.attributes.get('name');
+  if (!variable || !variableName) {
+    throw new DmnModelError(`Decision '${key}' has a literal expression but no variable name`);
+  }
+  requireFeel(logic, 'is');
+  if (own(logic, 'importedValues').length > 0) {
+    throw new UnsupportedError(`Decision '${key}' uses imported values: not supported`);
+  }
   return {
     key,
-    name: element.attributes.get('name'),
+    name,
     variable: variableName,
-    typeRef,
+    typeRef: variable.attributes.get('typeRef'),
     expression: own(logic, 'text')[0]?.text,
+    table: undefined,
     requires,
   };
 }

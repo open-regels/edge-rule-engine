@@ -14,4 +14,13 @@ export {
   type Variables,
 } from './model.ts';
 export { evaluateRest, RestError, type RestValue, type RestVariable } from './rest.ts';
+export type {
+  Aggregator,
+  DecisionTable,
+  HitPolicy,
+  ResultEntry,
+  TableInput,
+  TableOutput,
+  TableRule,
+} from './table.ts';
 export { parseXml, type XmlElement, XmlError } from './xml.ts';

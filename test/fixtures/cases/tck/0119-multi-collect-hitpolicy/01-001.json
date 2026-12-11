@@ -1,0 +1,54 @@
+{
+  "description": "DMN TCK compliance-level-2/0119-multi-collect-hitpolicy, 0119-multi-collect-hitpolicy-test-01.xml, test case 001.",
+  "origin": "https://github.com/dmn-tck/tck/blob/ce9dbb4fd378cd5e07f38282dd32ad253b22d940/TestCases/compliance-level-2/0119-multi-collect-hitpolicy/0119-multi-collect-hitpolicy-test-01.xml",
+  "model": "tck-0119-multi-collect-hitpolicy.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "Age": {
+      "type": "Integer",
+      "value": 17
+    },
+    "RiskCategory": {
+      "type": "String",
+      "value": "High"
+    },
+    "isAffordable": {
+      "type": "Boolean",
+      "value": true
+    }
+  },
+  "expected": {
+    "_3b2953a3-745f-4d2e-b55d-75c8c5ae653c": {
+      "result": [
+        {
+          "Approved/Declined": {
+            "type": "String",
+            "value": "Declined",
+            "valueInfo": {}
+          },
+          "Rate": {
+            "type": "String",
+            "value": "Standard",
+            "valueInfo": {}
+          }
+        },
+        {
+          "Approved/Declined": {
+            "type": "String",
+            "value": "Approved",
+            "valueInfo": {}
+          },
+          "Rate": {
+            "type": "String",
+            "value": "Standard",
+            "valueInfo": {}
+          }
+        }
+      ]
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

@@ -198,4 +198,67 @@
       <text>count(for x in 0..100000 return &quot;Hi there&quot;)</text>
     </literalExpression>
   </decision>
+  <decision id="s029" name="s029" camunda:historyTimeToLive="1">
+    <description>a variable named with spaces</description>
+    <variable id="Variable_s029" name="s029" />
+    <literalExpression id="LiteralExpression_s029" expressionLanguage="feel">
+      <text>Years of Service</text>
+    </literalExpression>
+  </decision>
+  <decision id="s030" name="s030" camunda:historyTimeToLive="1">
+    <description>a path with spaces</description>
+    <variable id="Variable_s030" name="s030" />
+    <literalExpression id="LiteralExpression_s030" expressionLanguage="feel">
+      <text>{a b: 1}.a b</text>
+    </literalExpression>
+  </decision>
+  <decision id="s031" name="s031" camunda:historyTimeToLive="1">
+    <description>a context key with spaces</description>
+    <variable id="Variable_s031" name="s031" />
+    <literalExpression id="LiteralExpression_s031" expressionLanguage="feel">
+      <text>{a b: 1}</text>
+    </literalExpression>
+  </decision>
+  <decision id="s032" name="s032" camunda:historyTimeToLive="1">
+    <description>a parameter with spaces</description>
+    <variable id="Variable_s032" name="s032" />
+    <literalExpression id="LiteralExpression_s032" expressionLanguage="feel">
+      <text>(function(a b) a b)(1)</text>
+    </literalExpression>
+  </decision>
+  <decision id="s033" name="s033" camunda:historyTimeToLive="1">
+    <description>a function name with spaces</description>
+    <variable id="Variable_s033" name="s033" />
+    <literalExpression id="LiteralExpression_s033" expressionLanguage="feel">
+      <text>string join([&quot;a&quot;, &quot;b&quot;], &quot;-&quot;)</text>
+    </literalExpression>
+  </decision>
+  <decision id="s034" name="s034" camunda:historyTimeToLive="1">
+    <description>the property time offset</description>
+    <variable id="Variable_s034" name="s034" />
+    <literalExpression id="LiteralExpression_s034" expressionLanguage="feel">
+      <text>{time offset: 1}.time offset</text>
+    </literalExpression>
+  </decision>
+  <decision id="s035" name="s035" camunda:historyTimeToLive="1">
+    <description>an iteration variable with spaces</description>
+    <variable id="Variable_s035" name="s035" />
+    <literalExpression id="LiteralExpression_s035" expressionLanguage="feel">
+      <text>for a b in [1] return 1</text>
+    </literalExpression>
+  </decision>
+  <decision id="s036" name="s036" camunda:historyTimeToLive="1">
+    <description>a reserved word as iteration variable</description>
+    <variable id="Variable_s036" name="s036" />
+    <literalExpression id="LiteralExpression_s036" expressionLanguage="feel">
+      <text>for null in [1] return 1</text>
+    </literalExpression>
+  </decision>
+  <decision id="s037" name="s037" camunda:historyTimeToLive="1">
+    <description>an escaped iteration variable</description>
+    <variable id="Variable_s037" name="s037" />
+    <literalExpression id="LiteralExpression_s037" expressionLanguage="feel">
+      <text>for `a b` in [1] return `a b`</text>
+    </literalExpression>
+  </decision>
 </definitions>

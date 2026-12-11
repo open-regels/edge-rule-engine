@@ -20,10 +20,24 @@ describe('parseExpression', () => {
       '{f: function(x) x}.f(1)',
       '[1] instance of list<number>',
       'x instance of date time',
+      'Years of Service',
+      '{a b: 1}.a b',
+      'for a b in [1] return 1',
+      'for null in [1] return 1',
     ]) {
       expect(() => parseExpression(source), source).toThrow(FeelSyntaxError);
     }
     expect(parseExpression('(1 < 2) = true').evaluate()).toMatchObject({ value: true });
+    // Names with spaces where feel-scala reads them: escaped, keys, functions, `time offset`.
+    for (const source of [
+      '`a b`',
+      '{a b: 1}',
+      'string join(["a"])',
+      'x.time offset',
+      '1 instance of date and time',
+    ]) {
+      expect(() => parseExpression(source), source).not.toThrow();
+    }
     expect(parseExpression('a.b.f(1)').evaluate({ a: { b: {} } }).ok).toBe(false);
   });
 
@@ -38,7 +52,7 @@ describe('parseExpression', () => {
   });
 
   it('takes the variables as a Map too', () => {
-    const evaluation = parseExpression('a b + 1').evaluate(new Map([['a b', 1]]));
+    const evaluation = parseExpression('`a b` + 1').evaluate(new Map([['a b', 1]]));
     expect(evaluation.ok && toJs(evaluation.value)).toBe(2);
   });
 });

@@ -90,7 +90,6 @@ describe('parseDmn', () => {
   });
 
   it.each([
-    ['a decision table', '<decisionTable/>', 'decision table'],
     ['a boxed context', '<context/>', 'context'],
     ['an invocation', '<invocation/>', 'invocation'],
   ])('refuses %s', (_, body, message) => {
@@ -229,5 +228,154 @@ describe('evaluateDecision', () => {
     expect(dmn.evaluateDecision('good').singleEntry()).toBe(1);
     expect(() => dmn.evaluateDecision('bad')).toThrow(DecisionEvaluationError);
     expect(() => dmn.evaluateDecision('bad')).toThrow(/Invalid FEEL/);
+  });
+});
+
+/** A decision table: inputs as [expression, typeRef?], outputs as names, rules as entry texts. */
+function table(
+  id: string,
+  {
+    attributes = '',
+    inputs = ['n'],
+    outputs = ['v'] as (string | null)[],
+    rules = [] as string[][],
+    entryLanguage = '',
+  } = {}
+): Spec {
+  const inputXml = inputs
+    .map(
+      (text, i) =>
+        `<input id="${id}_in${i}"><inputExpression><text>${text}</text></inputExpression></input>`
+    )
+    .join('');
+  const outputXml = outputs
+    .map((name, i) => `<output id="${id}_out${i}"${name === null ? '' : ` name="${name}"`}/>`)
+    .join('');
+  const ruleXml = rules
+    .map(
+      (entries, r) =>
+        `<rule id="${id}_rule${r}">` +
+        entries
+          .map((text, i) =>
+            i < inputs.length
+              ? `<inputEntry${entryLanguage}><text>${text}</text></inputEntry>`
+              : `<outputEntry><text>${text}</text></outputEntry>`
+          )
+          .join('') +
+        '</rule>'
+    )
+    .join('');
+  return {
+    id,
+    body: `<decisionTable id="${id}_table" ${attributes.trim()}>${inputXml}${outputXml}${ruleXml}</decisionTable>`,
+  };
+}
+
+describe('decision tables', () => {
+  it.each([
+    [
+      'hitPolicy="PRIORITY"',
+      "The hit policy 'PRIORITY' of decision table 'a_table' is not supported.",
+    ],
+    ['hitPolicy="OUTPUT ORDER"', "The hit policy 'OUTPUT ORDER'"],
+    ['hitPolicy="FIRST" aggregation="SUM"', "The hit policy 'FIRST SUM'"],
+    ['aggregation="SUM"', "The hit policy 'UNIQUE SUM'"],
+    ['hitPolicy="SOME"', "unknown hit policy 'SOME'"],
+    ['hitPolicy="COLLECT" aggregation="AVG"', "unknown aggregation 'AVG'"],
+  ])('refuses %s, as Operaton refuses to deploy it', (attributes, message) => {
+    expect(() => parseDmn(model([table('a', { attributes })]))).toThrow(DmnModelError);
+    expect(() => parseDmn(model([table('a', { attributes })]))).toThrow(message);
+  });
+
+  it('refuses a compound output without a name, or with a name twice', () => {
+    expect(() => parseDmn(model([table('a', { outputs: ['x', null] })]))).toThrow(
+      "has a compound output but output 'a_out1' does not have an output name"
+    );
+    expect(() => parseDmn(model([table('a', { outputs: ['x', 'x'] })]))).toThrow(
+      "name of output 'a_out1' is duplicate"
+    );
+  });
+
+  it('refuses a rule whose entries do not match the inputs and outputs', () => {
+    expect(() => parseDmn(model([table('a', { rules: [['-']] })]))).toThrow(
+      "The number of outputs '1' and output entries differ '0' for rule 'a_rule0'."
+    );
+    expect(() =>
+      parseDmn(model([table('a', { inputs: ['n', 'm', 'o'], rules: [['-', '1']] })]))
+    ).toThrow("The number of inputs '3' and input entries differ '2'");
+  });
+
+  it('refuses an input entry in another expression language', () => {
+    const spec = table('a', {
+      rules: [['&lt; 1', '1']],
+      entryLanguage: ' expressionLanguage="juel"',
+    });
+    expect(() => parseDmn(model([spec]))).toThrow(UnsupportedError);
+  });
+
+  it('reads the table: hit policy, inputs, outputs and rules', () => {
+    const dmn = parseDmn(
+      model([
+        table('a', { attributes: ' hitPolicy="COLLECT" aggregation="MAX"', rules: [['-', '1']] }),
+      ])
+    );
+    const decision = dmn.decisions.get('a');
+    expect(decision?.variable).toBeUndefined();
+    expect(decision?.table).toMatchObject({
+      hitPolicy: 'COLLECT',
+      aggregation: 'MAX',
+      inputs: [{ id: 'a_in0', expression: 'n', inputVariable: 'cellInput' }],
+      outputs: [{ id: 'a_out0', name: 'v' }],
+      rules: [{ id: 'a_rule0', inputEntries: ['-'], outputEntries: ['1'] }],
+    });
+  });
+
+  it('gives an entry per rule its hit policy keeps', () => {
+    const dmn = parseDmn(
+      model([
+        table('a', {
+          attributes: ' hitPolicy="RULE ORDER"',
+          rules: [
+            ['&lt; 10', '"small"'],
+            ['&lt; 20', '"medium"'],
+          ],
+        }),
+      ])
+    );
+    const result = dmn.evaluateDecision('a', { n: 5 });
+    expect(result.resultList).toEqual([{ v: 'small' }, { v: 'medium' }]);
+    expect(() => result.singleResult()).toThrow('entries, not one');
+    expect(dmn.evaluateDecision('a', { n: 50 }).singleEntry()).toBeNull();
+  });
+
+  it("names an unnamed output '' in resultList, and null in typedResultList", () => {
+    const dmn = parseDmn(model([table('a', { outputs: [null], rules: [['-', '1']] })]));
+    const result = dmn.evaluateDecision('a', { n: 5 });
+    expect(result.resultList).toEqual([{ '': 1 }]);
+    expect([...(result.typedResultList[0]?.keys() ?? [])]).toEqual([null]);
+    expect(result.singleEntry()).toBe(1);
+  });
+
+  it('fails the decision with UNIQUE and two matching rules', () => {
+    const dmn = parseDmn(
+      model([
+        table('a', {
+          rules: [
+            ['-', '1'],
+            ['-', '2'],
+          ],
+        }),
+      ])
+    );
+    expect(() => dmn.evaluateDecision('a', { n: 5 })).toThrow(
+      "Hit policy 'UNIQUE' only allows a single rule to match. Actually match rules: 'a_rule0, a_rule1'."
+    );
+  });
+
+  it('records what feel-scala recorded, for the decision whose entry recorded it', () => {
+    const dmn = parseDmn(model([table('a', { rules: [['&lt; 10', '1']] })]));
+    const result = dmn.evaluateDecision('a');
+    expect(result.resultList).toEqual([]);
+    expect(result.failures[0]?.decision).toBe('a');
   });
 });

@@ -1,0 +1,120 @@
+{
+  "description": "DMN TCK compliance-level-3/0008-listGen, 0008-listGen-test-01.xml, test case 004.",
+  "origin": "https://github.com/dmn-tck/tck/blob/ce9dbb4fd378cd5e07f38282dd32ad253b22d940/TestCases/compliance-level-3/0008-listGen/0008-listGen-test-01.xml",
+  "model": "tck-0008-listGen.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "c": {
+      "type": "String",
+      "value": "c"
+    }
+  },
+  "expected": {
+    "_102c003f-ec24-47a9-bfa1-36d05f1452f6": {
+      "result": [
+        {
+          "listGen1": {
+            "type": null,
+            "value": ["a", "b", "c"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_2504224f-d1c3-43cb-9216-8f9d4ffdfd72": {
+      "result": [
+        {
+          "listGen2": {
+            "type": null,
+            "value": [null, null, "c"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_4a428274-6c5f-4c4c-ac86-1e81df943704": {
+      "error": {
+        "message": "",
+        "status": 400,
+        "type": "InvalidRequestException"
+      }
+    },
+    "_50554bc6-d4e1-468b-a620-db2d35da5a0b": {
+      "result": [
+        {
+          "listGen6": {
+            "type": null,
+            "value": ["w", "x", "y", "z"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_5786c8b8-bea1-4b1f-9f7b-71be3f4ffbcc": {
+      "result": [
+        {
+          "listGen3": {
+            "type": null,
+            "value": ["a", null, "c"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_64ccac33-c22b-454d-b763-5a77ffd38678": {
+      "result": [
+        {
+          "listGen9": {
+            "type": null,
+            "value": [null, null, null, "y", "z"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_6d3062b2-55d4-4299-aeb2-a5e97e03daec": {
+      "result": [
+        {
+          "listGen7": {
+            "type": null,
+            "value": [null, "y", "z"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_9d464a01-5230-4270-88b6-f8e08d03e10b": {
+      "result": [
+        {
+          "listGen10": {
+            "type": null,
+            "value": [null, null, "y", "z"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_bd8b0287-1ff4-4c13-b0ef-68cff151cabd": {
+      "result": [
+        {
+          "listGen8": {
+            "type": null,
+            "value": [null, null, "w", "x", "y", "z"],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "_ca299168-4590-4040-bb10-beb7d1a6932b": {
+      "error": {
+        "message": "",
+        "status": 400,
+        "type": "InvalidRequestException"
+      }
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}

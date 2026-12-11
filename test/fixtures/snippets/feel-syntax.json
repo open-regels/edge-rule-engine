@@ -110,5 +110,41 @@
   {
     "expression": "count(for x in 0..100000 return \"Hi there\")",
     "note": "a long list"
+  },
+  {
+    "expression": "Years of Service",
+    "note": "a variable named with spaces"
+  },
+  {
+    "expression": "{a b: 1}.a b",
+    "note": "a path with spaces"
+  },
+  {
+    "expression": "{a b: 1}",
+    "note": "a context key with spaces"
+  },
+  {
+    "expression": "(function(a b) a b)(1)",
+    "note": "a parameter with spaces"
+  },
+  {
+    "expression": "string join([\"a\", \"b\"], \"-\")",
+    "note": "a function name with spaces"
+  },
+  {
+    "expression": "{time offset: 1}.time offset",
+    "note": "the property time offset"
+  },
+  {
+    "expression": "for a b in [1] return 1",
+    "note": "an iteration variable with spaces"
+  },
+  {
+    "expression": "for null in [1] return 1",
+    "note": "a reserved word as iteration variable"
+  },
+  {
+    "expression": "for `a b` in [1] return `a b`",
+    "note": "an escaped iteration variable"
   }
 ]
