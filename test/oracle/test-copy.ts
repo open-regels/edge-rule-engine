@@ -45,3 +45,14 @@ export function withoutSuffix(text: string, ids: string[], suffix: string = TEST
   for (const id of sorted) result = result.replaceAll(`${id}${suffix}`, id);
   return result;
 }
+
+/**
+ * The engine's text without what differs between deployments: a decision definition id
+ * `key:version:uuid` becomes the key, so a message recorded on one engine matches another's.
+ */
+export function withoutDefinitionIds(text: string): string {
+  return text.replace(
+    /\b([\w-]+):\d+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g,
+    '$1'
+  );
+}

@@ -1,0 +1,386 @@
+[
+  {
+    "expression": "null = null",
+    "note": "null equals only null"
+  },
+  {
+    "expression": "null = 1",
+    "note": "null against a value is false, not null"
+  },
+  {
+    "expression": "1 = \"1\"",
+    "note": "different types cannot be compared: null"
+  },
+  {
+    "expression": "null < 1",
+    "note": "null is not comparable"
+  },
+  {
+    "expression": "1 != null",
+    "note": "!= is not(=)"
+  },
+  {
+    "expression": "\"a\" != 1",
+    "note": "not of an incomparable equality"
+  },
+  {
+    "expression": "[1, 2] = [1, 2]",
+    "note": "lists compare item by item"
+  },
+  {
+    "expression": "{a: 1, b: [2]} = {b: [2], a: 1}",
+    "note": "contexts compare by keys and values"
+  },
+  {
+    "expression": "1.0 = 1",
+    "note": "numbers compare by value, not scale"
+  },
+  {
+    "expression": "true < false",
+    "note": "booleans are not ordered"
+  },
+  {
+    "expression": "\"a\" < \"b\"",
+    "note": "strings are ordered"
+  },
+  {
+    "expression": "date(\"2026-01-01\") < date(\"2026-01-02\")",
+    "note": "dates are ordered"
+  },
+  {
+    "expression": "true and null",
+    "note": "three-valued and"
+  },
+  {
+    "expression": "false and null",
+    "note": "false decides an and"
+  },
+  {
+    "expression": "true or null",
+    "note": "true decides an or"
+  },
+  {
+    "expression": "null or false",
+    "note": "three-valued or"
+  },
+  {
+    "expression": "1 and true",
+    "note": "a non-boolean operand is null"
+  },
+  {
+    "expression": "not(null)",
+    "note": "not of null"
+  },
+  {
+    "expression": "not(1)",
+    "note": "not of a non-boolean"
+  },
+  {
+    "expression": "if null then 1 else 2",
+    "note": "a null condition takes else"
+  },
+  {
+    "expression": "if 1 then 1 else 2",
+    "note": "a non-boolean condition takes else"
+  },
+  {
+    "expression": "1 / 3",
+    "note": "division to 34 significant digits"
+  },
+  {
+    "expression": "2 / 3 * 3",
+    "note": "34-digit rounding of each step"
+  },
+  {
+    "expression": "1 / 0",
+    "note": "division by zero is null"
+  },
+  {
+    "expression": "\"a\" + \"b\"",
+    "note": "+ concatenates strings"
+  },
+  {
+    "expression": "\"a\" + 1",
+    "note": "+ of a string and a number is null"
+  },
+  {
+    "expression": "-null",
+    "note": "negation of null"
+  },
+  {
+    "expression": "1 - null",
+    "note": "arithmetic with null is null"
+  },
+  {
+    "expression": "0.1 + 0.2",
+    "note": "decimal, not binary, arithmetic"
+  },
+  {
+    "expression": "10 ** 2",
+    "note": "whole exponent"
+  },
+  {
+    "expression": "2 ** -1",
+    "note": "negative whole exponent"
+  },
+  {
+    "expression": "2 ** 0.5",
+    "note": "fractional exponent goes through doubles"
+  },
+  {
+    "expression": "123456789012345678901234567890 * 1",
+    "note": "a large number, answered as a double"
+  },
+  {
+    "expression": "round half up(2.5, 0)",
+    "note": "half up"
+  },
+  {
+    "expression": "round half up(-2.5, 0)",
+    "note": "half up is away from zero"
+  },
+  {
+    "expression": "round half up(1.005, 2)",
+    "note": "decimal rounding, no binary error"
+  },
+  {
+    "expression": "round half up(1234.5, -2)",
+    "note": "a negative scale rounds to hundreds"
+  },
+  {
+    "expression": "round half up(null, 2)",
+    "note": "rounding null"
+  },
+  {
+    "expression": "[1, 2, 3][2]",
+    "note": "index from 1"
+  },
+  {
+    "expression": "[1, 2, 3][-1]",
+    "note": "negative index from the end"
+  },
+  {
+    "expression": "[1, 2, 3][0]",
+    "note": "index 0 is null"
+  },
+  {
+    "expression": "[1, 2, 3][4]",
+    "note": "index past the end is null"
+  },
+  {
+    "expression": "[1, 2, 3][1.5]",
+    "note": "a fractional index is truncated"
+  },
+  {
+    "expression": "[1, 2, 3][item > 1]",
+    "note": "a comparison filters per item"
+  },
+  {
+    "expression": "[1, 2, 3][item != 2]",
+    "note": "!= is no comparison to the filter, but filters per item after all"
+  },
+  {
+    "expression": "[{a: 1}, {a: 2}][a = 2]",
+    "note": "an item's entries are variables in the filter"
+  },
+  {
+    "expression": "5[item > 1]",
+    "note": "a filter on a non-list is null"
+  },
+  {
+    "expression": "[][item > 1]",
+    "note": "filtering an empty list"
+  },
+  {
+    "expression": "[1, null, 3][item > 1]",
+    "note": "a null test drops the item"
+  },
+  {
+    "expression": "[3, 1, 2][item]",
+    "note": "the first item's value decides it is an index"
+  },
+  {
+    "expression": "{a: {b: 1}}.a.b",
+    "note": "nested path"
+  },
+  {
+    "expression": "{a: 1}.b",
+    "note": "a missing entry is null"
+  },
+  {
+    "expression": "null.a",
+    "note": "a path on null is null"
+  },
+  {
+    "expression": "[{a: 1}, {a: 2}].a",
+    "note": "a path over a list"
+  },
+  {
+    "expression": "[{a: 1}, {b: 2}].a",
+    "note": "a path over a list, one item without the entry"
+  },
+  {
+    "expression": "date(\"2026-08-31\").weekday",
+    "note": "ISO weekday"
+  },
+  {
+    "expression": "date(\"2026-08-31\").year",
+    "note": "date property"
+  },
+  {
+    "expression": "\"abc\".length",
+    "note": "a string has no properties"
+  },
+  {
+    "expression": "{a: 1, b: a + 1}",
+    "note": "an entry sees the entries before it"
+  },
+  {
+    "expression": "{a: 1, f: function(x) x * 2}",
+    "note": "a function entry is not in the result"
+  },
+  {
+    "expression": "{f: function(x) x * 2}.f",
+    "note": "nor reachable as a path"
+  },
+  {
+    "expression": "{f: function(x) x * 2, r: f(3)}.r",
+    "note": "but invocable by name in the context"
+  },
+  {
+    "expression": "for x in [1, 2], y in [10, 20] return x + y",
+    "note": "two iterators, the first varying slowest"
+  },
+  {
+    "expression": "for i in 3..1 return i",
+    "note": "a range counts down"
+  },
+  {
+    "expression": "for i in 1..1 return i",
+    "note": "a range of one"
+  },
+  {
+    "expression": "for x in null return x",
+    "note": "iterating null"
+  },
+  {
+    "expression": "for i in 1..3 return count(partial)",
+    "note": "partial holds the results so far"
+  },
+  {
+    "expression": "some x in [1, null] satisfies x > 1",
+    "note": "some with a null test"
+  },
+  {
+    "expression": "every x in [2, null] satisfies x > 1",
+    "note": "every with a null test"
+  },
+  {
+    "expression": "some x in null satisfies x > 1",
+    "note": "some over null"
+  },
+  {
+    "expression": "every x in [] satisfies x > 1",
+    "note": "every over nothing"
+  },
+  {
+    "expression": "sum([1, null])",
+    "note": "sum with a null"
+  },
+  {
+    "expression": "sum(1, 2, 3)",
+    "note": "sum of arguments"
+  },
+  {
+    "expression": "sum([])",
+    "note": "sum of nothing is null"
+  },
+  {
+    "expression": "count([])",
+    "note": "count of nothing"
+  },
+  {
+    "expression": "min([])",
+    "note": "min of nothing"
+  },
+  {
+    "expression": "max(1, \"a\")",
+    "note": "max of values that cannot be compared"
+  },
+  {
+    "expression": "min([2, 1, 3])",
+    "note": "min of a list"
+  },
+  {
+    "expression": "list contains([1, null], null)",
+    "note": "a list can contain null"
+  },
+  {
+    "expression": "list contains([1, 2], 2.0)",
+    "note": "contains compares numbers by value"
+  },
+  {
+    "expression": "concatenate([1], [2, [3]], 4)",
+    "note": "concatenate keeps nested lists and single values"
+  },
+  {
+    "expression": "flatten([1, [2, [3]]])",
+    "note": "flatten"
+  },
+  {
+    "expression": "sort([3, 1, 2], function(x, y) x > y)",
+    "note": "sort by a precedes function"
+  },
+  {
+    "expression": "sort([1, 2], function(x) true)",
+    "note": "sort with a function of one parameter"
+  },
+  {
+    "expression": "context put({a: 1}, \"a\", 2)",
+    "note": "put replaces an entry"
+  },
+  {
+    "expression": "context put({a: 1}, [\"b\", \"c\"], 2)",
+    "note": "put along a path of keys"
+  },
+  {
+    "expression": "date(\"2026-02-30\")",
+    "note": "no such date"
+  },
+  {
+    "expression": "date(2026, 2, 29)",
+    "note": "no such date, from parts"
+  },
+  {
+    "expression": "date(2024, 2, 29) = date(\"2024-02-29\")",
+    "note": "a leap day, both ways"
+  },
+  {
+    "expression": "abs(-1.5)",
+    "note": "abs"
+  },
+  {
+    "expression": "abs(n: -2)",
+    "note": "named argument"
+  },
+  {
+    "expression": "unknownFn(1)",
+    "note": "an unknown function is null"
+  },
+  {
+    "expression": "\"a\\\"b\"",
+    "note": "escaped quote"
+  },
+  {
+    "expression": "\"\\u0041\"",
+    "note": "a unicode escape is kept as it is"
+  },
+  {
+    "expression": "{a: 1}.f(1)",
+    "note": "invoking a function the context does not have fails the evaluation"
+  },
+  {
+    "expression": "date(2024, 2, 29)",
+    "note": "a date as a result: how Operaton answers it"
+  }
+]

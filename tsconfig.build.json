@@ -6,6 +6,8 @@
     "types": [],
     "noEmit": false,
     "allowImportingTsExtensions": false,
+    // src imports its modules as .ts (Node runs them as they are); the build emits .js imports.
+    "rewriteRelativeImportExtensions": true,
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,
