@@ -11,7 +11,9 @@ conversions. FEEL is complete: every built-in of feel-scala, the FEEL engine of 
 dates, times, durations and time zones, ranges and unary tests. Each of the 1720 assertions
 ported from feel-scala's own test suite gives feel-scala's answer, and each of the 55 decision
 table cases ported from the DMN TCK gives Operaton's. It runs in a browser, a Web Worker or Node
-in 61 kB (gzipped), with a worker helper and a demo page. Hardening and the first release follow.
+in 61 kB (gzipped), with a worker helper and a demo page. Random inputs for the PA model,
+evaluated on Operaton and here, agree on every decision (`npm run fixtures:differential`). The
+first release follows.
 See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 
 **Known differences from Operaton:**
@@ -36,6 +38,8 @@ The first model it must evaluate is
 from the Persoonlijke Assistent, which runs on Operaton 2.1.5 today.
 
 ## Use
+
+The full reference is [`docs/api.md`](docs/api.md).
 
 ```ts
 import { evaluateRest, parseDmn } from 'edge-rule-engine';
@@ -120,6 +124,7 @@ npm run typecheck   # TypeScript, no emit
 npm run build       # ES modules and type declarations in dist/
 npm run size        # each entry point bundled, minified and gzipped, against its budget
 npm run demo:build  # the demo page, so it keeps building
+npm run bench       # parsing and evaluating, cold and warm (reports only)
 npm run deps:check  # read-only: does node_modules match the lockfile?
 ```
 
@@ -131,5 +136,5 @@ and runs no dependency install script that `allowScripts` in `package.json` does
 
 The tests compare against answers recorded from a real Operaton 2.1.5. To record them again,
 start the reference engine with `docker compose up -d` and run `npm run fixtures:record`, or
-`npm run fixtures:check` to compare without writing. See
-[`test/fixtures/README.md`](test/fixtures/README.md).
+`npm run fixtures:check` to compare without writing; `npm run fixtures:differential` compares
+random PA inputs. See [`test/fixtures/README.md`](test/fixtures/README.md).

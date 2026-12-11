@@ -118,6 +118,19 @@ fail on it.
 `npm run fixtures:check` compares without writing, and fails on any difference: use it after an
 Operaton upgrade (with `--any-version`), before recording again.
 
+## Differential testing
+
+`npm run fixtures:differential` evaluates random inputs for `pa_prognose_2026`
+(`test/oracle/random-pa.ts`, seeded) on the local Operaton and here, and compares all 18
+decisions. Its options:
+
+- `--count` (default 200) and `--seed` (default 1).
+- `--save n`, to also keep the first n cases.
+
+A case that differs is saved to `cases/pa-differential/` with Operaton's answers, so it stays in
+the test suite. Fix the engine, or list the case in `test/oracle/known-differences.ts`. The ten
+cases kept there now are seed 1's first ten, a sample that the replay test checks in CI.
+
 The recorder talks only to an engine on localhost (`OPERATON_BASE_URL`, default the one of
 compose.yaml) and deploys each model as a copy whose decision ids end in `_ere_<model>`. So it can also
 use a shared local engine without replacing a model deployed there under its own keys, and two

@@ -1,7 +1,8 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
 Status: phases 0 to 6 done (milestone M1, the rest of FEEL, decision tables, browser
-packaging); phase 7 (hardening) next. Drafted 11 December 2026.
+packaging); phase 7 (hardening) under way: testing, benchmark and documentation done, the first
+release next. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -143,7 +144,17 @@ before it is merged.
      error classes rebuilt on the page side.
    - `demo/`: a Vite page, built under a Content Security Policy without `'unsafe-eval'`.
 7. **Hardening.** Differential testing (random PA inputs, recorded on Operaton, replayed here),
-   a performance benchmark, documentation and the first release.
+   a performance benchmark, documentation and the first release. In two pull requests:
+   - **7a** (done):
+     - `npm run fixtures:differential` draws seeded random PA inputs (`test/oracle/random-pa.ts`),
+       evaluates all 18 decisions on Operaton and here, and saves any case that differs as a
+       fixture. 3000 cases over three seeds agreed; changing `round half up` to round half down
+       made 3 of 300 differ. Ten cases of seed 1 are kept as fixtures.
+     - `npm run bench`: `pa_prognose_2026` parses in about 2 ms; its first evaluation, which
+       compiles its FEEL, takes about 45 ms, and later ones about 1 ms (Node 24, Apple silicon).
+     - `docs/api.md`, the API reference.
+   - **7b**: version 0.1.0 through a release pull request (a changelog and the version bump), then
+     a tag and a GitHub release. No npm package yet (section 6).
 
 ## 5. Risks
 
@@ -160,12 +171,13 @@ before it is merged.
 - **Name ambiguity** (`context` the variable against `context put` the function, names with
   spaces): tested from the first parser commit.
 
-## 6. Open decisions
+## 6. Decisions
 
-1. **Licence and package name:** EUPL-1.2 like the other open-regels work, and which npm scope?
-2. **Scope:** strictly Operaton's subset (recommended), or BKMs and boxed contexts later as an
-   extension?
-3. **Number output:** JSON numbers like Operaton (recommended), with an option for exact decimal
-   strings?
-4. **Reference engine in CI:** Operaton as a service container in GitHub Actions to record
-   fixtures again, or recording only by hand against a local Operaton?
+Decided on 11 December 2026:
+
+1. **Licence and package name:** EUPL-1.2. The first release is a tag and a GitHub release; it is
+   not published to npm yet, so the npm name and scope are still open.
+2. **Scope:** strictly Operaton's subset. BKMs, boxed contexts and imports stay refused.
+3. **Number output:** JSON numbers, as Operaton's REST API gives them.
+4. **Reference engine in CI:** none. Fixtures are recorded and checked by hand against a local
+   Operaton (`compose.yaml`); CI replays them without it.
