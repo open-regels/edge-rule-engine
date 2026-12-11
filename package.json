@@ -26,6 +26,8 @@
     "check-format": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "fixtures:record": "node test/oracle/record.ts record",
+    "fixtures:check": "node test/oracle/record.ts check",
     "deps:check": "node scripts/check-deps.mjs",
     "prepare": "husky"
   },

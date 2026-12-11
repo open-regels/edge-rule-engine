@@ -1,6 +1,6 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
-Status: phase 0 in progress. Drafted 11 December 2026.
+Status: phases 0 and 1 done; phase 2 (FEEL core) next. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
