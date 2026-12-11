@@ -1,0 +1,505 @@
+{
+  "description": "Every decision of dmn-core.dmn, with one input of every REST type the engine reads.",
+  "origin": "Written for edge-rule-engine.",
+  "model": "dmn-core.dmn",
+  "decisions": ["*"],
+  "variables": {
+    "s": {
+      "type": "String",
+      "value": "text"
+    },
+    "i": {
+      "type": "Integer",
+      "value": 7
+    },
+    "l": {
+      "type": "Long",
+      "value": 8
+    },
+    "d": {
+      "type": "Double",
+      "value": 2.5
+    },
+    "b": {
+      "type": "Boolean",
+      "value": true
+    },
+    "n": {
+      "type": "Null",
+      "value": null
+    },
+    "j": {
+      "type": "Json",
+      "value": {
+        "n": 0.1,
+        "items": [1, "two", null],
+        "whole": 4
+      }
+    },
+    "x": {
+      "type": "String",
+      "value": "from the input"
+    }
+  },
+  "expected": {
+    "asBoolean": {
+      "result": [
+        {
+          "asBoolean": {
+            "type": "Boolean",
+            "value": true,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asBooleanNumber": {
+      "error": {
+        "message": "Cannot evaluate decision asBooleanNumber: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "asDouble": {
+      "result": [
+        {
+          "asDouble": {
+            "type": "Double",
+            "value": 1,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asDoubleExponent": {
+      "result": [
+        {
+          "asDoubleExponent": {
+            "type": "Double",
+            "value": 1000,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asDoubleFromString": {
+      "result": [
+        {
+          "asDoubleFromString": {
+            "type": "Double",
+            "value": 2.5,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asInteger": {
+      "result": [
+        {
+          "asInteger": {
+            "type": "Integer",
+            "value": 3,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asIntegerBoolean": {
+      "error": {
+        "message": "Cannot evaluate decision asIntegerBoolean: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "asIntegerFraction": {
+      "error": {
+        "message": "Cannot evaluate decision asIntegerFraction: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "asIntegerFromString": {
+      "result": [
+        {
+          "asIntegerFromString": {
+            "type": "Integer",
+            "value": 42,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asIntegerText": {
+      "error": {
+        "message": "Cannot evaluate decision asIntegerText: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "asIntegerTooLarge": {
+      "error": {
+        "message": "Cannot evaluate decision asIntegerTooLarge: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "asLong": {
+      "result": [
+        {
+          "asLong": {
+            "type": "Long",
+            "value": 5,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asLongFromString": {
+      "result": [
+        {
+          "asLongFromString": {
+            "type": "Long",
+            "value": -17,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringCapital": {
+      "result": [
+        {
+          "asStringCapital": {
+            "type": "String",
+            "value": "x",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringDate": {
+      "result": [
+        {
+          "asStringDate": {
+            "type": "String",
+            "value": "2024-02-29",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringDouble": {
+      "result": [
+        {
+          "asStringDouble": {
+            "type": "String",
+            "value": "0.25",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringLarge": {
+      "result": [
+        {
+          "asStringLarge": {
+            "type": "String",
+            "value": "1.23456785E7",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringList": {
+      "result": [
+        {
+          "asStringList": {
+            "type": "String",
+            "value": "[1, a, null, true, 2.5]",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringLong": {
+      "result": [
+        {
+          "asStringLong": {
+            "type": "String",
+            "value": "10000000",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringNull": {
+      "result": [
+        {
+          "asStringNull": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asStringSmall": {
+      "result": [
+        {
+          "asStringSmall": {
+            "type": "String",
+            "value": "1.0E-4",
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "asUnknownType": {
+      "result": [
+        {
+          "asUnknownType": {
+            "type": null,
+            "value": 0.25,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "base": {
+      "result": [
+        {
+          "base": {
+            "type": null,
+            "value": 10,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "entriesKept": {
+      "result": [
+        {
+          "entriesKept": {
+            "type": null,
+            "value": 2,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "failing": {
+      "error": {
+        "message": "Cannot evaluate decision failing: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "functionLost": {
+      "error": {
+        "message": "Cannot evaluate decision functionLost: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "huge": {
+      "result": [
+        {
+          "huge": {
+            "type": null,
+            "value": 1.1805916207174113e21,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "hugePlusOne": {
+      "result": [
+        {
+          "hugePlusOne": {
+            "type": null,
+            "value": 1.1805916207174113e21,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "inputs": {
+      "result": [
+        {
+          "inputs": {
+            "type": null,
+            "value": ["text", 7, 8, 2.5, true, null, 0.3, [1, "two", null], 4],
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "integerPlusOne": {
+      "result": [
+        {
+          "integerPlusOne": {
+            "type": null,
+            "value": 43,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "left": {
+      "result": [
+        {
+          "left": {
+            "type": null,
+            "value": 11,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "longMax": {
+      "result": [
+        {
+          "longMax": {
+            "type": null,
+            "value": 807,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "missingInput": {
+      "result": [
+        {
+          "missingInput": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "notShadowed": {
+      "result": [
+        {
+          "notShadowed": {
+            "type": null,
+            "value": "from the input",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "nothing": {
+      "result": [
+        {
+          "nothing": {
+            "type": "Null",
+            "value": null,
+            "valueInfo": {}
+          }
+        }
+      ]
+    },
+    "requiresFailing": {
+      "error": {
+        "message": "Cannot evaluate decision requiresFailing: Exception while evaluating decision with key 'null'",
+        "status": 500,
+        "type": "RestException"
+      }
+    },
+    "requiresNothing": {
+      "result": [
+        {
+          "requiresNothing": {
+            "type": null,
+            "value": "null",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "right": {
+      "result": [
+        {
+          "right": {
+            "type": null,
+            "value": 20,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "shadowed": {
+      "result": [
+        {
+          "shadowed": {
+            "type": null,
+            "value": "from the decision",
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "third": {
+      "result": [
+        {
+          "third": {
+            "type": null,
+            "value": 0.3333333333333333,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "thirdTimesThree": {
+      "result": [
+        {
+          "thirdTimesThree": {
+            "type": null,
+            "value": 0.9999999999999999,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "top": {
+      "result": [
+        {
+          "top": {
+            "type": null,
+            "value": 31,
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "withFunction": {
+      "result": [
+        {
+          "withFunction": {
+            "type": null,
+            "value": {
+              "a": 1,
+              "b": 2
+            },
+            "valueInfo": null
+          }
+        }
+      ]
+    },
+    "x": {
+      "result": [
+        {
+          "x": {
+            "type": null,
+            "value": "from the decision",
+            "valueInfo": null
+          }
+        }
+      ]
+    }
+  },
+  "recorded": {
+    "operaton": "2.1.5",
+    "on": "2026-12-11"
+  }
+}
