@@ -5,7 +5,9 @@ npm run deps:check
 npm run lint
 npm run typecheck
 npm test
+npm run test:scripts
 npm run build
+npm run check:package
 npm run size
 npm run demo:build
 npm run check-format

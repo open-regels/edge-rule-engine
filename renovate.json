@@ -17,6 +17,13 @@
       "enabled": false
     },
     {
+      "description": "The job test-node-22 runs the lowest Node that engines in package.json promises to consumers. It moves by hand, together with engines.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["node"],
+      "matchFileNames": [".github/workflows/ci.yml"],
+      "enabled": false
+    },
+    {
       "description": "Runner image majors move deliberately, in one pull request for all workflows.",
       "matchManagers": ["github-actions"],
       "matchDepNames": ["ubuntu"],

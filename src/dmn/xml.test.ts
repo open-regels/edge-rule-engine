@@ -49,6 +49,16 @@ describe('parseXml', () => {
     ['<p:a/>', 'Undeclared namespace prefix'],
     ['<a b="1" b="2"/>', 'given twice'],
     ['text<a/>', 'Text outside'],
+    ['<a>&#x110000;</a>', 'No character'],
+    ['<1/>', 'Expected a name'],
+    ['<!-- c', 'Unterminated comment'],
+    ['<a><![CDATA[x</a>', 'Unterminated CDATA'],
+    ['<![CDATA[x]]><a/>', 'CDATA outside'],
+    ['<a></a', "Expected '>'"],
+    ['</a>', 'does not close'],
+    ['<a b/>', "Expected '='"],
+    ['<a b=c/>', 'quoted value'],
+    ['<a b="<"/>', "A '<' in the value"],
     ['', 'No root element'],
   ])('refuses %s', (xml, message) => {
     expect(() => parseXml(xml)).toThrow(XmlError);

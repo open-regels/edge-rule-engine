@@ -23,7 +23,8 @@ Released as 0.1.0 (see [`CHANGELOG.md`](CHANGELOG.md)). See [`docs/plan.md`](doc
 - A regular expression (`matches`, `replace`, `split`, `extract`) using Java syntax that
   JavaScript does not have (possessive quantifiers, atomic groups, class intersections) is
   refused with an `UnsupportedError`, never evaluated differently. With the `i` flag, Java folds
-  case for ASCII only and JavaScript for all of Unicode.
+  case for ASCII only and JavaScript for all of Unicode. A back reference to a group that took no
+  part in the match fails in Java and matches the empty text in JavaScript.
 - Time zones: the rules come from the platform (`Intl`), whose time-zone database may be older or
   newer than Operaton's (Java 17, tzdata 2026b); they agree on every date whose rules did not
   change in between. A time with a zone, `time("10:30:00@Europe/Paris")`, takes the zone's
@@ -121,21 +122,26 @@ npm run demo:preview  # serves demo/dist; open it over http, a module worker nee
 
 ## Development
 
-Use the Node version in `.nvmrc` (`nvm install`, then `nvm use`).
+Use the Node version in `.nvmrc` (`nvm install`, then `nvm use`). The package itself runs on Node
+22.12 and later, which CI tests as well.
 
 ```sh
 npm ci              # install exactly what package-lock.json records
 npm test            # unit tests (Vitest)
+npm run test:coverage  # the same with branch coverage, against the floor per file
+npm run test:scripts   # the tests of scripts/
 npm run lint        # ESLint
 npm run typecheck   # TypeScript, no emit
 npm run build       # ES modules and type declarations in dist/
+npm run check:package  # the packed tarball, installed in an empty project (build first)
 npm run size        # each entry point bundled, minified and gzipped, against its budget
 npm run demo:build  # the demo page, so it keeps building
 npm run bench       # parsing and evaluating, cold and warm (reports only)
 npm run deps:check  # read-only: does node_modules match the lockfile?
 ```
 
-The pre-push hook runs all of these. npm resolves no version published less than 14 days ago,
+The pre-push hook runs most of these, and CI runs all but the benchmark (see
+[`SECURITY-PIPELINE.md`](SECURITY-PIPELINE.md)). npm resolves no version published less than 14 days ago,
 and runs no dependency install script that `allowScripts` in `package.json` does not list (see
 `.npmrc`).
 
