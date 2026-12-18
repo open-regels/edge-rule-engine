@@ -1152,7 +1152,7 @@ export class Compiler {
       this.name(this.child(this.child(p, 'ParameterName'), 'Name'))
     );
     const bodyNode = this.child(node, 'FunctionBody');
-    if (bodyNode.getChild('external')) throw this.unsupported(bodyNode, 'an external function');
+    if (node.getChild('external')) throw this.unsupported(node, 'an external function');
     const body = this.compile(bodyNode);
     return (scope) =>
       new FeelFunction(params, (args) =>

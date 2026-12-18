@@ -137,3 +137,11 @@ use a shared local engine without replacing a model deployed there under its own
 models with the same decision ids (the snippet models) do not replace each other. In an error
 message it records, the decision definition ids (`key:version:uuid`, different on every engine,
 or a bare uuid where that would pass 64 characters) are cut back to their key.
+
+## Answers from Java
+
+`java/regex.json` and `java/decimal.json` hold what `java.util.regex` and `java.math.BigDecimal`
+answer, for `src/feel/java-regex.test.ts` and `src/feel/decimal.test.ts`. To add a case, add it to the
+file without its `java` field and run `node test/oracle/java-regex.ts` or
+`node test/oracle/java-decimal.ts`, which need a JDK. They were recorded with Java 11; Operaton 2.1.5
+runs Java 17.

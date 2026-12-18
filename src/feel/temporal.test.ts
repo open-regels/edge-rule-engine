@@ -4,6 +4,7 @@ import { FeelDate } from './date.ts';
 import {
   DaysTimeDuration,
   FeelDateTime,
+  FeelLocalTime,
   parseDateTime,
   parseDuration,
   parseFeelDuration,
@@ -102,5 +103,23 @@ describe('times and dates', () => {
     expect(date('2020-01-31').monthsUntil(date('2020-02-29'))).toBe(0);
     expect(date('2020-01-31').plusMonths(1).toString()).toBe('2020-02-29');
     expect(FeelDate.ofEpochDay(-1).toString()).toBe('1969-12-31');
+  });
+});
+
+describe('FeelLocalTime', () => {
+  it('names no time outside the fields’ ranges, as LocalTime.of', () => {
+    expect(FeelLocalTime.of(1.5, 0)).toBeUndefined();
+    expect(FeelLocalTime.of(24, 0)).toBeUndefined();
+    expect(FeelLocalTime.of(1, 0, 0, 1_000_000_000)).toBeUndefined();
+  });
+
+  it.each([
+    [250_000_000, '10:00:00.25'],
+    [250_000, '10:00:00.00025'],
+    [1, '10:00:00.000000001'],
+  ])('keeps %d nanoseconds', (nano, text) => {
+    const time = FeelLocalTime.of(10, 0, 0, nano);
+    expect(time?.nano).toBe(nano);
+    expect(String(time)).toBe(text);
   });
 });

@@ -1,0 +1,1548 @@
+[
+  {
+    "pattern": "\\p{Lower}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["a", "g"],
+      "split": ["", "Z5", "_ ~-]\t\n\u0007é€"],
+      "replaced": "#Z5#_ ~-]\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Upper}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["Z"],
+      "split": ["a", "5g_ ~-]\t\n\u0007é€"],
+      "replaced": "a#5g_ ~-]\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{ASCII}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["a", "Z", "5", "g", "_", " ", "~", "-", "]", "\t", "\n", "\u0007", ""],
+      "split": ["", "", "", "", "", "", "", "", "", "", "", "", "", "é€"],
+      "replaced": "#############é€"
+    }
+  },
+  {
+    "pattern": "\\p{Alpha}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["a", "Z", "g"],
+      "split": ["", "", "5", "_ ~-]\t\n\u0007é€"],
+      "replaced": "##5#_ ~-]\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Digit}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["5"],
+      "split": ["aZ", "g_ ~-]\t\n\u0007é€"],
+      "replaced": "aZ#g_ ~-]\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Alnum}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["a", "Z", "5", "g"],
+      "split": ["", "", "", "", "_ ~-]\t\n\u0007é€"],
+      "replaced": "####_ ~-]\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Punct}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["_", "~", "-", "]"],
+      "split": ["aZ5g", " ", "", "", "\t\n\u0007é€"],
+      "replaced": "aZ5g# ###\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Graph}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["a", "Z", "5", "g", "_", "~", "-", "]"],
+      "split": ["", "", "", "", "", " ", "", "", "\t\n\u0007é€"],
+      "replaced": "##### ###\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Print}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["a", "Z", "5", "g", "_", " ", "~", "-", "]"],
+      "split": ["", "", "", "", "", "", "", "", "", "\t\n\u0007é€"],
+      "replaced": "#########\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Blank}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": [" ", "\t"],
+      "split": ["aZ5g_", "~-]", "\n\u0007é€"],
+      "replaced": "aZ5g_#~-]#\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Cntrl}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["\t", "\n", "\u0007", ""],
+      "split": ["aZ5g_ ~-]", "", "", "", "é€"],
+      "replaced": "aZ5g_ ~-]####é€"
+    }
+  },
+  {
+    "pattern": "\\p{XDigit}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": ["a", "5"],
+      "split": ["", "Z", "g_ ~-]\t\n\u0007é€"],
+      "replaced": "#Z#g_ ~-]\t\n\u0007é€"
+    }
+  },
+  {
+    "pattern": "\\p{Space}",
+    "input": "aZ5g_ ~-]\t\n\u0007é€",
+    "replacement": "#",
+    "java": {
+      "matches": [" ", "\t", "\n"],
+      "split": ["aZ5g_", "~-]", "", "\u0007é€"],
+      "replaced": "aZ5g_#~-]##\u0007é€"
+    }
+  },
+  {
+    "pattern": "[\\p{Alpha}\\p{Digit}]+",
+    "input": "ab1-Z9",
+    "replacement": "<$0>",
+    "java": {
+      "matches": ["ab1", "Z9"],
+      "split": ["", "-", ""],
+      "replaced": "<ab1>-<Z9>"
+    }
+  },
+  {
+    "pattern": "\\p{L}+",
+    "input": "élan 12 Ωm",
+    "replacement": "x",
+    "java": {
+      "matches": ["élan", "Ωm"],
+      "split": ["", " 12 ", ""],
+      "replaced": "x 12 x"
+    }
+  },
+  {
+    "pattern": "\\P{L}+",
+    "input": "élan 12 Ωm",
+    "replacement": "x",
+    "java": {
+      "matches": [" 12 "],
+      "split": ["élan", "Ωm"],
+      "replaced": "élanxΩm"
+    }
+  },
+  {
+    "pattern": "\\p{IsLu}",
+    "input": "aÉb",
+    "replacement": "_",
+    "java": {
+      "matches": ["É"],
+      "split": ["a", "b"],
+      "replaced": "a_b"
+    }
+  },
+  {
+    "pattern": "\\pL\\PN",
+    "input": "a1bc",
+    "replacement": "_",
+    "java": {
+      "matches": ["bc"],
+      "split": ["a1", ""],
+      "replaced": "a1_"
+    }
+  },
+  {
+    "pattern": "[\\p{Lu}\\P{L}]",
+    "input": "aB1",
+    "replacement": "_",
+    "java": {
+      "matches": ["B", "1"],
+      "split": ["a", "", ""],
+      "replaced": "a__"
+    }
+  },
+  {
+    "pattern": "\\p{IsGreek}",
+    "input": "aΩb",
+    "replacement": "_",
+    "java": {
+      "matches": ["Ω"],
+      "split": ["a", "b"],
+      "replaced": "a_b"
+    }
+  },
+  {
+    "pattern": "\\P{IsGreek}",
+    "input": "aΩb",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "b"],
+      "split": ["", "Ω", ""],
+      "replaced": "_Ω_"
+    }
+  },
+  {
+    "pattern": "\\P{Alpha}",
+    "input": "a1",
+    "unsupported": "a negated POSIX class",
+    "java": {
+      "matches": ["1"],
+      "split": ["a", ""],
+      "replaced": "a"
+    }
+  },
+  {
+    "pattern": "\\p{javaLowerCase}",
+    "input": "a",
+    "unsupported": "a java.lang.Character class",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "\\p",
+    "input": "p",
+    "java": null
+  },
+  {
+    "pattern": "\\p{Lu",
+    "input": "A",
+    "java": null
+  },
+  {
+    "pattern": "AB",
+    "flags": "i",
+    "input": "ab AB aB",
+    "replacement": "_",
+    "java": {
+      "matches": ["ab", "AB", "aB"],
+      "split": ["", " ", " ", ""],
+      "replaced": "_ _ _"
+    }
+  },
+  {
+    "pattern": "(?i)ab",
+    "input": "ab AB aB",
+    "replacement": "_",
+    "java": {
+      "matches": ["ab", "AB", "aB"],
+      "split": ["", " ", " ", ""],
+      "replaced": "_ _ _"
+    }
+  },
+  {
+    "pattern": "ab",
+    "input": "ab AB",
+    "replacement": "_",
+    "java": {
+      "matches": ["ab"],
+      "split": ["", " AB"],
+      "replaced": "_ AB"
+    }
+  },
+  {
+    "pattern": "(?s)a.b",
+    "input": "a\nb",
+    "unsupported": "inline flags other than i",
+    "java": {
+      "matches": ["a\nb"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "a(?i)b",
+    "input": "aB",
+    "unsupported": "inline flags inside",
+    "java": {
+      "matches": ["aB"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "a(?i:b)",
+    "input": "aB",
+    "unsupported": "inline flags inside",
+    "java": {
+      "matches": ["aB"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "a.b",
+    "input": "a\nb axb ab a b",
+    "replacement": "_",
+    "java": {
+      "matches": ["axb"],
+      "split": ["a\nb ", " ab a b"],
+      "replaced": "a\nb _ ab a b"
+    }
+  },
+  {
+    "pattern": "a.b",
+    "flags": "s",
+    "input": "a\nb axb a\r\nb",
+    "replacement": "_",
+    "java": {
+      "matches": ["a\nb", "axb"],
+      "split": ["", " ", " a\r\nb"],
+      "replaced": "_ _ a\r\nb"
+    }
+  },
+  {
+    "pattern": "a b # comment\nc",
+    "flags": "x",
+    "input": "abc",
+    "replacement": "_",
+    "java": {
+      "matches": ["abc"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "a b # to the end",
+    "flags": "x",
+    "input": "ab",
+    "replacement": "_",
+    "java": {
+      "matches": ["ab"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "[a b]",
+    "flags": "x",
+    "input": "a b",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "b"],
+      "split": ["", " ", ""],
+      "replaced": "_ _"
+    }
+  },
+  {
+    "pattern": "^a",
+    "flags": "m",
+    "input": "a\na\r\na",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "a", "a"],
+      "split": ["", "\n", "\r\n", ""],
+      "replaced": "_\n_\r\n_"
+    }
+  },
+  {
+    "pattern": "^a",
+    "input": "a\na",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", "\na"],
+      "replaced": "_\na"
+    }
+  },
+  {
+    "pattern": "a$",
+    "flags": "m",
+    "input": "a\na",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "a"],
+      "split": ["", "\n", ""],
+      "replaced": "_\n_"
+    }
+  },
+  {
+    "pattern": "a$",
+    "input": "a\na\n",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["a\n", "\n"],
+      "replaced": "a\n_\n"
+    }
+  },
+  {
+    "pattern": "a$",
+    "input": "a\r\n",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", "\r\n"],
+      "replaced": "_\r\n"
+    }
+  },
+  {
+    "pattern": "^",
+    "flags": "m",
+    "input": "a\nb",
+    "replacement": ">",
+    "java": {
+      "matches": ["", ""],
+      "split": ["a\n", "b"],
+      "replaced": ">a\n>b"
+    }
+  },
+  {
+    "pattern": "$",
+    "flags": "m",
+    "input": "a\nb",
+    "replacement": "<",
+    "java": {
+      "matches": ["", ""],
+      "split": ["a", "\nb", ""],
+      "replaced": "a<\nb<"
+    }
+  },
+  {
+    "pattern": "\\Aa",
+    "flags": "m",
+    "input": "aa\na",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", "a\na"],
+      "replaced": "_a\na"
+    }
+  },
+  {
+    "pattern": "a\\z",
+    "flags": "m",
+    "input": "a\na",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["a\n", ""],
+      "replaced": "a\n_"
+    }
+  },
+  {
+    "pattern": "a\\z",
+    "input": "a\n",
+    "replacement": "_",
+    "java": {
+      "matches": [],
+      "split": ["a\n"],
+      "replaced": "a\n"
+    }
+  },
+  {
+    "pattern": "a\\Z",
+    "input": "a\n",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", "\n"],
+      "replaced": "_\n"
+    }
+  },
+  {
+    "pattern": "a\\Z",
+    "input": "a\r\n",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", "\r\n"],
+      "replaced": "_\r\n"
+    }
+  },
+  {
+    "pattern": "\\bcat\\b",
+    "input": "cat concat cat.",
+    "replacement": "_",
+    "java": {
+      "matches": ["cat", "cat"],
+      "split": ["", " concat ", "."],
+      "replaced": "_ concat _."
+    }
+  },
+  {
+    "pattern": "\\Bat",
+    "input": "cat at",
+    "replacement": "_",
+    "java": {
+      "matches": ["at"],
+      "split": ["c", " at"],
+      "replaced": "c_ at"
+    }
+  },
+  {
+    "pattern": "\\Qa.b*\\E+",
+    "input": "a.b** a.b*",
+    "replacement": "_",
+    "java": {
+      "matches": ["a.b**", "a.b*"],
+      "split": ["", " ", ""],
+      "replaced": "_ _"
+    }
+  },
+  {
+    "pattern": "\\Q(x",
+    "input": "(x)",
+    "replacement": "_",
+    "java": {
+      "matches": ["(x"],
+      "split": ["", ")"],
+      "replaced": "_)"
+    }
+  },
+  {
+    "pattern": "[\\Q^]\\E]",
+    "input": "^]x",
+    "replacement": "_",
+    "java": {
+      "matches": ["^", "]"],
+      "split": ["", "", "x"],
+      "replaced": "__x"
+    }
+  },
+  {
+    "pattern": "\\h+",
+    "input": "a \t 　b\n",
+    "replacement": "_",
+    "java": {
+      "matches": [" \t 　"],
+      "split": ["a", "b\n"],
+      "replaced": "a_b\n"
+    }
+  },
+  {
+    "pattern": "[\\hx]+",
+    "input": "a \tx b",
+    "replacement": "_",
+    "java": {
+      "matches": [" \tx "],
+      "split": ["a", "b"],
+      "replaced": "a_b"
+    }
+  },
+  {
+    "pattern": "\\R",
+    "input": "a\r\nb\nc d",
+    "replacement": "_",
+    "java": {
+      "matches": ["\r\n", "\n", " ", ""],
+      "split": ["a", "b", "c", "d", ""],
+      "replaced": "a_b_c_d_"
+    }
+  },
+  {
+    "pattern": "[\\R]",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "\\e\\a",
+    "input": "x\u001b\u0007y",
+    "replacement": "_",
+    "java": {
+      "matches": ["\u001b\u0007"],
+      "split": ["x", "y"],
+      "replaced": "x_y"
+    }
+  },
+  {
+    "pattern": "\\07\\012\\0101\\0377",
+    "input": "\u0007\nAÿ",
+    "replacement": "_",
+    "java": {
+      "matches": ["\u0007\nAÿ"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "\\08",
+    "input": "x",
+    "java": null
+  },
+  {
+    "pattern": "\\x41\\x{1F600}",
+    "input": "A😀",
+    "replacement": "_",
+    "java": {
+      "matches": ["A😀"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "\\x{41",
+    "input": "A",
+    "java": null
+  },
+  {
+    "pattern": "\\u0041",
+    "input": "A",
+    "replacement": "_",
+    "java": {
+      "matches": ["A"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "\\t\\n\\r\\f",
+    "input": "a\t\n\r\fb",
+    "replacement": "_",
+    "java": {
+      "matches": ["\t\n\r\f"],
+      "split": ["a", "b"],
+      "replaced": "a_b"
+    }
+  },
+  {
+    "pattern": "\\cA",
+    "input": "\u0001",
+    "replacement": "_",
+    "java": {
+      "matches": ["\u0001"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "\\-\\ \\\"\\<\\é",
+    "input": "- \"<é",
+    "replacement": "_",
+    "java": {
+      "matches": ["- \"<é"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "\\y",
+    "input": "y",
+    "java": null
+  },
+  {
+    "pattern": "a\\",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "\\d\\D\\s\\S\\w\\W",
+    "input": "1a b_-",
+    "replacement": "_",
+    "java": {
+      "matches": ["1a b_-"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "\\s",
+    "input": "a b c d﻿e\tf\u000bg",
+    "replacement": "_",
+    "java": {
+      "matches": [" ", "\t", "\u000b"],
+      "split": ["a", "b c d﻿e", "f", "g"],
+      "replaced": "a_b c d﻿e_f_g"
+    }
+  },
+  {
+    "pattern": "\\S+",
+    "input": "a b c",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "b c"],
+      "split": ["", " ", ""],
+      "replaced": "_ _"
+    }
+  },
+  {
+    "pattern": "[\\s,]",
+    "input": "a ,b c",
+    "replacement": "_",
+    "java": {
+      "matches": [",", " "],
+      "split": ["a ", "b", "c"],
+      "replaced": "a _b_c"
+    }
+  },
+  {
+    "pattern": "[^\\s]",
+    "input": "a  ",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", " "],
+      "split": ["", "", " "],
+      "replaced": "__ "
+    }
+  },
+  {
+    "pattern": "[\\S]",
+    "input": "a  ",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", " "],
+      "split": ["", "", " "],
+      "replaced": "__ "
+    }
+  },
+  {
+    "pattern": "\\v",
+    "input": "a\nb\u000bcd ",
+    "replacement": "_",
+    "java": {
+      "matches": ["\n", "\u000b", "", " "],
+      "split": ["a", "b", "c", "d", ""],
+      "replaced": "a_b_c_d_"
+    }
+  },
+  {
+    "pattern": "[\\vx]",
+    "input": "a\nbx",
+    "replacement": "_",
+    "java": {
+      "matches": ["\n", "x"],
+      "split": ["a", "b", ""],
+      "replaced": "a_b_"
+    }
+  },
+  {
+    "pattern": "\\d+",
+    "input": "1٣2",
+    "replacement": "_",
+    "java": {
+      "matches": ["1", "2"],
+      "split": ["", "٣", ""],
+      "replaced": "_٣_"
+    }
+  },
+  {
+    "pattern": "\\G",
+    "input": "a",
+    "unsupported": "the end of the previous match",
+    "java": {
+      "matches": [""],
+      "split": ["a"],
+      "replaced": "a"
+    }
+  },
+  {
+    "pattern": "\\X",
+    "input": "a",
+    "unsupported": "grapheme clusters",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "\\N{DIGIT ONE}",
+    "input": "1",
+    "unsupported": "characters by name",
+    "java": {
+      "matches": ["1"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "[abc]+",
+    "input": "xabcx",
+    "replacement": "_",
+    "java": {
+      "matches": ["abc"],
+      "split": ["x", "x"],
+      "replaced": "x_x"
+    }
+  },
+  {
+    "pattern": "[^abc]+",
+    "input": "xabcx",
+    "replacement": "_",
+    "java": {
+      "matches": ["x", "x"],
+      "split": ["", "abc", ""],
+      "replaced": "_abc_"
+    }
+  },
+  {
+    "pattern": "[]a]+",
+    "input": "a]b",
+    "replacement": "_",
+    "java": {
+      "matches": ["a]"],
+      "split": ["", "b"],
+      "replaced": "_b"
+    }
+  },
+  {
+    "pattern": "[^]a]+",
+    "input": "a]bc",
+    "replacement": "_",
+    "java": {
+      "matches": ["bc"],
+      "split": ["a]", ""],
+      "replaced": "a]_"
+    }
+  },
+  {
+    "pattern": "[a-c&&b]",
+    "input": "abc",
+    "unsupported": "a class intersection",
+    "java": {
+      "matches": ["b"],
+      "split": ["a", "c"],
+      "replaced": "ac"
+    }
+  },
+  {
+    "pattern": "[a&b]",
+    "input": "a&b",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "&", "b"],
+      "split": ["", "", "", ""],
+      "replaced": "___"
+    }
+  },
+  {
+    "pattern": "[a[bc]]",
+    "input": "abc",
+    "unsupported": "a nested class",
+    "java": {
+      "matches": ["a", "b", "c"],
+      "split": ["", "", "", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "[abc",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "[\\]\\-^]",
+    "input": "]-^",
+    "replacement": "_",
+    "java": {
+      "matches": ["]", "-", "^"],
+      "split": ["", "", "", ""],
+      "replaced": "___"
+    }
+  },
+  {
+    "pattern": "[(|*]",
+    "input": "(|*",
+    "replacement": "_",
+    "java": {
+      "matches": ["(", "|", "*"],
+      "split": ["", "", "", ""],
+      "replaced": "___"
+    }
+  },
+  {
+    "pattern": "[a-z-9]",
+    "input": "b-9",
+    "replacement": "_",
+    "java": {
+      "matches": ["b", "-", "9"],
+      "split": ["", "", "", ""],
+      "replaced": "___"
+    }
+  },
+  {
+    "pattern": "(a)(b)\\2\\1",
+    "input": "abba",
+    "replacement": "$2$1",
+    "java": {
+      "matches": ["abba"],
+      "split": ["", ""],
+      "replaced": "ba"
+    }
+  },
+  {
+    "pattern": "(a)\\10",
+    "input": "aa0",
+    "replacement": "_",
+    "java": {
+      "matches": ["aa0"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "(?<x>a)(?<y>b)?",
+    "input": "ab a",
+    "replacement": "${y}${x}",
+    "java": {
+      "matches": ["ab", "a"],
+      "split": ["", " ", ""],
+      "replaced": "ba a"
+    }
+  },
+  {
+    "pattern": "(?<x>a)\\k<x>",
+    "input": "aa",
+    "replacement": "[${x}]",
+    "java": {
+      "matches": ["aa"],
+      "split": ["", ""],
+      "replaced": "[a]"
+    }
+  },
+  {
+    "pattern": "(a)\\k",
+    "input": "aa",
+    "java": null
+  },
+  {
+    "pattern": "a(?=b)",
+    "input": "ab ac",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", "b ac"],
+      "replaced": "_b ac"
+    }
+  },
+  {
+    "pattern": "a(?!b)",
+    "input": "ab ac",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["ab ", "c"],
+      "replaced": "ab _c"
+    }
+  },
+  {
+    "pattern": "(?<=a)b",
+    "input": "ab cb",
+    "replacement": "_",
+    "java": {
+      "matches": ["b"],
+      "split": ["a", " cb"],
+      "replaced": "a_ cb"
+    }
+  },
+  {
+    "pattern": "(?<!a)b",
+    "input": "ab cb",
+    "replacement": "_",
+    "java": {
+      "matches": ["b"],
+      "split": ["ab c", ""],
+      "replaced": "ab c_"
+    }
+  },
+  {
+    "pattern": "(?:ab)+",
+    "input": "abab",
+    "replacement": "_",
+    "java": {
+      "matches": ["abab"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "(?>a+)b",
+    "input": "aab",
+    "unsupported": "an atomic group",
+    "java": {
+      "matches": ["aab"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "a++b",
+    "input": "aab",
+    "unsupported": "a possessive quantifier",
+    "java": {
+      "matches": ["aab"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "a?+",
+    "input": "a",
+    "unsupported": "a possessive quantifier",
+    "java": {
+      "matches": ["a", ""],
+      "split": ["", "", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "a{2}+",
+    "input": "aa",
+    "unsupported": "a possessive quantifier",
+    "java": {
+      "matches": ["aa"],
+      "split": ["", ""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "a+?",
+    "input": "aaa",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "a", "a"],
+      "split": ["", "", "", ""],
+      "replaced": "___"
+    }
+  },
+  {
+    "pattern": "a{2,3}",
+    "input": "aaaaa",
+    "replacement": "_",
+    "java": {
+      "matches": ["aaa", "aa"],
+      "split": ["", "", ""],
+      "replaced": "__"
+    }
+  },
+  {
+    "pattern": "a{2}",
+    "input": "aaaaa",
+    "replacement": "_",
+    "java": {
+      "matches": ["aa", "aa"],
+      "split": ["", "", "a"],
+      "replaced": "__a"
+    }
+  },
+  {
+    "pattern": "a{,2}",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "*a",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "(a",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "a)",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "a|b|",
+    "input": "ab",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "b", ""],
+      "split": ["", "", "", ""],
+      "replaced": "___"
+    }
+  },
+  {
+    "pattern": "}",
+    "input": "a}b",
+    "replacement": "_",
+    "java": {
+      "matches": ["}"],
+      "split": ["a", "b"],
+      "replaced": "a_b"
+    }
+  },
+  {
+    "pattern": "]",
+    "input": "a]b",
+    "replacement": "_",
+    "java": {
+      "matches": ["]"],
+      "split": ["a", "b"],
+      "replaced": "a_b"
+    }
+  },
+  {
+    "pattern": "{",
+    "input": "a{b",
+    "java": null
+  },
+  {
+    "pattern": "a{1",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "a",
+    "input": "abca",
+    "replacement": "\\$1\\\\",
+    "java": {
+      "matches": ["a", "a"],
+      "split": ["", "bc", ""],
+      "replaced": "$1\\bc$1\\"
+    }
+  },
+  {
+    "pattern": "a",
+    "input": "a",
+    "replacement": "x\\",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": null
+    }
+  },
+  {
+    "pattern": "a",
+    "input": "a",
+    "replacement": "$",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": null
+    }
+  },
+  {
+    "pattern": "a",
+    "input": "a",
+    "replacement": "$x",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": null
+    }
+  },
+  {
+    "pattern": "a",
+    "input": "a",
+    "replacement": "$1",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": null
+    }
+  },
+  {
+    "pattern": "a",
+    "input": "a",
+    "replacement": "${x}",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": null
+    }
+  },
+  {
+    "pattern": "(?<x>a)",
+    "input": "a",
+    "replacement": "${y}",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": null
+    }
+  },
+  {
+    "pattern": "(?<x>a)",
+    "input": "a",
+    "replacement": "${x",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": null
+    }
+  },
+  {
+    "pattern": "(a)",
+    "input": "a",
+    "replacement": "$12$0",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": "a2a"
+    }
+  },
+  {
+    "pattern": "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)",
+    "input": "abcdefghijk",
+    "replacement": "$11$1",
+    "java": {
+      "matches": ["abcdefghijk"],
+      "split": ["", ""],
+      "replaced": "ka"
+    }
+  },
+  {
+    "pattern": "(a)|(b)",
+    "input": "ab",
+    "replacement": "[$1$2]",
+    "java": {
+      "matches": ["a", "b"],
+      "split": ["", "", ""],
+      "replaced": "[a][b]"
+    }
+  },
+  {
+    "pattern": "z",
+    "input": "abc",
+    "replacement": "$",
+    "java": {
+      "matches": [],
+      "split": ["abc"],
+      "replaced": "abc"
+    }
+  },
+  {
+    "pattern": "",
+    "input": "abc",
+    "replacement": "-",
+    "java": {
+      "matches": ["", "", "", ""],
+      "split": ["a", "b", "c", ""],
+      "replaced": "-a-b-c-"
+    }
+  },
+  {
+    "pattern": "b*",
+    "input": "abc",
+    "replacement": "-",
+    "java": {
+      "matches": ["", "b", "", ""],
+      "split": ["a", "", "c", ""],
+      "replaced": "-a--c-"
+    }
+  },
+  {
+    "pattern": ",",
+    "input": ",a,,b,",
+    "replacement": ";",
+    "java": {
+      "matches": [",", ",", ",", ","],
+      "split": ["", "a", "", "b", ""],
+      "replaced": ";a;;b;"
+    }
+  },
+  {
+    "pattern": ",",
+    "input": "",
+    "replacement": ";",
+    "java": {
+      "matches": [],
+      "split": [""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "",
+    "input": "",
+    "replacement": "-",
+    "java": {
+      "matches": [""],
+      "split": [""],
+      "replaced": "-"
+    }
+  },
+  {
+    "pattern": "😀",
+    "input": "a😀b",
+    "replacement": "_",
+    "java": {
+      "matches": ["😀"],
+      "split": ["a", "b"],
+      "replaced": "a_b"
+    }
+  },
+  {
+    "pattern": ".",
+    "input": "😀a",
+    "replacement": "_",
+    "java": {
+      "matches": ["😀", "a"],
+      "split": ["", "", ""],
+      "replaced": "__"
+    }
+  },
+  {
+    "pattern": "(a)\\2",
+    "input": "aa",
+    "java": {
+      "matches": [],
+      "split": ["aa"],
+      "replaced": "aa"
+    }
+  },
+  {
+    "pattern": "(?<x>a)\\10",
+    "input": "aa0",
+    "replacement": "_",
+    "java": {
+      "matches": ["aa0"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\\11",
+    "input": "abcdefghijkk",
+    "replacement": "_",
+    "java": {
+      "matches": ["abcdefghijkk"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "\\1(a)",
+    "input": "aa",
+    "java": {
+      "matches": [],
+      "split": ["aa"],
+      "replaced": "aa"
+    }
+  },
+  {
+    "pattern": "\\H+",
+    "input": "a \tb\n",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "b\n"],
+      "split": ["", " \t", ""],
+      "replaced": "_ \t_"
+    }
+  },
+  {
+    "pattern": "\\V+",
+    "input": "a\nbc",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", "b", "c"],
+      "split": ["", "\n", "", ""],
+      "replaced": "_\n__"
+    }
+  },
+  {
+    "pattern": "[\\Ha]",
+    "input": "a b",
+    "unsupported": "a negated class inside a class",
+    "java": {
+      "matches": ["a", "b"],
+      "split": ["", " ", ""],
+      "replaced": " "
+    }
+  },
+  {
+    "pattern": "[\\s\\S]",
+    "input": "a  ",
+    "replacement": "_",
+    "java": {
+      "matches": ["a", " ", " "],
+      "split": ["", "", "", ""],
+      "replaced": "___"
+    }
+  },
+  {
+    "pattern": "[^\\S]",
+    "input": "a  ",
+    "replacement": "_",
+    "java": {
+      "matches": [" "],
+      "split": ["a", " "],
+      "replaced": "a_ "
+    }
+  },
+  {
+    "pattern": "[^\\v]",
+    "input": "a\n",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", "\n"],
+      "replaced": "_\n"
+    }
+  },
+  {
+    "pattern": "a{2}}",
+    "input": "aa}",
+    "replacement": "_",
+    "java": {
+      "matches": ["aa}"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "x{0}a",
+    "input": "a",
+    "replacement": "_",
+    "java": {
+      "matches": ["a"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "[}]",
+    "input": "}",
+    "replacement": "_",
+    "java": {
+      "matches": ["}"],
+      "split": ["", ""],
+      "replaced": "_"
+    }
+  },
+  {
+    "pattern": "a{x}",
+    "input": "a",
+    "java": null
+  },
+  {
+    "pattern": "^",
+    "flags": "m",
+    "input": "a\n",
+    "replacement": ">",
+    "java": {
+      "matches": [""],
+      "split": ["a\n"],
+      "replaced": ">a\n"
+    }
+  },
+  {
+    "pattern": "^b",
+    "flags": "m",
+    "input": "ab",
+    "replacement": ">",
+    "java": {
+      "matches": ["b"],
+      "split": ["a", ""],
+      "replaced": "a>"
+    }
+  },
+  {
+    "pattern": "$",
+    "flags": "m",
+    "input": "a\r\nb",
+    "replacement": "<",
+    "java": {
+      "matches": ["", ""],
+      "split": ["a", "\r\nb", ""],
+      "replaced": "a<\r\nb<"
+    }
+  },
+  {
+    "pattern": "$",
+    "input": "a\r\n",
+    "replacement": "<",
+    "java": {
+      "matches": ["", ""],
+      "split": ["a", "\r\n", ""],
+      "replaced": "a<\r\n<"
+    }
+  },
+  {
+    "pattern": "$",
+    "flags": "m",
+    "input": "a\n",
+    "replacement": "<",
+    "java": {
+      "matches": ["", ""],
+      "split": ["a", "\n", ""],
+      "replaced": "a<\n<"
+    }
+  },
+  {
+    "pattern": "^",
+    "flags": "m",
+    "input": "",
+    "replacement": ">",
+    "java": {
+      "matches": [],
+      "split": [""],
+      "replaced": ""
+    }
+  },
+  {
+    "pattern": "^",
+    "flags": "m",
+    "input": "a\r\nb\rc",
+    "replacement": ">",
+    "java": {
+      "matches": ["", "", ""],
+      "split": ["a\r\n", "b\r", "c"],
+      "replaced": ">a\r\n>b\r>c"
+    }
+  },
+  {
+    "pattern": "^",
+    "input": "",
+    "replacement": ">",
+    "java": {
+      "matches": [""],
+      "split": [""],
+      "replaced": ">"
+    }
+  },
+  {
+    "pattern": "$",
+    "flags": "m",
+    "input": "a\rb",
+    "replacement": "<",
+    "java": {
+      "matches": ["", ""],
+      "split": ["a", "\rb", ""],
+      "replaced": "a<\rb<"
+    }
+  },
+  {
+    "pattern": "\\Z",
+    "input": "a\r\n",
+    "replacement": "<",
+    "java": {
+      "matches": ["", ""],
+      "split": ["a", "\r\n", ""],
+      "replaced": "a<\r\n<"
+    }
+  },
+  {
+    "pattern": "a$b",
+    "input": "ab",
+    "replacement": "<",
+    "java": {
+      "matches": [],
+      "split": ["ab"],
+      "replaced": "ab"
+    }
+  }
+]
