@@ -1,0 +1,523 @@
+{
+  "$comment": "The dependency register: one assessment per direct dependency, against the six criteria in docs/dependency-criteria.md in linked-data-explorer. scripts/dependency-gate.mjs reads it in the lockfile-review job, which fails a pull request that adds a direct dependency without an entry here or with an entry the evidence contradicts; scripts/dependency-review.mjs lists what is still open every quarter. The first entries were assessed after the fact on 18 December 2026.",
+  "dependencies": [
+    {
+      "name": "@bpmn-io/lezer-feel",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 5
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "3.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Breaking changes come in majors. It has no npm provenance."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "Four packages, all for parsing and all in the published bundle: @lezer/common, @lezer/lr, @lezer/highlight and min-dash."
+        },
+        "needed": {
+          "holds": true,
+          "why": "It is the FEEL grammar the engine evaluates (src/feel/index.ts parses with it). Writing and maintaining a parser of our own would be a project in itself, and the DMN tools of bpmn.io use this one."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@lezer/common",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 5
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "1.5.7"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "Maintained, though the check cannot see it: the repository moved to code.haverbeke.berlin/lezer/common and the copy on GitHub is archived. Version 1.5.7 was published on 25 November 2026, one of eight releases in a year."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One maintainer, the author of Lezer and CodeMirror, and no organisation on npm. lezer-feel is built on it, so it can only be replaced together with the parser."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No dependencies and no install script."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The type SyntaxNode of the syntax tree (src/feel/compile.ts, src/feel/index.ts). Only the type is imported, but the published declarations name it, so a consumer needs the package; lezer-feel installs it anyway."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@eslint/js",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "10.0.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "ESLint's recommended rules, which eslint.config.js extends. ESLint publishes them as a package of their own."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@types/node",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "26.6.11"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "Its version follows Node's, not semantic versioning: types may change in a minor. A wrong type fails the typecheck, and nothing of it is published."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "Types for the Node modules that the tests and the fixture recorder use. The engine itself uses none of them."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "@vitest/coverage-v8",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-18",
+        "pr": 16
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "5.1.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true,
+          "why": "19 packages, none with an install script; development only."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Measures the branch coverage that scripts/check-coverage.mjs holds to the floor. Vitest reads coverage only through a provider package, and this one uses V8's own counts."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "eslint",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "10.15.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true,
+          "why": "77 packages, the largest tree here. None has an install script, and nothing of it is published."
+        },
+        "needed": {
+          "holds": true,
+          "why": "The linter of npm run lint, in the pre-push hook and the required check test. The type-aware rules of typescript-eslint run in it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "globals",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "17.14.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "The names of Node's and the browser's global variables, for eslint.config.js. A list of our own would go out of date."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "husky",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "9.1.7"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": false,
+          "why": "No release since 18 November 2024, but nothing is missing: it only sets git's core.hooksPath. It has no dependencies, is not deprecated and its repository is not archived."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "One maintainer and no organisation. If it stopped working, one line in the prepare script would replace it: git config core.hooksPath."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "Installs the git hooks at npm install, so that the checks run before a push without each developer setting it up."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "lint-staged",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "17.6.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "Runs ESLint and Prettier on the staged files only, and keeps unstaged changes out of that, which a hook of our own would get wrong."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "prettier",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "3.10.1"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "The formatter of the repository; the required check audit and the pre-push hook compare every file with it."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "typescript",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "6.0.3"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": false,
+          "why": "It does not follow semantic versioning: a minor may report new errors. Such an error fails the typecheck on the pull request that updates it, not at a consumer."
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "Compiles the package and its declarations (npm run build) and checks the types."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "typescript-eslint",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "8.74.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": true
+        },
+        "needed": {
+          "holds": true,
+          "why": "Lets ESLint read TypeScript, with rules that use the types, such as the one against promises nobody awaits."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vite",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 11
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "8.4.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": false,
+          "why": "41 packages, one with an install script: fsevents, optional and for macOS only. allowScripts in package.json lists it as false, so its script does not run."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Bundles each entry point for the size budget (scripts/size.mjs) and builds the demo page. Vitest runs on it as well."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    },
+    {
+      "name": "vitest",
+      "manifest": "(root)",
+      "field": "devDependencies",
+      "added": {
+        "date": "2026-12-11",
+        "pr": 1
+      },
+      "assessed": {
+        "date": "2026-12-18",
+        "version": "5.1.2"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true
+        },
+        "maintainers": {
+          "holds": true
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true
+        },
+        "footprint": {
+          "holds": false,
+          "why": "It brings Vite, and with it the optional fsevents package, which has an install script for macOS. allowScripts in package.json lists that as false."
+        },
+        "needed": {
+          "holds": true,
+          "why": "Runs the unit tests and the comparison with Operaton's recorded answers, on TypeScript sources without a build step."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
+  "cooldownOverrides": []
+}
