@@ -39,18 +39,19 @@ from the Persoonlijke Assistent, which runs on Operaton 2.1.5 today.
 
 ## Install
 
-The package is not on npm yet. Each GitHub release carries it as a tarball:
-
 ```sh
-npm install https://github.com/open-regels/edge-rule-engine/releases/download/v0.1.0/edge-rule-engine-0.1.0.tgz
+npm install @open-regels/edge-rule-engine
 ```
+
+On npm from version 0.2.0. Version 0.1.0 was a tarball with its GitHub release, under the name
+`edge-rule-engine`.
 
 ## Use
 
 The full reference is [`docs/api.md`](docs/api.md).
 
 ```ts
-import { evaluateRest, parseDmn } from 'edge-rule-engine';
+import { evaluateRest, parseDmn } from '@open-regels/edge-rule-engine';
 
 const model = parseDmn(xml); // once
 const result = model.evaluateDecision('pa_prognose_2026', { persoon, bronnen, aanslag, context });
@@ -72,7 +73,7 @@ otherwise, or for a COLLECT or RULE ORDER table, each output as the list of its 
 FEEL on its own:
 
 ```ts
-import { parseExpression, parseUnaryTests, toJs } from 'edge-rule-engine';
+import { parseExpression, parseUnaryTests, toJs } from '@open-regels/edge-rule-engine';
 
 const expression = parseExpression('x in [1..10]'); // once; a FeelSyntaxError if it is not FEEL
 const evaluation = expression.evaluate({ x: 5 }); // { ok: true, value: true, failures: [] }
@@ -84,14 +85,14 @@ parseUnaryTests('< 10, > 100').evaluate(150); // { ok: true, value: true, … }
 In a Web Worker, so a large model never blocks the page. The worker module:
 
 ```ts
-import { serveDmn } from 'edge-rule-engine/worker';
+import { serveDmn } from '@open-regels/edge-rule-engine/worker';
 serveDmn(self);
 ```
 
 And the page, which loads only the 1 kB client, not the engine:
 
 ```ts
-import { dmnWorker } from 'edge-rule-engine/worker-client';
+import { dmnWorker } from '@open-regels/edge-rule-engine/worker-client';
 
 const engine = dmnWorker(
   new Worker(new URL('./dmn.worker.ts', import.meta.url), { type: 'module' })

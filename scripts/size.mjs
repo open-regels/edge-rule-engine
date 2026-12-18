@@ -8,10 +8,14 @@ import { build } from 'vite';
 
 const KB = 1024;
 const ENTRIES = [
-  { entry: 'src/index.ts', name: 'edge-rule-engine', budget: 100 * KB },
-  { entry: 'src/worker.ts', name: 'edge-rule-engine/worker', budget: 100 * KB },
+  { entry: 'src/index.ts', name: '@open-regels/edge-rule-engine', budget: 100 * KB },
+  { entry: 'src/worker.ts', name: '@open-regels/edge-rule-engine/worker', budget: 100 * KB },
   // The page's side of the worker holds none of the engine.
-  { entry: 'src/worker-client.ts', name: 'edge-rule-engine/worker-client', budget: 5 * KB },
+  {
+    entry: 'src/worker-client.ts',
+    name: '@open-regels/edge-rule-engine/worker-client',
+    budget: 5 * KB,
+  },
 ];
 
 const root = new URL('..', import.meta.url).pathname;

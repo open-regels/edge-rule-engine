@@ -7,11 +7,11 @@ it runs under a Content Security Policy without `'unsafe-eval'`.
 
 Three entry points:
 
-| Import                           | What                                                       |
-| -------------------------------- | ---------------------------------------------------------- |
-| `edge-rule-engine`               | The engine: DMN models, the REST adapter, FEEL on its own. |
-| `edge-rule-engine/worker`        | `serveDmn`: the engine inside a Web Worker.                |
-| `edge-rule-engine/worker-client` | `dmnWorker`: the page's side of that worker (under 1 kB).  |
+| Import                                        | What                                                       |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| `@open-regels/edge-rule-engine`               | The engine: DMN models, the REST adapter, FEEL on its own. |
+| `@open-regels/edge-rule-engine/worker`        | `serveDmn`: the engine inside a Web Worker.                |
+| `@open-regels/edge-rule-engine/worker-client` | `dmnWorker`: the page's side of that worker (under 1 kB).  |
 
 ## DMN models
 
@@ -123,14 +123,14 @@ anything else.
 The worker module:
 
 ```ts
-import { serveDmn } from 'edge-rule-engine/worker';
+import { serveDmn } from '@open-regels/edge-rule-engine/worker';
 serveDmn(self);
 ```
 
 The page:
 
 ```ts
-import { dmnWorker } from 'edge-rule-engine/worker-client';
+import { dmnWorker } from '@open-regels/edge-rule-engine/worker-client';
 
 const engine = dmnWorker(
   new Worker(new URL('./dmn.worker.ts', import.meta.url), { type: 'module' })
