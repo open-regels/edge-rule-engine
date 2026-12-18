@@ -1,6 +1,6 @@
 # Design: supply-chain CI and npm publishing
 
-Status: approved by the owner on 18 December 2026.
+Status: approved by the owner on 18 December 2026, and carried out that day with release 0.2.0.
 
 ## Intent
 
@@ -148,7 +148,7 @@ lapses unless used within two days. So, on the day of the promotion:
 3. The promotion runs; the owner approves 0.2.0 and rejects the throwaway.
 4. The owner sets the package to require 2FA and disallow tokens.
 
-npm's documentation does not say whether the placeholder is enough for step 2. If it is not, the
+In practice the placeholder was enough. npm's documentation does not say whether it is. If it is not, the
 owner approves the throwaway, which stays visible under the tag `bootstrap`, and continues with
 step 2. Either way 0.2.0 comes from CI, with provenance.
 

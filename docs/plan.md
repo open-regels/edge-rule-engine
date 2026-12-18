@@ -1,7 +1,7 @@
 # Plan: an Operaton-compatible DMN 1.3 engine that runs in the browser
 
 Status: phases 0 to 7 done (milestone M1, the rest of FEEL, decision tables, browser
-packaging, hardening); released as 0.1.0. Drafted 11 December 2026.
+packaging, hardening); released as 0.1.0, and on npm from 0.2.0. Drafted 11 December 2026.
 
 The goal is a DMN engine that evaluates a decision model client side — in the browser, in a
 Web Worker or in Node — with the same results Operaton gives on the server. The first model it
@@ -154,7 +154,7 @@ before it is merged.
      - `docs/api.md`, the API reference.
    - **7b** (done): version 0.1.0 through a release pull request (`CHANGELOG.md` and the version
      bump), then the tag `v0.1.0` and a GitHub release carrying the package as a tarball
-     (`npm pack`, which builds it first). No npm package yet (section 6).
+     (`npm pack`, which builds it first). On npm from 0.2.0 (section 6).
 
 ## 5. Risks
 
@@ -175,8 +175,10 @@ before it is merged.
 
 Decided on 11 December 2026:
 
-1. **Licence and package name:** EUPL-1.2. The first release is a tag and a GitHub release; it is
-   not published to npm yet, so the npm name and scope are still open.
+1. **Licence and package name:** EUPL-1.2. The first release is a tag and a GitHub release. Decided on
+   18 December 2026: from 0.2.0 the package is on npm as `@open-regels/edge-rule-engine`, staged by a
+   promotion to `main` and approved there by an owner
+   ([design](superpowers/specs/2026-12-18-supply-chain-ci-design.md)).
 2. **Scope:** strictly Operaton's subset. BKMs, boxed contexts and imports stay refused.
 3. **Number output:** JSON numbers, as Operaton's REST API gives them.
 4. **Reference engine in CI:** none. Fixtures are recorded and checked by hand against a local
