@@ -1,21 +1,28 @@
 name: CI
 
+# Every job here is a required check and is matched by its name: renaming one means updating the
+# rulesets (.github/rulesets). Deliberately no branches or paths filter on pull_request, because a
+# required check that does not report blocks a pull request for good.
 on:
   pull_request:
   push:
-    branches: [main, acc]
+    branches:
+      - acc
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  test:
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,8 +35,44 @@ jobs:
       - run: npm run deps:check
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:scripts
+      - name: Unit tests, with the coverage floor per file
+        run: npm run test:coverage
+
+  test-node-22:
+    # The lowest Node that `engines` in package.json promises; change both together.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.12.0'
+          cache: npm
+      # This Node's npm does not know strict-allow-scripts (.npmrc), so no install script runs at all.
+      - run: npm ci --ignore-scripts
       - run: npm test
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npm run build
+      - name: The package as a consumer gets it
+        run: npm run check:package
       - run: npm run size
       - run: npm run demo:build
-      - run: npm run check-format

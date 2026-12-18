@@ -56,14 +56,14 @@ Everything else below is a proposal by the builder.
 `acc` is created from `main` and becomes the default branch, so Renovate targets it too. The two
 open Renovate pull requests (#14, #15) are retargeted to `acc`.
 
-| Check              | Workflow      | Covers                                                                                                                                                                                      |
-| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `audit`            | `zizmor.yml`  | zizmor, the Renovate config, lockfile against `package.json`, lockfile completeness, formatting, registry signatures, action pins against GitHub and the register in `SECURITY-PIPELINE.md` |
-| `scan`             | `semgrep.yml` | Semgrep Code and Supply Chain, `semgrep ci --no-suppress-errors`                                                                                                                            |
-| `test`             | `ci.yml`      | `deps:check`, lint, typecheck, unit tests with branch coverage, on the Node version of `.nvmrc`                                                                                             |
-| `test-node-22`     | `ci.yml`      | Unit tests on Node 22.12.0, the lowest version `engines` promises (below)                                                                                                                   |
-| `promotion-source` | `ci.yml`      | On a pull request into `main`: fails unless it comes from `acc` in this repository. Passes on any other pull request, so it always reports                                                  |
-| `build`            | `ci.yml`      | Build, size budget, demo build, and the package check (below)                                                                                                                               |
+| Check              | Workflow               | Covers                                                                                                                                                                                                |
+| ------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audit`            | `zizmor.yml`           | zizmor, the Renovate config, lockfile against `package.json`, lockfile completeness, formatting, registry signatures, action pins against GitHub and the register in `SECURITY-PIPELINE.md`           |
+| `scan`             | `semgrep.yml`          | Semgrep Code and Supply Chain, `semgrep ci --no-suppress-errors`                                                                                                                                      |
+| `test`             | `ci.yml`               | `deps:check`, lint, typecheck, unit tests with branch coverage, on the Node version of `.nvmrc`                                                                                                       |
+| `test-node-22`     | `ci.yml`               | Unit tests on Node 22.12.0, the lowest version `engines` promises (below)                                                                                                                             |
+| `promotion-source` | `promotion-source.yml` | On a pull request into `main`: fails unless it comes from `acc` in this repository. Runs on no other pull request, because a green result would still count on that commit after a retarget to `main` |
+| `build`            | `ci.yml`               | Build, size budget, demo build, and the package check (below)                                                                                                                                         |
 
 - These replace the single `check` job. None has a branch or paths filter on `pull_request`.
 - Jobs run on `ubuntu-24.04`, not `ubuntu-latest`, with a read-only token.
