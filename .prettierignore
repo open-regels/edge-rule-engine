@@ -2,3 +2,8 @@ node_modules
 dist
 coverage
 package-lock.json
+
+# Byte copies from open-regels/linked-data-explorer, by way of ttl-editor (db87990), guarded by
+# scripts/check-lockfile-complete.fingerprint.json, so they keep its formatting.
+scripts/check-lockfile-complete.mjs
+scripts/check-lockfile-complete.test.mjs
