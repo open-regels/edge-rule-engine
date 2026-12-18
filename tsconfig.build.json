@@ -11,8 +11,9 @@
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true
+    "sourceMap": true,
+    // src/ is not in the package, so the maps carry the sources themselves.
+    "inlineSources": true
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts"]

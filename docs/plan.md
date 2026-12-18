@@ -138,8 +138,8 @@ before it is merged.
    - `npm run size` (in CI and the pre-push hook): each entry point bundled with its
      dependencies, minified and gzipped. The engine is 61 kB of its 100 kB, two fifths of it the
      lezer parser; the worker's page-side client 0.8 kB of 5 kB.
-   - `edge-rule-engine/worker` (`serveDmn`, in the worker) and `edge-rule-engine/worker-client`
-     (`dmnWorker`, in the page): load, evaluate and evaluateRest by message, with the engine's
+   - `@open-regels/edge-rule-engine/worker` (`serveDmn`, in the worker) and
+     `@open-regels/edge-rule-engine/worker-client` (`dmnWorker`, in the page): load, evaluate and evaluateRest by message, with the engine's
      error classes rebuilt on the page side.
    - `demo/`: a Vite page, built under a Content Security Policy without `'unsafe-eval'`.
 7. **Hardening.** Differential testing (random PA inputs, recorded on Operaton, replayed here),

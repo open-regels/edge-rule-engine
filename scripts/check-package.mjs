@@ -37,6 +37,16 @@ export function problems(paths) {
   ];
 }
 
+/** The source maps, by path, that do not carry every source: `src/` is not in the package. */
+export function withoutSources(maps) {
+  return Object.entries(maps)
+    .filter(([, text]) => {
+      const { sources, sourcesContent } = JSON.parse(text);
+      return !sources.every((_, i) => typeof sourcesContent?.[i] === 'string');
+    })
+    .map(([path]) => `a source map without its sources: ${path}`);
+}
+
 const nameOf = (path) => path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
 
 /** The version of every dependency the lockfile holds for consumers: what is not `dev`. */
@@ -99,7 +109,15 @@ function main([given]) {
       .split('\n')
       .filter((path) => path && !path.endsWith('/'))
       .map((path) => path.replace(/^package\//, ''));
-    const found = problems(paths);
+    const maps = Object.fromEntries(
+      paths
+        .filter((path) => path.endsWith('.map'))
+        .map((path) => [
+          path,
+          execFileSync('tar', ['-xzOf', tarball, `package/${path}`], { encoding: 'utf8' }),
+        ])
+    );
+    const found = [...problems(paths), ...withoutSources(maps)];
     if (found.length > 0) {
       for (const problem of found) console.error(`check:package: ${problem}`);
       return 1;
