@@ -1,6 +1,6 @@
 {
   "name": "@open-regels/edge-rule-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An Operaton-compatible DMN 1.3 engine that evaluates decisions client side, in the browser, a Web Worker or Node.",
   "keywords": [
     "dmn",

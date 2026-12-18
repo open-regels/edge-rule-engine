@@ -5,6 +5,33 @@ All notable changes to this project are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, a minor version may
 change the API.
 
+## [0.2.0] - 2026-12-18
+
+The first version on npm, under a new name. No API changes, but the import paths do.
+
+### Changed
+
+- **The package is now `@open-regels/edge-rule-engine`** (it was `edge-rule-engine`). Change the
+  imports, also those of `/worker` and `/worker-client`.
+- **Node 22.12 or later** is required (it was 22), the lowest version the tests run on.
+- The source maps carry the source code. They pointed at files that were not in the package.
+
+### Fixed
+
+- **Regular expressions** (`matches`, `replace`, `split`, `extract`) now answer as Java does for:
+  - `\s`, `\S`, `\h`, `\H`, `\v` and `\V`;
+  - `^`, `$` and `\Z` around line ends;
+  - back references with several digits, or to a group that is not there yet;
+  - a literal `}` or `]`, and patterns Java calls invalid.
+- A number whose exponent does not fit Java's `int` is refused.
+- An external function is refused with an `UnsupportedError`. It gave its definition as the result.
+
+### Security
+
+- Each version is built by GitHub Actions and published with npm provenance, after an owner's
+  approval.
+- A list of the runtime dependencies of each version is in `docs/sbom/`.
+
 ## [0.1.0] - 2026-12-11
 
 The first release: an Operaton-compatible DMN engine that evaluates decisions client side, in a
@@ -53,4 +80,5 @@ They are listed in the README: Java's `exp` and `log` against JavaScript's, Java
 expression syntax (refused), the platform's time-zone database, and the zone that `now()` and
 `Date` values use.
 
+[0.2.0]: https://github.com/open-regels/edge-rule-engine/releases/tag/v0.2.0
 [0.1.0]: https://github.com/open-regels/edge-rule-engine/releases/tag/v0.1.0
