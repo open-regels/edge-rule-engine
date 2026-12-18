@@ -1,0 +1,228 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:9c7fb773-8370-486e-97dc-a8469d0145d6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-18T19:03:29.755Z",
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "11.19.1"
+      }
+    ],
+    "component": {
+      "bom-ref": "@open-regels/edge-rule-engine@0.2.0",
+      "type": "library",
+      "name": "edge-rule-engine",
+      "version": "0.2.0",
+      "scope": "required",
+      "description": "An Operaton-compatible DMN 1.3 engine that evaluates decisions client side, in the browser, a Web Worker or Node.",
+      "purl": "pkg:npm/%40open-regels/edge-rule-engine@0.2.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/open-regels/edge-rule-engine.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/open-regels/edge-rule-engine#readme"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "EUPL-1.2"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@bpmn-io/lezer-feel@3.0.1",
+      "type": "library",
+      "name": "@bpmn-io/lezer-feel",
+      "version": "3.0.1",
+      "scope": "required",
+      "purl": "pkg:npm/%40bpmn-io/lezer-feel@3.0.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@bpmn-io/lezer-feel/-/lezer-feel-3.0.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "fb05a0e033f687c58e110c76073e756e5b30f5d0aa2a3de420329871c001ba800487365e0e19a6d00da4e003669bd95fd30e69266552633d9d8edadbccebf3cc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@lezer/common@1.5.7",
+      "type": "library",
+      "name": "@lezer/common",
+      "version": "1.5.7",
+      "scope": "required",
+      "purl": "pkg:npm/%40lezer/common@1.5.7",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@lezer/common/-/common-1.5.7.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "dfedcf37e33fdf14a3ae5433f3fc013ce97e258189f86dfb66ccc77e7869845c23e35a8f50fc6ccf858489cdd9c95a4bdb7ad7d6a79f686ab3d2503b8c652ac2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@lezer/highlight@1.2.5",
+      "type": "library",
+      "name": "@lezer/highlight",
+      "version": "1.2.5",
+      "scope": "required",
+      "purl": "pkg:npm/%40lezer/highlight@1.2.5",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@lezer/highlight/-/highlight-1.2.5.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3b518c54a82d7f962ca45691ce99aa91580cb489361c6f6e3006c7eb074021d361dd35730ac721ffe7118beea5dbffd418329ee8d07d056ddcbee4797b3310d3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@lezer/lr@1.4.13",
+      "type": "library",
+      "name": "@lezer/lr",
+      "version": "1.4.13",
+      "scope": "required",
+      "purl": "pkg:npm/%40lezer/lr@1.4.13",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@lezer/lr/-/lr-1.4.13.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "133eaa17dad776747fee14dc03a907ab5b9370f57ed7b8725058e21c1558362d1af354e06e40b44b088dbf172e50c92f5fba61ba14c7a3e4005e1f4bda48c676"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "min-dash@5.1.0",
+      "type": "library",
+      "name": "min-dash",
+      "version": "5.1.0",
+      "scope": "required",
+      "purl": "pkg:npm/min-dash@5.1.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/min-dash/-/min-dash-5.1.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1c0bcde97ce60908fe8ece371bdb09451c3c923ffb0efa3137baa1a0837d5e8e5937534c963b69c8ab3f36e9d79b0d10496c25819ccdbfab4b7846b8c5a674b6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "@open-regels/edge-rule-engine@0.2.0",
+      "dependsOn": [
+        "@bpmn-io/lezer-feel@3.0.1",
+        "@lezer/common@1.5.7"
+      ]
+    },
+    {
+      "ref": "@bpmn-io/lezer-feel@3.0.1",
+      "dependsOn": [
+        "@lezer/highlight@1.2.5",
+        "@lezer/lr@1.4.13",
+        "min-dash@5.1.0"
+      ]
+    },
+    {
+      "ref": "@lezer/common@1.5.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "@lezer/highlight@1.2.5",
+      "dependsOn": [
+        "@lezer/common@1.5.7"
+      ]
+    },
+    {
+      "ref": "@lezer/lr@1.4.13",
+      "dependsOn": [
+        "@lezer/common@1.5.7"
+      ]
+    },
+    {
+      "ref": "min-dash@5.1.0",
+      "dependsOn": []
+    }
+  ]
+}

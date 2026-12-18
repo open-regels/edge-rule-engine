@@ -13,7 +13,7 @@ ported from feel-scala's own test suite gives feel-scala's answer, and each of t
 table cases ported from the DMN TCK gives Operaton's. It runs in a browser, a Web Worker or Node
 in 61 kB (gzipped), with a worker helper and a demo page. Random inputs for the PA model,
 evaluated on Operaton and here, agree on every decision (`npm run fixtures:differential`).
-Released as 0.1.0 (see [`CHANGELOG.md`](CHANGELOG.md)). See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
+Released as 0.2.0 (see [`CHANGELOG.md`](CHANGELOG.md)). See [`docs/plan.md`](docs/plan.md) for the approach and the phases.
 
 **Known differences from Operaton:**
 
