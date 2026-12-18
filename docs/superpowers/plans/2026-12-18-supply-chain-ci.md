@@ -214,7 +214,7 @@ test('a body without versions', () => assert.throws(() => releaseState(200, {}, 
 
 - [ ] **Step 1 [go-ahead]:** Create the GitHub environment `npm`, deployable from `main` only.
 - [ ] **Step 2:** Run `/bump-release` for 0.2.0 up to the open, green promotion pull request. Do not merge it yet.
-- [ ] **Step 3 [owner], the same day:** stage the throwaway. The builder prepares a scratch folder holding a `package.json` with only the name, version `0.0.1-bootstrap.0`, licence and repository, and a one-line README; the owner runs `npm login` and then `npm stage publish <folder> --access public --tag bootstrap`.
+- [ ] **Step 3 [owner], the same day:** stage the throwaway. The builder prepares a scratch folder holding a `package.json` with only the name, version `0.0.1-bootstrap.0`, licence and repository, and a one-line README; the owner runs `npm login` and then `npm stage publish ./<folder> --access public --tag bootstrap`.
 - [ ] **Step 4 [owner]:** `npm trust github @open-regels/edge-rule-engine --file publish.yml --repo open-regels/edge-rule-engine --env npm --allow-stage-publish`. If npm says that the package does not exist, approve the throwaway with `npm stage approve <stage-id>` and repeat.
 - [ ] **Step 5 [owner]:** Merge the promotion. `publish` is green and `npm stage list` shows 0.2.0.
 - [ ] **Step 6 [owner]:** Inspect it with `npm stage view` and `npm stage download`, compare its sha512 with the job summary, approve it, and reject the throwaway if it is still staged. Set the package to "Require two-factor authentication and disallow tokens".
