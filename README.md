@@ -138,6 +138,7 @@ npm run size        # each entry point bundled, minified and gzipped, against it
 npm run demo:build  # the demo page, so it keeps building
 npm run bench       # parsing and evaluating, cold and warm (reports only)
 npm run deps:check  # read-only: does node_modules match the lockfile?
+npm run sbom        # the runtime dependencies of this version, in docs/sbom/ (for a release)
 ```
 
 The pre-push hook runs most of these, and CI runs all but the benchmark (see

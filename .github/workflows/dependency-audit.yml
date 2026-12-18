@@ -1,0 +1,109 @@
+name: Dependency audit
+
+# From open-regels/ttl-editor (db87990). Difference: Node comes from .nvmrc.
+#
+# A new advisory lands against code that has not changed, so this runs daily, on acc and on main,
+# which holds what is released. Dependabot alerts cover the default branch only.
+on:
+  schedule:
+    # Off the hour: GitHub queues scheduled workflows at the top of it.
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  # So that a change to the audit runs before it is merged. The issue step is skipped then.
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-audit.yml'
+      - 'scripts/audit-tree.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Not "audit": that is a required check, and required checks match by name.
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # To open, update and close the tracking issue.
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Both branches are audited.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Audit acc and main
+        id: audit
+        env:
+          AUDIT_REPORT_FILE: ${{ runner.temp }}/audit.md
+        run: |
+          # The loop replaces the working tree, this script included, so run a copy of it.
+          script="$RUNNER_TEMP/audit-tree.mjs"
+          cp scripts/audit-tree.mjs "$script"
+          git fetch --no-tags --quiet origin acc main
+          status=0
+          for ref in acc main; do
+            git checkout --force --quiet "origin/$ref"
+            rc=0
+            node "$script" "$ref ($(git rev-parse --short HEAD))" || rc=$?
+            # 0 clean, 1 a production high or critical, 2 the audit could not
+            # run. Anything else is also "could not run": never a clean tree.
+            if [ "$rc" -gt 2 ]; then rc=2; fi
+            if [ "$rc" -gt "$status" ]; then status=$rc; fi
+          done
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "Worst exit status across both branches: $status"
+
+      # Status 2 means the audit could not run, which counts as a finding.
+      - name: Open, update or close the tracking issue
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.audit.outputs.status }}
+          TITLE: 'Daily dependency audit: production high or critical advisory'
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT: ${{ runner.temp }}/audit.md
+        run: |
+          existing=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")] | .[0].number // empty")
+          {
+            echo "Opened by the daily dependency audit on $(date -u '+%Y-%m-%d %H:%M UTC')."
+            echo
+            echo "It fails on a **high or critical advisory in production dependencies**, on \`acc\` or \`main\`."
+            echo "Lower severities, and development-only advisories, are listed but do not fail it."
+            echo
+            cat "$REPORT" 2>/dev/null || echo '_The audit produced no report; see the run._'
+            echo
+            echo "Run: $RUN_URL"
+          } > body.md
+          if [ "${STATUS:-2}" = "0" ]; then
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body "The audit is clean as of $(date -u '+%Y-%m-%d'): no high or critical advisory in production dependencies on either branch. Closing. Run: $RUN_URL"
+              gh issue close "$existing"
+              echo "Closed #$existing"
+            else
+              echo "Clean, and no open issue to close."
+            fi
+          else
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --body-file body.md
+              echo "Updated #$existing"
+            else
+              gh issue create --title "$TITLE" --body-file body.md --label security --label ci
+              echo "Opened a new issue"
+            fi
+          fi
+
+      - name: Fail when a production high or critical advisory is present
+        if: ${{ always() }}
+        env:
+          STATUS: ${{ steps.audit.outputs.status }}
+        run: exit "${STATUS:-2}"
