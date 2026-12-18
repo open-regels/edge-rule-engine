@@ -1,0 +1,68 @@
+name: Dependency review
+
+# From open-regels/ttl-editor (db87990). Differences: Node comes from .nvmrc, and the script's tests
+# run in the required check test.
+#
+# Once a quarter: is every direct dependency still maintained? An abandoned package raises no advisory
+# and opens no Renovate pull request. The run gathers the evidence in an issue; a person decides.
+on:
+  schedule:
+    - cron: '23 6 2 1,4,7,10 *'
+  workflow_dispatch:
+  # So that a change to the review runs before it is merged. The issue step is skipped then.
+  pull_request:
+    paths:
+      - '.github/workflows/dependency-review.yml'
+      - 'scripts/dependency-review.mjs'
+      - 'scripts/lockfile-diff.mjs'
+      - 'scripts/dependency-gate.mjs'
+      - 'dependency-register.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # To open the quarter's issue.
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Gather the evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEW_FILE: ${{ runner.temp }}/review.md
+        run: |
+          node scripts/dependency-review.mjs --out "$REVIEW_FILE"
+          cat "$REVIEW_FILE" >> "$GITHUB_STEP_SUMMARY"
+      # One issue per quarter. Its outcomes are recorded in it, so a second run adds a comment.
+      - name: Open the quarter's review issue
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_FILE: ${{ runner.temp }}/review.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title=$(head -n 1 "$REVIEW_FILE" | sed 's/^## //')
+          printf '\n\nRun: %s\n' "$RUN_URL" >> "$REVIEW_FILE"
+          existing=$(gh issue list --state all --search "in:title \"$title\"" --json number,title \
+            --jq "[.[] | select(.title == \"$title\")] | .[0].number // empty")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$REVIEW_FILE"
+            echo "Added the evidence to #$existing"
+          else
+            gh issue create --title "$title" --body-file "$REVIEW_FILE" --label dependencies
+            echo "Opened the review issue"
+          fi

@@ -1,0 +1,70 @@
+name: Release SBOM
+
+# From open-regels/ttl-editor (db87990). Differences: Node comes from .nvmrc, and the script's tests
+# run in the required check test.
+#
+# docs/sbom/edge-rule-engine-<version>.cdx.json lists the runtime dependencies of a release, committed
+# by `npm run sbom`, so that a later advisory can be checked against a version that shipped long ago.
+# The artifact this uploads is the same list without a checkout; GitHub keeps it 90 days.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/sbom.yml'
+      - 'scripts/write-sbom.mjs'
+      - 'scripts/write-sbom.test.mjs'
+      - 'docs/sbom/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-sbom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # To read which files the pull request changes.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Both checks come before the SBOM is generated, which overwrites the file they read.
+      - name: The released version has an SBOM
+        # Drift is only a warning here: a promotion may carry commits made after the release.
+        if: ${{ github.event_name == 'push' }}
+        run: node scripts/write-sbom.mjs --verify-release
+      - name: The release pull request's SBOM matches its lockfile
+        # Strict, but only on the pull request that changes this version's file: the release.
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          sbom=$(node scripts/write-sbom.mjs --print-path)
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          if printf '%s\n' "$files" | grep -qxF "$sbom"; then
+            node scripts/write-sbom.mjs --check
+          else
+            echo "$sbom is not changed by this pull request, so it is not a release bump; skipping the strict check."
+          fi
+      - name: Generate the SBOM
+        run: node scripts/write-sbom.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.sha }}
+          path: docs/sbom/*.cdx.json
+          retention-days: 90
+          if-no-files-found: error

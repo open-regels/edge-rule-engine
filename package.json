@@ -49,6 +49,8 @@
     "deps:check": "node scripts/check-deps.mjs",
     "deps:lockfile": "node scripts/check-lockfile-complete.mjs package-lock.json",
     "audit:signatures": "bash scripts/audit-signatures.sh",
+    "sbom": "node scripts/write-sbom.mjs",
+    "sbom:check": "node scripts/write-sbom.mjs --check",
     "check-supply-chain": "node scripts/check-supply-chain.mjs",
     "prepack": "npm run build",
     "prepare": "husky"

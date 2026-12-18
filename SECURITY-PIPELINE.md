@@ -25,6 +25,7 @@ These are settings on GitHub, not files, so nothing in a diff shows them.
 | -------------------------- | ----------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
 | `actions/checkout`         | `3d3c42e5aac5ba805825da76410c181273ba90b1`            | v7.0.1  | Renovate                                                                  |
 | `actions/setup-node`       | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`            | v7.2.0  | Renovate                                                                  |
+| `actions/upload-artifact`  | `cf430e030ddbb5b0abf93d22962f4752f3646cd9`            | v7.0.2  | Renovate                                                                  |
 | `zizmorcore/zizmor-action` | `1b4550e929643b8b26a62303c6bd64814271a4f1`            | v0.9.2  | Renovate                                                                  |
 | zizmor (the audit tool)    | `version: '1.29.0'` in `zizmor.yml`                   | 1.29.0  | Renovate; merge the action update first                                   |
 | semgrep                    | `semgrep==1.176.1` in `semgrep.yml`                   | 1.176.1 | manual                                                                    |
@@ -42,6 +43,7 @@ the same branch before merging.
 | Check              | Workflow               | Required on   | Covers                                                                                                                                                  |
 | ------------------ | ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `audit`            | `zizmor.yml`           | `acc`, `main` | Workflow analysis, the Renovate config, the lockfile (matches `package.json`, complete), formatting, registry signatures, action pins and this register |
+| `lockfile-review`  | `zizmor.yml`           | `acc`         | What a pull request changes in the lockfile, the register entry of each new direct dependency, and the cooldown                                         |
 | `scan`             | `semgrep.yml`          | `acc`, `main` | Semgrep Code and Supply Chain                                                                                                                           |
 | `test`             | `ci.yml`               | `acc`, `main` | The install, lint, types, the tests of `scripts/`, the unit tests and the coverage floor                                                                |
 | `test-node-22`     | `ci.yml`               | `acc`, `main` | The unit tests on the lowest Node that `engines` promises                                                                                               |
@@ -62,6 +64,24 @@ check.
 **Coverage floor.** Each file in `src/` reaches 90% of its branches, and a file that no test runs
 fails. A file may stay below the floor only while `coverage-ratchet.json` lists it, at a figure it may
 not fall below, and it leaves the list once it reaches 90%. The list is empty.
+
+## Dependencies
+
+**The register.** Each direct dependency has an assessment in `dependency-register.json`, against the
+[six criteria](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dependency-criteria.md) the
+sibling repositories use. `lockfile-review` fails a pull request that adds one without an entry, or
+with an entry the npm registry or GitHub contradicts. `lockfile-review.json` holds the licences that
+need no reason and the cooldown.
+
+Three workflows are not required checks:
+
+- **`dependency-audit`**, daily: `npm audit` on `acc` and `main`. A high or critical advisory in a
+  runtime dependency fails it and opens an issue, which it closes again when the audit is clean.
+- **`dependency-review`**, every quarter: an issue with the evidence for each direct dependency, for a
+  person to decide keep, replace or accept.
+- **`release-sbom`**: each release commits a list of its runtime dependencies (`npm run sbom`) in
+  `docs/sbom/`. A push to `main` fails without the file for the version in `package.json`. Version 0.1.0
+  has none.
 
 ## Cooldown and install scripts
 
