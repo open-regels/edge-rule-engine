@@ -135,6 +135,8 @@ export class Dec {
     if (!match) return null;
     const [, sign = '', whole = '', fraction = '', exponent = '0'] = match;
     if (whole === '' && fraction === '') return null;
+    // Java reads the exponent as an int of its own, before it computes the scale.
+    if (Number(exponent) > 2 ** 31 - 1) return null;
     const scale = fraction.length - Number(exponent);
     if (!Number.isSafeInteger(scale) || scale > 2 ** 31 - 1 || scale < -(2 ** 31)) return null;
     const digits = BigInt(whole + fraction);

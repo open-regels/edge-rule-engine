@@ -36,4 +36,17 @@ describe('FeelDate', () => {
   ])('prints %d-%d-%d as Java does: %s', (y, m, d, text) => {
     expect(FeelDate.of(y, m, d)?.toString()).toBe(text);
   });
+
+  it('names no date outside the fields’ ranges, as LocalDate.of', () => {
+    expect(FeelDate.of(2026.5, 1, 1)).toBeNull();
+    expect(FeelDate.of(1_000_000_000, 1, 1)).toBeNull();
+    expect(FeelDate.of(999_999_999, 12, 31)).not.toBeNull();
+  });
+
+  it('adds nothing for zero months or days', () => {
+    const date = FeelDate.of(2026, 1, 31) as FeelDate;
+    expect(date.plusMonths(0).toString()).toBe('2026-01-31');
+    expect(date.plusDays(0).toString()).toBe('2026-01-31');
+    expect(date.plusDays(-31).toString()).toBe('2025-12-31');
+  });
 });

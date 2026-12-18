@@ -36,6 +36,13 @@ describe('evaluateRest', () => {
     expect(rest({ value: { a: 1 } })[0]?.['out']?.value).toEqual({ a: 1 });
   });
 
+  it('reads a Short as a whole number, and any known type without a value as null', () => {
+    expect(rest({ type: 'Short', value: 3 })[0]?.['out']?.value).toBe(3);
+    expect(rest({ type: 'Integer', value: null })[0]?.['out']?.value).toBeNull();
+    expect(rest({ type: 'Null', value: 'x' })[0]?.['out']?.value).toBeNull();
+    expect(rest({ value: null })[0]?.['out']?.value).toBeNull();
+  });
+
   it('answers 404 for a decision the model does not have', () => {
     expect(() => evaluateRest(dmn, 'nope')).toThrow(
       expect.objectContaining({ status: 404, name: 'RestError' })
@@ -48,6 +55,11 @@ describe('evaluateRest', () => {
     [{ type: 'Integer', value: 1.5 }, 'a whole number'],
     [{ type: 'Boolean', value: 'true' }, 'a boolean'],
     [{ type: 'Unknown', value: 1 }, 'Unsupported value type'],
+    [{ type: 'Unknown', value: null }, 'Unsupported value type'],
+    [{ type: 'String', value: 1 }, 'a string'],
+    [{ type: 'Date', value: 1 }, 'a date as'],
+    [{ type: 'Double', value: '1' }, 'a number'],
+    [{ type: 'Long', value: Infinity }, 'a number'],
   ])('answers 400 for %j', (variable, message) => {
     expect(() => rest(variable)).toThrow(RestError);
     expect(() => rest(variable)).toThrow(message);

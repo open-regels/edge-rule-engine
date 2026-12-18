@@ -1,0 +1,5 @@
+# Design documents and plans. Not application code.
+docs/
+
+# Recorded answers of Operaton and the models they came from: data, not code.
+test/fixtures/

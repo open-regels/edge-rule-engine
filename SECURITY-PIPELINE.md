@@ -1,0 +1,85 @@
+# Pipeline supply-chain posture
+
+Policy: nothing a pipeline downloads or runs may float. Use a commit hash, digest or exact version
+wherever one exists. This follows `open-regels/pa` and `open-regels/ttl-editor`; the reasons behind
+the checks they share are written out in ttl-editor's `SECURITY-PIPELINE.md`. The design is
+[`docs/superpowers/specs/2026-12-18-supply-chain-ci-design.md`](docs/superpowers/specs/2026-12-18-supply-chain-ci-design.md).
+
+`acc` is the integration branch, and `main` holds what is released. Both change only through a pull
+request, and only `acc` is promoted to `main`.
+
+## Manual prerequisites
+
+These are settings on GitHub, not files, so nothing in a diff shows them.
+
+- The Renovate GitHub App has access to the repository.
+- Dependabot alerts are on: Renovate's fast route for security fixes depends on them.
+- Secret scanning and push protection are on. Transferring the repository switches both off.
+- `SEMGREP_APP_TOKEN` is a repository secret.
+- The issue labels `security`, `ci` and `dependencies` exist.
+- The rulesets in `.github/rulesets/` are applied. The files are the record; change both together.
+
+## Pinned
+
+| Dependency                 | Pin                                                   | Version | Maintained by                                                             |
+| -------------------------- | ----------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
+| `actions/checkout`         | `3d3c42e5aac5ba805825da76410c181273ba90b1`            | v7.0.1  | Renovate                                                                  |
+| `actions/setup-node`       | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`            | v7.2.0  | Renovate                                                                  |
+| `zizmorcore/zizmor-action` | `1b4550e929643b8b26a62303c6bd64814271a4f1`            | v0.9.2  | Renovate                                                                  |
+| zizmor (the audit tool)    | `version: '1.29.0'` in `zizmor.yml`                   | 1.29.0  | Renovate; merge the action update first                                   |
+| semgrep                    | `semgrep==1.176.1` in `semgrep.yml`                   | 1.176.1 | manual                                                                    |
+| Renovate config validator  | `renovate@44.50.3` in `zizmor.yml`                    | 44.50.3 | manual                                                                    |
+| Node.js                    | `.nvmrc`                                              | 24.22.3 | Renovate                                                                  |
+| Node.js, the lowest        | `node-version: '22.12.0'` in `ci.yml`, with `engines` | 22.12.0 | manual, with `engines`: a promise to consumers, so off in `renovate.json` |
+| npm dependencies           | `package-lock.json`, integrity hash per package       | 3       | Renovate                                                                  |
+
+`npm run check-supply-chain` compares the actions in this table with the workflows and resolves each
+hash against GitHub. Renovate does not edit this file: when it updates an action, update the row on
+the same branch before merging.
+
+## Checks
+
+| Check              | Workflow               | Required on   | Covers                                                                                                                                                  |
+| ------------------ | ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audit`            | `zizmor.yml`           | `acc`, `main` | Workflow analysis, the Renovate config, the lockfile (matches `package.json`, complete), formatting, registry signatures, action pins and this register |
+| `scan`             | `semgrep.yml`          | `acc`, `main` | Semgrep Code and Supply Chain                                                                                                                           |
+| `test`             | `ci.yml`               | `acc`, `main` | The install, lint, types, the tests of `scripts/`, the unit tests and the coverage floor                                                                |
+| `test-node-22`     | `ci.yml`               | `acc`, `main` | The unit tests on the lowest Node that `engines` promises                                                                                               |
+| `build`            | `ci.yml`               | `acc`, `main` | The build, the packed tarball installed in an empty project, the size budget and the demo page                                                          |
+| `promotion-source` | `promotion-source.yml` | `main`        | A pull request into `main` comes from `acc` in this repository                                                                                          |
+
+Required checks match by job name, so renaming a job means updating the rulesets. A required check
+that does not report blocks a pull request for good, so each one runs on every pull request, whatever
+it changes or targets. `promotion-source` runs only on pull requests into `main`, the one branch that
+requires it: a result from a pull request into `acc` would still count, on the same commit, after a
+retarget. GitHub itself starts no run while a pull request has a merge conflict, or when its head
+commit says `[skip ci]`; resolve the conflict or push a commit.
+
+Retargeting a pull request runs only `promotion-source`. To run the others against the new base,
+close and reopen the pull request once its runs have finished: a cancelled run counts as a failed
+check.
+
+**Coverage floor.** Each file in `src/` reaches 90% of its branches, and a file that no test runs
+fails. A file may stay below the floor only while `coverage-ratchet.json` lists it, at a figure it may
+not fall below, and it leaves the list once it reaches 90%. The list is empty.
+
+## Cooldown and install scripts
+
+No package version younger than 14 days is taken: `.npmrc` (`min-release-age`) holds npm to it, and
+`renovate.json` (`minimumReleaseAge`) holds Renovate to it. An urgent security fix may skip it: set
+the flag to zero days on that one command, never in `.npmrc`, and say why in the pull request.
+
+A dependency's install script runs only when `allowScripts` in `package.json` lists it as `true`.
+
+## Accepted exceptions
+
+- **Forks.** GitHub gives a pull request from a fork no secrets, so `scan` cannot pass there. A
+  maintainer pushes the branch to this repository instead.
+- **No bypass.** The rulesets have no bypass actors. When Semgrep, npm or GitHub's API is down,
+  merges wait, or an administrator edits the ruleset.
+- **Dependencies of the tools.** Semgrep and the Renovate validator are pinned, but what they depend on
+  is resolved when they are installed. The job that installs Semgrep passes `SEMGREP_APP_TOKEN` to its
+  scan.
+- **The runner image.** `ubuntu-24.04` names a release; GitHub rebuilds the image about weekly.
+- **The checks come from the pull request.** A pull request runs its own copy of the workflows and
+  scripts, and no approval is required, so a change that weakens a check shows only in the diff.

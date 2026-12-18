@@ -1,0 +1,39 @@
+name: Promotion source
+
+# A pull request into main must come from acc (scripts/promotion-source.mjs). `promotion-source` is a
+# required check on main only, and this is the one required check with a branches filter: a check
+# belongs to a commit, not to a pull request, so a run on a pull request into acc would leave a green
+# result that still counts after the pull request is retargeted to main.
+#
+# `edited` is the event of a retarget. No concurrency group: a cancelled run on the same commit reads
+# as a failed check.
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+permissions:
+  contents: read
+
+jobs:
+  promotion-source:
+    # Required checks match by name. Renaming this job means updating the rulesets.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A pull request into main comes from acc
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: node scripts/promotion-source.mjs

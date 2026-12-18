@@ -379,3 +379,9 @@ describe('decision tables', () => {
     expect(result.failures[0]?.decision).toBe('a');
   });
 });
+
+it('passes on what it does not support, instead of failing the decision', () => {
+  const evaluate = (spec: Spec) => parseDmn(model([spec])).evaluateDecision(spec.id);
+  expect(() => evaluate({ id: 'a', text: '"NaN"', typeRef: 'double' })).toThrow(UnsupportedError);
+  expect(() => evaluate({ id: 'a', text: 'function(x) external {}' })).toThrow(UnsupportedError);
+});
