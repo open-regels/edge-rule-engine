@@ -73,8 +73,9 @@ open Renovate pull requests (#14, #15) are retargeted to `acc`.
 - **Package check** (new): `npm pack`, install the tarball in an empty project outside the
   repository, import all three entry points, evaluate one small decision, and fail when `dist/`
   is missing or a test file is in the tarball.
-- **Coverage floor:** 90% branches per file, through Vitest's own per-file thresholds. A file below
-  that today gets its current figure as its threshold; those figures only go up. This needs
+- **Coverage floor:** 90% branches per file, checked by a port of CPRMV's `check-coverage`. A file
+  below that today gets its current figure as its threshold; those figures only go up. (Not Vitest's
+  own thresholds: its global floor also counts the files that have a threshold of their own.) This needs
   `@vitest/coverage-v8` as a development dependency.
 - From PA: `audit-signatures.sh` and `.semgrepignore`. From TTL: `.github/zizmor.yml`,
   `check-supply-chain` (without its linked-data-explorer exception) and `check-lockfile-complete`.
