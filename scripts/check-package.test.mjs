@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { problems, runtimeVersions, unlocked } from './check-package.mjs';
+import { problems, runtimeVersions, unlocked, withoutSources } from './check-package.mjs';
 
 const ok = [
   'package.json',
@@ -24,6 +24,14 @@ test('no licence', () =>
   assert.match(problems(ok.filter((p) => p !== 'LICENSE')).join(), /LICENSE/));
 test('a test file', () => assert.match(problems([...ok, 'dist/x.test.js']).join(), /x\.test\.js/));
 test('anything unexpected', () => assert.match(problems([...ok, '.env']).join(), /\.env/));
+
+test('a source map carries its sources, which are not in the package', () => {
+  const map = (content) => JSON.stringify({ sources: ['../src/x.ts'], ...content });
+  assert.deepEqual(withoutSources({ 'dist/x.js.map': map({ sourcesContent: ['x'] }) }), []);
+  for (const content of [{}, { sourcesContent: [] }, { sourcesContent: [null] }]) {
+    assert.match(withoutSources({ 'dist/x.js.map': map(content) })[0], /dist\/x\.js\.map/);
+  }
+});
 
 const lock = {
   packages: {

@@ -1,9 +1,9 @@
 /**
- * edge-rule-engine/worker-client: the page's side of a worker running `serveDmn`. It holds none of
- * the engine, so the page loads only this.
+ * `@open-regels/edge-rule-engine/worker-client`: the page's side of a worker running `serveDmn`. It
+ * holds none of the engine, so the page loads only this.
  *
  * ```ts
- * import { dmnWorker } from 'edge-rule-engine/worker-client';
+ * import { dmnWorker } from '@open-regels/edge-rule-engine/worker-client';
  *
  * const engine = dmnWorker(new Worker(new URL('./dmn.worker.ts', import.meta.url), { type: 'module' }));
  * const model = await engine.load(xml);

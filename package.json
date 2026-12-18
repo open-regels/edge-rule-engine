@@ -1,9 +1,26 @@
 {
-  "name": "edge-rule-engine",
-  "private": true,
-  "version": "0.1.0",
+  "name": "@open-regels/edge-rule-engine",
+  "version": "0.2.0",
   "description": "An Operaton-compatible DMN 1.3 engine that evaluates decisions client side, in the browser, a Web Worker or Node.",
+  "keywords": [
+    "dmn",
+    "feel",
+    "operaton",
+    "camunda",
+    "decision-table",
+    "decision-engine",
+    "rule-engine"
+  ],
+  "homepage": "https://github.com/open-regels/edge-rule-engine#readme",
+  "bugs": "https://github.com/open-regels/edge-rule-engine/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/open-regels/edge-rule-engine.git"
+  },
   "license": "EUPL-1.2",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -49,6 +66,8 @@
     "deps:check": "node scripts/check-deps.mjs",
     "deps:lockfile": "node scripts/check-lockfile-complete.mjs package-lock.json",
     "audit:signatures": "bash scripts/audit-signatures.sh",
+    "sbom": "node scripts/write-sbom.mjs",
+    "sbom:check": "node scripts/write-sbom.mjs --check",
     "check-supply-chain": "node scripts/check-supply-chain.mjs",
     "prepack": "npm run build",
     "prepare": "husky"

@@ -18,20 +18,30 @@ These are settings on GitHub, not files, so nothing in a diff shows them.
 - `SEMGREP_APP_TOKEN` is a repository secret.
 - The issue labels `security`, `ci` and `dependencies` exist.
 - The rulesets in `.github/rulesets/` are applied. The files are the record; change both together.
+- The environment `npm` exists and deploys from `main` only.
+
+On npm, for the package `@open-regels/edge-rule-engine`:
+
+- The trusted publisher is this repository, `publish.yml`, the environment `npm`, for staging only.
+- The package requires two-factor authentication and disallows tokens.
+- The organisation `open-regels` has a second owner, so that one lost device locks nobody out.
 
 ## Pinned
 
-| Dependency                 | Pin                                                   | Version | Maintained by                                                             |
-| -------------------------- | ----------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
-| `actions/checkout`         | `3d3c42e5aac5ba805825da76410c181273ba90b1`            | v7.0.1  | Renovate                                                                  |
-| `actions/setup-node`       | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`            | v7.2.0  | Renovate                                                                  |
-| `zizmorcore/zizmor-action` | `1b4550e929643b8b26a62303c6bd64814271a4f1`            | v0.9.2  | Renovate                                                                  |
-| zizmor (the audit tool)    | `version: '1.29.0'` in `zizmor.yml`                   | 1.29.0  | Renovate; merge the action update first                                   |
-| semgrep                    | `semgrep==1.176.1` in `semgrep.yml`                   | 1.176.1 | manual                                                                    |
-| Renovate config validator  | `renovate@44.50.3` in `zizmor.yml`                    | 44.50.3 | manual                                                                    |
-| Node.js                    | `.nvmrc`                                              | 24.22.3 | Renovate                                                                  |
-| Node.js, the lowest        | `node-version: '22.12.0'` in `ci.yml`, with `engines` | 22.12.0 | manual, with `engines`: a promise to consumers, so off in `renovate.json` |
-| npm dependencies           | `package-lock.json`, integrity hash per package       | 3       | Renovate                                                                  |
+| Dependency                  | Pin                                                   | Version | Maintained by                                                             |
+| --------------------------- | ----------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
+| `actions/checkout`          | `3d3c42e5aac5ba805825da76410c181273ba90b1`            | v7.0.1  | Renovate                                                                  |
+| `actions/download-artifact` | `9000827ccba6bdab643e8b6fd33ac0654aef8333`            | v8.0.2  | Renovate                                                                  |
+| `actions/setup-node`        | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`            | v7.2.0  | Renovate                                                                  |
+| `actions/upload-artifact`   | `cf430e030ddbb5b0abf93d22962f4752f3646cd9`            | v7.0.2  | Renovate                                                                  |
+| `zizmorcore/zizmor-action`  | `1b4550e929643b8b26a62303c6bd64814271a4f1`            | v0.9.2  | Renovate                                                                  |
+| zizmor (the audit tool)     | `version: '1.29.0'` in `zizmor.yml`                   | 1.29.0  | Renovate; merge the action update first                                   |
+| semgrep                     | `semgrep==1.176.1` in `semgrep.yml`                   | 1.176.1 | manual                                                                    |
+| Renovate config validator   | `renovate@44.50.3` in `zizmor.yml`                    | 44.50.3 | manual                                                                    |
+| Node.js                     | `.nvmrc`                                              | 24.22.3 | Renovate                                                                  |
+| Node.js, in the job `stage` | `node-version: '24.22.3'` in `publish.yml`            | 24.22.3 | Renovate; keep equal to `.nvmrc`                                          |
+| Node.js, the lowest         | `node-version: '22.12.0'` in `ci.yml`, with `engines` | 22.12.0 | manual, with `engines`: a promise to consumers, so off in `renovate.json` |
+| npm dependencies            | `package-lock.json`, integrity hash per package       | 3       | Renovate                                                                  |
 
 `npm run check-supply-chain` compares the actions in this table with the workflows and resolves each
 hash against GitHub. Renovate does not edit this file: when it updates an action, update the row on
@@ -42,6 +52,7 @@ the same branch before merging.
 | Check              | Workflow               | Required on   | Covers                                                                                                                                                  |
 | ------------------ | ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `audit`            | `zizmor.yml`           | `acc`, `main` | Workflow analysis, the Renovate config, the lockfile (matches `package.json`, complete), formatting, registry signatures, action pins and this register |
+| `lockfile-review`  | `zizmor.yml`           | `acc`         | What a pull request changes in the lockfile, the register entry of each new direct dependency, and the cooldown                                         |
 | `scan`             | `semgrep.yml`          | `acc`, `main` | Semgrep Code and Supply Chain                                                                                                                           |
 | `test`             | `ci.yml`               | `acc`, `main` | The install, lint, types, the tests of `scripts/`, the unit tests and the coverage floor                                                                |
 | `test-node-22`     | `ci.yml`               | `acc`, `main` | The unit tests on the lowest Node that `engines` promises                                                                                               |
@@ -62,6 +73,41 @@ check.
 **Coverage floor.** Each file in `src/` reaches 90% of its branches, and a file that no test runs
 fails. A file may stay below the floor only while `coverage-ratchet.json` lists it, at a figure it may
 not fall below, and it leaves the list once it reaches 90%. The list is empty.
+
+## Dependencies
+
+**The register.** Each direct dependency has an assessment in `dependency-register.json`, against the
+[six criteria](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dependency-criteria.md) the
+sibling repositories use. `lockfile-review` fails a pull request that adds one without an entry, or
+with an entry the npm registry or GitHub contradicts. `lockfile-review.json` holds the licences that
+need no reason and the cooldown.
+
+Three workflows are not required checks:
+
+- **`dependency-audit`**, daily: `npm audit` on `acc` and `main`. A high or critical advisory in a
+  runtime dependency fails it and opens an issue, which it closes again when the audit is clean.
+- **`dependency-review`**, every quarter: an issue with the evidence for each direct dependency, for a
+  person to decide keep, replace or accept.
+- **`release-sbom`**: each release commits a list of its runtime dependencies (`npm run sbom`) in
+  `docs/sbom/`. A push to `main` fails without the file for the version in `package.json`. Version 0.1.0
+  has none.
+
+## Publishing
+
+A promotion to `main` runs `publish.yml`. When the version in `package.json` is not on npm yet, the job
+`pack` tests, builds, packs and checks it, and the job `stage` stages that tarball on npm. An owner
+then inspects it and approves it with two-factor authentication; until then it is not public.
+
+- **No npm token exists**, in GitHub or elsewhere. npm trusts the workflow through a short-lived
+  identity token, and only to stage.
+- **`stage` runs nothing from the repository and installs nothing.** It holds the identity token, so it
+  only compares the tarball with the hash from `pack` and hands it to npm.
+- **Provenance.** npm records which commit and workflow built the version:
+  `npm view @open-regels/edge-rule-engine dist.attestations`.
+- **A promotion that is not a release** publishes nothing when its version is on npm already, and fails
+  when its version has no SBOM.
+
+The steps are in [`.claude/commands/bump-release.md`](.claude/commands/bump-release.md).
 
 ## Cooldown and install scripts
 

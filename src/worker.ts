@@ -1,13 +1,13 @@
 /**
- * edge-rule-engine/worker: the engine inside a Web Worker, so parsing and evaluating a model never
- * blocks the page. The worker module is one line:
+ * `@open-regels/edge-rule-engine/worker`: the engine inside a Web Worker, so parsing and evaluating
+ * a model never blocks the page. The worker module is one line:
  *
  * ```ts
- * import { serveDmn } from 'edge-rule-engine/worker';
+ * import { serveDmn } from '@open-regels/edge-rule-engine/worker';
  * serveDmn(self);
  * ```
  *
- * The page talks to it with `dmnWorker` from `edge-rule-engine/worker-client`.
+ * The page talks to it with `dmnWorker` from `@open-regels/edge-rule-engine/worker-client`.
  */
 import { DecisionEvaluationError, RestError } from './dmn/errors.ts';
 import { DmnModel, parseDmn } from './dmn/model.ts';

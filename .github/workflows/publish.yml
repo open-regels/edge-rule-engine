@@ -1,0 +1,117 @@
+name: Publish
+
+# A promotion to main stages the version in package.json on npm. Nothing is public until an owner
+# approves it on npm with two-factor authentication. No npm token exists: npm trusts this workflow,
+# by its file name and the environment `npm` (trusted publishing), for staging only. Renaming either
+# means registering it on npm again.
+#
+# Two jobs, for the trust boundary: `pack` runs repository code and dependencies with a read-only
+# token; `stage` can prove to npm who it is, and runs neither.
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      state: ${{ steps.release.outputs.state }}
+      version: ${{ steps.tarball.outputs.version }}
+      sha512: ${{ steps.tarball.outputs.sha512 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          # What is published is never built from a cache that another run could have filled.
+          package-manager-cache: false
+      - name: Is this version on npm already?
+        id: release
+        run: |
+          node scripts/release-state.mjs
+          if grep -q '^state=published$' "$GITHUB_OUTPUT"; then
+            echo "The version in package.json is on npm already: nothing to release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: The version was prepared as a release
+        # A promotion without the release routine has no SBOM for its version, and stops here.
+        if: steps.release.outputs.state == 'unpublished'
+        run: node scripts/write-sbom.mjs --verify-release
+      - if: steps.release.outputs.state == 'unpublished'
+        run: npm ci
+      - if: steps.release.outputs.state == 'unpublished'
+        run: npm run test:coverage
+      - if: steps.release.outputs.state == 'unpublished'
+        run: npm run build
+      - name: Pack, and check the tarball itself
+        id: tarball
+        if: steps.release.outputs.state == 'unpublished'
+        run: |
+          mkdir release
+          npm pack --ignore-scripts --pack-destination release
+          tarball=$(ls release/*.tgz)
+          npm run check:package -- "$tarball"
+          {
+            echo "version=$(node -p 'require("./package.json").version')"
+            echo "sha512=$(openssl dgst -sha512 -binary "$tarball" | base64 -w0)"
+          } >> "$GITHUB_OUTPUT"
+      - if: steps.release.outputs.state == 'unpublished'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: release/*.tgz
+          if-no-files-found: error
+
+  stage:
+    needs: pack
+    if: needs.pack.outputs.state == 'unpublished'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      # To prove to npm which workflow this is. No checkout, so no other permission.
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # As .nvmrc, which is not here without a checkout. Its npm knows `npm stage`.
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: release
+      - name: Stage the release on npm
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+          SHA512: ${{ needs.pack.outputs.sha512 }}
+        run: |
+          tarball=$(ls release/*.tgz)
+          if [ "$(openssl dgst -sha512 -binary "$tarball" | base64 -w0)" != "$SHA512" ]; then
+            echo "::error::The tarball is not the one the pack job checked."
+            exit 1
+          fi
+          if ! npm stage publish "./$tarball" --access public; then
+            echo "::error::npm refused to stage. If this version is already staged, approve or reject it on npm, then re-run."
+            exit 1
+          fi
+          {
+            echo "### Staged on npm: $VERSION"
+            echo
+            echo "Not public yet: an owner inspects and approves it on npm."
+            echo
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Tarball: \`sha512-$SHA512\`"
+          } >> "$GITHUB_STEP_SUMMARY"
